@@ -1,0 +1,124 @@
+.arcade-math-volume {
+  display: flex;
+  align-items: center;
+  gap: .45rem .75rem;
+  flex-wrap: wrap;
+  justify-self: start;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.arcade-math-volume select { max-inline-size: 100%; }
+.arcade-math {
+  --math-rule: color-mix(in srgb, var(--line) 48%, transparent);
+  display: grid;
+  gap: clamp(.64rem, 1.6vw, 1rem);
+  min-width: 0;
+}
+.arcade-math-head, .arcade-math-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem .8rem;
+  min-width: 0;
+}
+.arcade-math-readout, .arcade-math-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; }
+.arcade-math-readout { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.arcade-math-readout strong { color: var(--accent); }
+.arcade-math-mode { gap: .25rem; }
+.arcade-math-mode button { font-size: .82rem; }
+.arcade-math-card {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  padding: clamp(.72rem, 2.2vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-inline-start: .22rem solid var(--rust);
+  border-radius: .5rem;
+  background: repeating-linear-gradient(transparent 0 26px, var(--math-rule) 26px 27px), var(--paper);
+}
+.arcade-math-card[data-transformed] { border-inline-start-color: var(--accent); }
+.arcade-math-card h2 { margin: 0; font-size: clamp(1.12rem, 2vw, 1.48rem); }
+.arcade-math-prompt { margin: 0; color: var(--ink); }
+.arcade-math-timer {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: .4rem;
+  align-items: center;
+  min-inline-size: 5.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: .83rem;
+}
+.arcade-math-clock-label { color: var(--muted); font-size: .83rem; }
+.arcade-math-timer > span:first-child { font-weight: 700; color: var(--accent); }
+.arcade-math-timer progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: .37rem;
+  accent-color: var(--accent);
+}
+.arcade-math-timer[data-low] > span:first-child { color: var(--rust); }
+.arcade-math-timer[data-low] progress { accent-color: var(--rust); }
+.arcade-math-formula {
+  min-width: 0;
+  min-height: 6.3rem;
+  display: grid;
+  align-content: center;
+  gap: .14rem;
+  container-type: inline-size;
+  font-size: clamp(.91rem, 2vw, 1.22rem);
+}
+.arcade-math-tex {
+  display: block;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .2rem;
+}
+.arcade-math-tex .katex-display { margin: .17em 0; }
+.arcade-math-card[data-transformed] .arcade-math-formula { animation: arcade-math-turn 180ms ease-out; }
+.arcade-math-result {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .65rem;
+  margin-top: .35rem;
+  border-top: 1px dashed var(--line);
+  padding-top: .55rem;
+  color: var(--accent);
+}
+.arcade-math-result strong { font: 700 .8rem var(--sans); }
+.arcade-math-methods { margin: 0; padding: 0; border: 0; }
+.arcade-math-methods legend { padding: 0; margin-bottom: .36rem; color: var(--muted); font-size: .86rem; }
+.arcade-math-methods .arcade-math-method {
+  min-width: 0;
+  min-height: 54px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: .5rem;
+  text-align: start;
+  font-size: .87rem;
+  overflow-wrap: anywhere;
+}
+.arcade-math-method kbd {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.32rem;
+  min-block-size: 1.32rem;
+  border: 1px solid var(--line);
+  border-radius: .23rem;
+  color: var(--muted);
+  background: var(--paper);
+  font: .77rem/1 var(--sans);
+}
+.arcade-math-method > span { min-width: 0; }
+.arcade-math-method-tex { display: block; margin-top: .18rem; }
+.arcade-math-next { justify-self: start; }
+
+@keyframes arcade-math-turn { from { transform: translateY(5px); opacity: .6; } }
+@container (max-width: 24rem) { .arcade-math-formula .katex { font-size: 1em; } }
+@media (prefers-reduced-motion: reduce) { .arcade-math-card[data-transformed] .arcade-math-formula { animation: none; } }

@@ -195,7 +195,10 @@ export default function Mistakes(page: PageProps) {
   const { segments, index, progress, storageError } = page;
   const { openTutor } = useTutor();
   const isData = segments[0] === 'data';
-  const [subject, setSubject] = useState(() => new URLSearchParams(window.location.hash.split('?')[1]).get('subject') === 'cs' ? 'cs' : '');
+  const [subject, setSubject] = useState(() => {
+    const requested = new URLSearchParams(window.location.hash.split('?')[1]).get('subject');
+    return requested === 'math' || requested === 'english' || requested === 'cs' ? requested : '';
+  });
   const [track, setTrack] = useState('');
   const [collectionId, setCollection] = useState('');
   const [reason, setReason] = useState('');
@@ -217,9 +220,10 @@ export default function Mistakes(page: PageProps) {
   return <div className="mistakes-page stack">
     <header className="page-heading section-bar">
       <h1>{isData ? '本地数据' : '错题本'}</h1>
-      {!isData && <button type="button" className="button-primary" onClick={() => openTutor(TUTOR_PROMPTS.weaknesses)}>
-        让老师梳理我的全部错难点
-      </button>}
+      {!isData && <div className="cluster">
+        <a className="button" href={'#/arcade/boss' + (subject ? `?subject=${subject}` : '')}>进入错题 Boss 讨伐战</a>
+        <button type="button" className="button-primary" onClick={() => openTutor(TUTOR_PROMPTS.weaknesses)}>让老师梳理我的全部错难点</button>
+      </div>}
     </header>
     <nav className="cluster" aria-label="错题与数据">
       <a className="button" aria-current={!isData ? 'page' : undefined} href="#/mistakes">错题复做</a>

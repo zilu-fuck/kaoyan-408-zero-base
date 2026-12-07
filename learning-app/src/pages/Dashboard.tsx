@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { totalStars } from '../arcade/progress';
+import { useArcade } from '../arcade/session';
+import { ARCADE_MAX_STARS } from '../arcade/types';
+import '../arcade/arcade.css';
 import { localDay } from '../progress/calendar';
 import { compatibleAttemptPack } from '../progress';
 import { SourceHtml } from '../reader';
@@ -34,6 +38,7 @@ function WeeklyHours({ month }: { month: Month & { hours?: string | number[] } }
 
 export default function Dashboard({ index, progress, update }: PageProps) {
   const { openTutor } = useTutor();
+  const { progress: arcade } = useArcade();
   const { settings } = progress;
   const today = localDay(Date.now(), settings.timeZone);
   const actualMonth = currentMonth(settings.startedOn, today);
@@ -134,6 +139,12 @@ export default function Dashboard({ index, progress, update }: PageProps) {
         </div>
       </section>
     </div>
+
+    <a className="card dashboard-arcade" href="#/arcade">
+      <span><strong>副本闯关</strong><small>约 2 分钟</small></span>
+      <span className="dashboard-arcade-score">{totalStars(arcade)} / {ARCADE_MAX_STARS} 星 · Boss 连胜 {arcade.boss.streak}</span>
+      <Arrow />
+    </a>
 
     {month && <section className="card month-panel" aria-labelledby="month-title">
       <div className="section-bar"><h2 id="month-title">十二个月备考路线</h2>

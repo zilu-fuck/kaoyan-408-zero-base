@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useState } from 'react'
 import type { Location, Passage, PromptQuestion, Translation } from '../types'
 import { PassageReader, SourceHtml } from '../reader'
 import { EssayFigure } from '../visuals/essays'
@@ -32,6 +32,13 @@ export function QuestionView({ question, passage, translation, location, answer 
   const field = useId()
   const code = question.scope === 'cs' && question.input === 'text'
   const options = question.options?.length ? question.options : passage?.options ?? []
+  const [choice, setChoice] = useState(answer)
+  useLayoutEffect(() => { setChoice(answer) }, [question.id, answer])
+
+  function selectChoice(value: string) {
+    setChoice(value)
+    onAnswer?.(value)
+  }
   return <div className={'question-layout' + (passage && !passageHidden ? ' with-passage' : '')}>
     {passage && !passageHidden && <div className="card question-passage">
       <PassageReader passage={passage} translation={translation} location={location} activeQuestion={question.id} onQuestion={onQuestion} />
@@ -50,8 +57,8 @@ export function QuestionView({ question, passage, translation, location, answer 
       {!!options.length && (onAnswer
         ? <fieldset className="question-options">
           <legend className="sr-only">请选择一个选项</legend>
-          {options.map((option) => <label key={option.key} className={answer === option.key ? 'chosen' : undefined}>
-            <input type="radio" name={field} value={option.key} checked={answer === option.key} onChange={() => onAnswer(option.key)} />
+          {options.map((option) => <label key={option.key} className={choice === option.key ? 'chosen' : undefined}>
+            <input type="radio" name={field} value={option.key} checked={choice === option.key} onChange={() => selectChoice(option.key)} />
             <b>{option.key}</b><SourceHtml html={option.html} />
           </label>)}
         </fieldset>
@@ -59,7 +66,7 @@ export function QuestionView({ question, passage, translation, location, answer 
       {onAnswer && question.input !== 'letter' && <WrittenAnswer key={question.id} value={answer}
         label={question.input === 'math' ? '你的填空答案' : code ? '作答草稿（可写步骤或代码）' : '你的作答'}
         math={question.input === 'math'} code={code} onChange={onAnswer} />}
-      {onAnswer && question.input === 'letter' && answer && <button className="link-button clear-answer" type="button" onClick={() => onAnswer('')}>取消选择</button>}
+      {onAnswer && question.input === 'letter' && choice && <button className="link-button clear-answer" type="button" onClick={() => selectChoice('')}>取消选择</button>}
       {showSavedAnswer && <div className="saved-answer"><h3>你的作答</h3><p>{answer.trim() || '未作答'}</p></div>}
     </section>
   </div>

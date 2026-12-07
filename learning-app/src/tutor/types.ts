@@ -99,7 +99,7 @@ export interface TutorContext {
   memoryFocus?: LearnerMemoryTarget;
 }
 
-export type TutorPageContext = Pick<TutorContext, 'activeLesson' | 'activeQuestion' | 'examAttemptId'>;
+export type TutorPageContext = Pick<TutorContext, 'activeLesson' | 'activeQuestion' | 'examAttemptId'> & Partial<Pick<TutorContext, 'track'>>;
 
 export function tutorSubjectFromId(id?: string): Subject | undefined {
   if (id?.startsWith('cs.')) return 'cs';

@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { findArcadeExam, readArcadeExam } from './arcade/exam-guard';
+import { openArcadeHeaderTutor } from './arcade/session';
 import { usePack } from './data';
 import { useProgress } from './progress';
 import { TutorProvider, useTutor } from './tutor/context';
@@ -11,6 +13,7 @@ const Workshop = lazy(() => import('./pages/Workshop'));
 const PracticeRoom = lazy(() => import('./practice/PracticeRoom'));
 const ExamRoom = lazy(() => import('./exam/ExamRoom'));
 const Mistakes = lazy(() => import('./pages/Mistakes'));
+const Arcade = lazy(() => import('./arcade/ArcadePage'));
 const TutorDrawer = lazy(() => import('./tutor/TutorDrawer'));
 
 const pages = [
@@ -20,6 +23,7 @@ const pages = [
   { id: 'practice', label: '闯关刷题', title: '闯关刷题室', Component: PracticeRoom },
   { id: 'exam', label: '计时模考', title: '全真计时模考室', Component: ExamRoom },
   { id: 'mistakes', label: '错题本', title: '错题本与本地数据', Component: Mistakes },
+  { id: 'arcade', label: '副本闯关', title: '副本闯关', Component: Arcade },
 ] as const;
 
 function subscribeToRoute(update: () => void) {
@@ -48,9 +52,22 @@ function BookIcon() {
   </svg>;
 }
 
-function AskTeacherButton() {
-  const { context, openTutor, open } = useTutor();
-  return <button type="button" className="shell-tutor-button" onClick={() => openTutor()}
+function AskTeacherButton({ arcade, index }: { arcade: boolean; index: StudyIndex }) {
+  const { context, openTutor, open, closeTutor } = useTutor();
+  const wasArcade = useRef(false);
+  useLayoutEffect(() => {
+    if (arcade || wasArcade.current) closeTutor();
+    wasArcade.current = arcade;
+  }, [arcade, context.route, closeTutor]);
+
+  async function ask() {
+    if (arcade) {
+      const route = window.location.hash;
+      if (!await openArcadeHeaderTutor(route) || route !== window.location.hash || readArcadeExam(index)) return;
+    }
+    openTutor();
+  }
+  return <button type="button" className="shell-tutor-button" onClick={() => void ask()}
     disabled={context.examLocked} title={context.examLocked ? '模考中已锁定' : undefined}
     aria-expanded={open} aria-controls={open ? 'tutor-drawer' : undefined}>问老师</button>;
 }
@@ -73,7 +90,9 @@ function StudyRoom({ index }: { index: StudyIndex }) {
   const paper = pageId === 'exam' ? findTimedCollection(index, segments[0]) : undefined;
   const liveCsPaper = Object.values(progress.attempts).some(attempt => attempt.owner.startsWith('cs.') &&
     attempt.packId === index.packId && attempt.deadlineAt !== null && attempt.status === 'in-progress');
-  const examLocked = liveCsPaper ||
+  const arcade = pageId === 'arcade';
+  const arcadeExam = arcade ? findArcadeExam(index, progress) ?? readArcadeExam(index) : undefined;
+  const examLocked = Boolean(arcadeExam) || liveCsPaper ||
     Boolean(paper && timedAttemptForRoute(progress, paper, index.packId, segments[1], index.previousPackId)?.status === 'in-progress');
 
   useEffect(() => {
@@ -100,7 +119,7 @@ function StudyRoom({ index }: { index: StudyIndex }) {
             aria-current={pageId === page.id ? 'page' : undefined}>{page.label}</a>)}
         </nav>
         <div className="shell-actions">
-          <AskTeacherButton />
+          <AskTeacherButton arcade={arcade} index={index} />
           <button type="button" className="theme-button" aria-label={dark ? '切换浅色主题' : '切换深色主题'}
             title={dark ? '切换浅色主题' : '切换深色主题'} onClick={() => void update(draft => {
               draft.settings.theme = draft.settings.theme === 'dark' ? 'light' : 'dark';
@@ -109,10 +128,13 @@ function StudyRoom({ index }: { index: StudyIndex }) {
       </div>
     </header>
     <main id="main-content" className={`page-shell page-${pageId || 'home'}`} tabIndex={-1}>
-      {storageError && pageId !== 'mistakes' && <aside className="status-message storage-warning" role="alert">
+      {!arcadeExam && storageError && pageId !== 'mistakes' && <aside className="status-message storage-warning" role="alert">
         {storageError} <a href="#/mistakes/data">去导出当前存档</a>
       </aside>}
-      {selectedPage ? <Suspense fallback={<p role="status">正在打开{selectedPage.title}…</p>}>
+      {arcadeExam ? <section className="empty-state">
+        <h1>计时模考进行中</h1>
+        <a className="button button-primary" href={arcadeExam.href}>回到考场</a>
+      </section> : selectedPage ? <Suspense fallback={<p role="status">正在打开{selectedPage.title}…</p>}>
         <Component {...props} />
       </Suspense> : <section className="empty-state">
         <h1>找不到这一页</h1><a className="button" href="#/">回学习驾驶舱</a>

@@ -1,0 +1,87 @@
+.arcade-board.arcade-chain {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.arcade-chain-diagram, .arcade-chain-controls { min-width: 0; }
+.arcade-chain-figure {
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--paper);
+  background-image: repeating-linear-gradient(0deg, transparent 0 23px, color-mix(in srgb, var(--line) 45%, transparent) 23px 24px);
+}
+.arcade-chain-figure svg { display: block; width: 100%; }
+.arcade-chain-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  margin-block: 0;
+}
+.arcade-chain-figure :is(.arcade-chain-root, .arcade-chain-node) rect {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+.arcade-chain-figure .arcade-chain-root rect { fill: var(--accent-soft); }
+.arcade-chain-figure .arcade-chain-sentinel { fill: none; stroke-dasharray: 2 2; }
+.arcade-chain-figure text {
+  fill: var(--ink);
+  font: 650 18px ui-monospace, monospace;
+  text-anchor: middle;
+}
+.arcade-chain-figure .arcade-chain-address { fill: var(--muted); font-size: 15px; }
+.arcade-chain-thread { stroke: var(--accent); stroke-width: 2; fill: none; }
+.arcade-chain-thread[data-link='root'] { stroke-width: 1.65; stroke-dasharray: 2 3; }
+.arcade-chain-thread[data-link='prior'] { stroke-width: 1.6; stroke-dasharray: 6 3; }
+.arcade-chain-arrow, .arcade-chain-knot { fill: var(--accent); }
+.arcade-chain-thread[data-warning] { stroke: var(--rust); }
+.arcade-chain-arrow-warning { fill: var(--rust); }
+.arcade-chain-figure [data-lost] .arcade-chain-node-paper,
+.arcade-chain-figure [data-released] .arcade-chain-node-paper {
+  fill: var(--rust-soft);
+  stroke: var(--rust);
+  stroke-dasharray: 4 2;
+}
+.arcade-chain-tear { fill: var(--rust-soft); stroke: var(--rust); stroke-width: 1.35; }
+.arcade-chain-node[data-lost] { animation: arcade-chain-slip 230ms ease-out both; }
+.arcade-chain-thread[data-loop] { stroke-dasharray: 5 2; animation: arcade-chain-loop 200ms ease-out 2; }
+
+@keyframes arcade-chain-slip {
+  0% { transform: translateY(0); }
+  65% { transform: translateY(9px); }
+  100% { transform: translateY(4px); }
+}
+@keyframes arcade-chain-loop {
+  from { stroke-dashoffset: 14; }
+  to { stroke-dashoffset: 0; }
+}
+
+.arcade-chain-count { margin: .45rem 0 0; color: var(--muted); font-size: .9em; }
+.arcade-chain-replay { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.arcade-chain-replay p { flex-basis: 100%; margin-bottom: .15rem; color: var(--rust); }
+.arcade-chain-controls { display: grid; gap: .7rem; }
+.arcade-chain-choice-group > p { margin-bottom: .25rem; font-weight: 650; }
+.arcade-chain-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
+}
+.arcade-chain-picks button { min-width: 0; padding-inline: .22rem; }
+.arcade-chain :is(.arcade-chain-picks, .arcade-chain-submit) code {
+  color: inherit;
+  font: 650 .94em ui-monospace, monospace;
+  background: none;
+  overflow-wrap: anywhere;
+}
+.arcade-chain-submit { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
+
+@media (min-width: 48rem) {
+  .arcade-board.arcade-chain:not([data-settled]) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .arcade-chain[data-settled] .arcade-chain-diagram { width: min(100%, 36rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-chain-node[data-lost], .arcade-chain-thread[data-loop] { animation: none; }
+}

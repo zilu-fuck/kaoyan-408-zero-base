@@ -1,0 +1,202 @@
+.pipe-game {
+  display: grid;
+  gap: .9rem;
+  min-width: 0;
+}
+
+.pipe-timeline, .pipe-cache-board {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.pipe-stages {
+  display: block;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.pipe-belt {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.pipe-stage {
+  fill: var(--paper);
+  stroke: var(--line);
+}
+
+.pipe-stage.is-empty { stroke-dasharray: 4 3; }
+.pipe-stage.is-filled { fill: var(--accent-soft); stroke: var(--accent); }
+
+.pipe-stage-label, .pipe-stage-value {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pipe-stage-value { font-size: 16px; }
+
+.pipe-cycle, .pipe-command-row, .pipe-registers, .pipe-rack-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.pipe-cycle { justify-content: center; margin: 0; }
+.pipe-cycle button { min-width: 44px; }
+
+.pipe-stage-list {
+  display: grid;
+  margin: 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.pipe-stage-list div {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, max-content) 1fr;
+  align-items: baseline;
+  gap: .45rem;
+  padding: .16rem .35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.pipe-stage-list dd { margin: 0; color: var(--ink); }
+.pipe-stage-list abbr { text-decoration: none; }
+
+.pipe-forwarding {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.pipe-schedule-controls, .pipe-reorder-controls {
+  display: grid;
+  gap: .65rem;
+}
+
+.pipe-schedule-controls p { margin: 0; }
+
+.pipe-game .pipe-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pipe-cards li { min-width: 0; }
+
+.pipe-cards button {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: .28rem .4rem;
+  padding-inline: .35rem;
+  min-width: 0;
+}
+
+.pipe-cards code { font-size: .83rem; overflow-wrap: anywhere; }
+
+.pipe-card-id {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: .35rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pipe-reorder-cards button[draggable='true'] { cursor: grab; }
+.pipe-reorder-cards button[draggable='true']:active { cursor: grabbing; }
+.pipe-registers { color: var(--muted); }
+.pipe-registers code { color: var(--ink); }
+
+.pipe-rack-heading strong {
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 1.32rem;
+}
+
+.pipe-rack-heading span { color: var(--muted); }
+
+.pipe-rack, .pipe-accesses {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pipe-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem;
+}
+
+.pipe-rack li {
+  display: grid;
+  justify-items: center;
+  padding: .3rem .1rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--paper);
+  font-size: .85rem;
+  text-align: center;
+}
+
+.pipe-rack li > span { color: var(--muted); }
+.pipe-rack code { overflow-wrap: anywhere; }
+
+.pipe-accesses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  font-size: .76rem;
+}
+
+.pipe-accesses li {
+  display: grid;
+  justify-items: center;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  padding: .25rem .15rem;
+}
+
+.pipe-accesses [data-hit='true'] { color: var(--accent); }
+.pipe-accesses [data-hit='false'] { color: var(--rust); }
+
+.pipe-cache-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  text-align: center;
+  font-size: .85rem;
+}
+
+.pipe-cache-comparison caption {
+  margin-bottom: .28rem;
+  text-align: start;
+  font-weight: 700;
+}
+
+.pipe-cache-comparison th, .pipe-cache-comparison td {
+  border: 1px solid var(--line);
+  padding: .35rem .25rem;
+  overflow-wrap: anywhere;
+}
+
+.pipe-cache-comparison thead { background: var(--accent-soft); }
+.pipe-cache-comparison small { display: block; color: var(--muted); }
+.pipe-cache-comparison td > span { display: inline-block; padding-inline: .08em; }
+
+@media (min-width: 680px) {
+  .pipe-stage-list { grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
+  .pipe-stage-list div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pipe-stage-list dd code { overflow-wrap: anywhere; }
+}
