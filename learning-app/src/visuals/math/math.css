@@ -1,0 +1,116 @@
+.math-lab-slot { min-width: 0; scroll-margin-top: 6rem; }
+
+.math-lab {
+  --lab-ink: var(--ink);
+  --lab-primary: var(--accent);
+  --lab-secondary: var(--rust);
+  --lab-grid: var(--line);
+  --lab-fill: var(--accent-soft);
+  --lab-alt-fill: color-mix(in srgb, var(--lab-secondary) 15%, var(--surface));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+  margin-block: 1.1rem;
+  padding: clamp(.75rem, 2.5vw, 1.35rem);
+  min-width: 0;
+  color: var(--lab-ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  container-type: inline-size;
+}
+
+.math-lab-heading h3 { margin: 0 0 .32rem; font-size: 1.22rem; }
+.math-lab-heading p { margin: 0; color: var(--muted); }
+.math-lab-heading strong { color: var(--lab-primary); }
+.lab-toolbar, .lab-switch, .lab-links, .lab-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.lab-toolbar { justify-content: space-between; }
+.math-lab :is(button, select, a, input[type='number']) { min-height: 44px; }
+.math-lab button { min-width: 44px; }
+.lab-switch button[aria-pressed='true'] {
+  background: var(--lab-primary);
+  border-color: var(--lab-primary);
+  color: var(--on-accent);
+}
+.lab-reset { background: transparent; }
+.lab-preset-select { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.lab-preset-label { margin: 0; color: var(--lab-primary); font-weight: 650; }
+.lab-controls { min-width: 0; display: grid; gap: .55rem; }
+.lab-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4rem, 5.3rem);
+  align-items: center;
+  gap: 0 .6rem;
+}
+.lab-range label { grid-column: 1 / -1; font-weight: 650; }
+.lab-range input[type='range'] { width: 100%; min-height: 44px; min-width: 0; margin: 0; accent-color: var(--lab-primary); }
+.lab-range input[type='number'] { width: 100%; }
+.lab-diagram { min-width: 0; }
+.lab-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  color: var(--lab-ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  font-family: var(--sans, inherit);
+}
+.lab-svg text { fill: var(--lab-ink); font-size: 16px; }
+.lab-svg .lab-label { font-weight: 650; }
+.lab-svg :is(.lab-note, .lab-tick) { fill: var(--muted); font-size: 14px; }
+.lab-svg :is(.lab-axis, .lab-grid, .lab-guide, .lab-curve, .lab-curve-alt, .lab-accent, .lab-dashed) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-axis { stroke: var(--lab-ink); stroke-width: 1.25; }
+.lab-grid { stroke: var(--lab-grid); stroke-width: 1; stroke-dasharray: 2 6; }
+.lab-guide { stroke: var(--muted); stroke-width: 1.45; stroke-dasharray: 5 4; }
+.lab-curve { stroke: var(--lab-primary); stroke-width: 2.6; }
+.lab-curve-alt, .lab-dashed { stroke: var(--lab-secondary); stroke-width: 2.6; stroke-dasharray: 7 4; }
+.lab-accent { stroke: var(--lab-secondary); stroke-width: 3; }
+.lab-point { fill: var(--lab-primary); stroke: var(--paper); stroke-width: 1.75; }
+.lab-open-point { fill: var(--paper); stroke: var(--lab-secondary); stroke-width: 2.25; }
+.lab-region { fill: var(--lab-fill); stroke: var(--lab-primary); stroke-width: 1.2; }
+.lab-alt-region { fill: var(--lab-alt-fill); stroke: var(--lab-secondary); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.lab-handle { cursor: grab; touch-action: none; }
+.lab-handle:active { cursor: grabbing; }
+.lab-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 44px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+}
+.lab-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+@container (min-width: 31rem) {
+  .lab-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.lab-formulas {
+  min-width: 0;
+  background: var(--paper);
+  border-inline-start: .2rem solid var(--lab-primary);
+  border-radius: .34rem;
+  padding: .4rem .65rem;
+}
+.lab-formula { padding: .24rem .15rem; overflow-x: auto; overflow-y: hidden; }
+.lab-formula .katex { white-space: nowrap; }
+.lab-summary { margin: 0; color: var(--lab-ink); overflow-wrap: anywhere; }
+.lab-links:empty { display: none; }
+.lab-links a { display: inline-flex; align-items: center; }
+.lab-radio-line { display: flex; align-items: center; min-height: 44px; gap: .45rem; cursor: pointer; }
+.lab-radio-line input { inline-size: 1.12rem; block-size: 1.12rem; accent-color: var(--lab-primary); }
+.bayes-filtered :is(path.bayes-unmarked, .bayes-unmarked rect) { opacity: .24; }
+.bayes-filtered .bayes-unmarked text { fill: var(--muted); }
+.lab-svg-action, .lab-matrix-choice { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .math-lab *, .math-lab *::before, .math-lab *::after { animation: none !important; transition: none !important; }
+}

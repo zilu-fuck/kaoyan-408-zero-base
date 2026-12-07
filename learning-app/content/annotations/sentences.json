@@ -1,0 +1,2562 @@
+[
+  {
+    "group": "lecture",
+    "number": 1,
+    "line": 22,
+    "original": "A mark on the inside of the lid remained visible after washing.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "kind": "main",
+        "label": "主语",
+        "surface": "A mark"
+      },
+      {
+        "start": 7,
+        "end": 31,
+        "kind": "modifier",
+        "label": "位置修饰 mark",
+        "surface": "on the inside of the lid"
+      },
+      {
+        "start": 32,
+        "end": 40,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "remained"
+      },
+      {
+        "start": 41,
+        "end": 48,
+        "kind": "main",
+        "label": "表语",
+        "surface": "visible"
+      },
+      {
+        "start": 49,
+        "end": 62,
+        "kind": "modifier",
+        "label": "时间",
+        "surface": "after washing"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 2,
+    "line": 44,
+    "original": "The bell which the keeper rang at dawn woke the people on the boat.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 8,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The bell"
+      },
+      {
+        "start": 9,
+        "end": 38,
+        "kind": "modifier",
+        "label": "定语从句修饰 bell",
+        "surface": "which the keeper rang at dawn"
+      },
+      {
+        "start": 26,
+        "end": 30,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "rang"
+      },
+      {
+        "start": 39,
+        "end": 43,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "woke"
+      },
+      {
+        "start": 44,
+        "end": 54,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the people"
+      },
+      {
+        "start": 55,
+        "end": 66,
+        "kind": "modifier",
+        "label": "定语修饰 people",
+        "surface": "on the boat"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 3,
+    "line": 66,
+    "original": "A list discovered behind the counter supplied the dates missing from the printed report.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "kind": "main",
+        "label": "主语",
+        "surface": "A list"
+      },
+      {
+        "start": 7,
+        "end": 36,
+        "kind": "modifier",
+        "label": "过去分词修饰 list",
+        "surface": "discovered behind the counter"
+      },
+      {
+        "start": 37,
+        "end": 45,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "supplied"
+      },
+      {
+        "start": 46,
+        "end": 55,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the dates"
+      },
+      {
+        "start": 56,
+        "end": 87,
+        "kind": "modifier",
+        "label": "形容词短语修饰 dates",
+        "surface": "missing from the printed report"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 4,
+    "line": 88,
+    "original": "To give late arrivals a fair chance, the clerk left a space beside every name on the list.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 35,
+        "kind": "modifier",
+        "label": "不定式表目的",
+        "surface": "To give late arrivals a fair chance"
+      },
+      {
+        "start": 37,
+        "end": 46,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the clerk"
+      },
+      {
+        "start": 47,
+        "end": 51,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "left"
+      },
+      {
+        "start": 52,
+        "end": 59,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "a space"
+      },
+      {
+        "start": 60,
+        "end": 89,
+        "kind": "modifier",
+        "label": "位置",
+        "surface": "beside every name on the list"
+      },
+      {
+        "start": 78,
+        "end": 89,
+        "kind": "modifier",
+        "label": "定语修饰 name",
+        "surface": "on the list"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 5,
+    "line": 110,
+    "original": "The note explained that visitors could keep their coats on until the room reached a comfortable temperature.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 8,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The note"
+      },
+      {
+        "start": 9,
+        "end": 18,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "explained"
+      },
+      {
+        "start": 19,
+        "end": 107,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "that visitors could keep their coats on until the room reached a comfortable temperature"
+      },
+      {
+        "start": 19,
+        "end": 107,
+        "kind": "modifier",
+        "label": "说明 explained 的内容",
+        "surface": "that visitors could keep their coats on until the room reached a comfortable temperature"
+      },
+      {
+        "start": 33,
+        "end": 43,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "could keep"
+      },
+      {
+        "start": 59,
+        "end": 107,
+        "kind": "modifier",
+        "label": "内层时间从句",
+        "surface": "until the room reached a comfortable temperature"
+      },
+      {
+        "start": 74,
+        "end": 81,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "reached"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 6,
+    "line": 132,
+    "original": "The news that a second ferry would run before dark relieved the passengers standing outside the locked office.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 8,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The news"
+      },
+      {
+        "start": 9,
+        "end": 50,
+        "kind": "modifier",
+        "label": "同位语从句说明 news",
+        "surface": "that a second ferry would run before dark"
+      },
+      {
+        "start": 29,
+        "end": 38,
+        "kind": "predicate",
+        "label": "同位语从句谓语",
+        "surface": "would run"
+      },
+      {
+        "start": 39,
+        "end": 50,
+        "kind": "modifier",
+        "label": "时间",
+        "surface": "before dark"
+      },
+      {
+        "start": 51,
+        "end": 59,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "relieved"
+      },
+      {
+        "start": 60,
+        "end": 74,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the passengers"
+      },
+      {
+        "start": 75,
+        "end": 109,
+        "kind": "modifier",
+        "label": "分词修饰 passengers",
+        "surface": "standing outside the locked office"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 7,
+    "line": 154,
+    "original": "It is hard to tell from a single photograph whether the narrow line on the wall is paint or a shadow.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 2,
+        "kind": "main",
+        "label": "形式主语",
+        "surface": "It"
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "is"
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "kind": "main",
+        "label": "表语",
+        "surface": "hard"
+      },
+      {
+        "start": 11,
+        "end": 18,
+        "kind": "main",
+        "label": "真正主语的开头",
+        "surface": "to tell"
+      },
+      {
+        "start": 19,
+        "end": 43,
+        "kind": "modifier",
+        "label": "判断依据",
+        "surface": "from a single photograph"
+      },
+      {
+        "start": 44,
+        "end": 100,
+        "kind": "modifier",
+        "label": "tell 的宾语从句",
+        "surface": "whether the narrow line on the wall is paint or a shadow"
+      },
+      {
+        "start": 68,
+        "end": 79,
+        "kind": "modifier",
+        "label": "定语修饰 line",
+        "surface": "on the wall"
+      },
+      {
+        "start": 80,
+        "end": 82,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "is"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 8,
+    "line": 176,
+    "original": "The map makes it easier for a walker carrying heavy bags to choose a lane with fewer steps.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 7,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The map"
+      },
+      {
+        "start": 8,
+        "end": 13,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "makes"
+      },
+      {
+        "start": 14,
+        "end": 23,
+        "kind": "main",
+        "label": "形式宾语＋宾补",
+        "surface": "it easier"
+      },
+      {
+        "start": 24,
+        "end": 56,
+        "kind": "modifier",
+        "label": "动作发出者",
+        "surface": "for a walker carrying heavy bags"
+      },
+      {
+        "start": 37,
+        "end": 56,
+        "kind": "modifier",
+        "label": "分词修饰 walker",
+        "surface": "carrying heavy bags"
+      },
+      {
+        "start": 57,
+        "end": 73,
+        "kind": "main",
+        "label": "真正宾语",
+        "surface": "to choose a lane"
+      },
+      {
+        "start": 74,
+        "end": 90,
+        "kind": "modifier",
+        "label": "定语修饰 lane",
+        "surface": "with fewer steps"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 9,
+    "line": 198,
+    "original": "Noticing that the smallest pots cooled first, the cook changed the order in which the dishes were carried to the hall.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 44,
+        "kind": "modifier",
+        "label": "分词交代背景，接回 cook",
+        "surface": "Noticing that the smallest pots cooled first"
+      },
+      {
+        "start": 9,
+        "end": 44,
+        "kind": "modifier",
+        "label": "Noticing 的内容",
+        "surface": "that the smallest pots cooled first"
+      },
+      {
+        "start": 32,
+        "end": 38,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "cooled"
+      },
+      {
+        "start": 46,
+        "end": 54,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the cook"
+      },
+      {
+        "start": 55,
+        "end": 62,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "changed"
+      },
+      {
+        "start": 63,
+        "end": 72,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the order"
+      },
+      {
+        "start": 73,
+        "end": 117,
+        "kind": "modifier",
+        "label": "定语从句修饰 order",
+        "surface": "in which the dishes were carried to the hall"
+      },
+      {
+        "start": 93,
+        "end": 105,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "were carried"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 10,
+    "line": 220,
+    "original": "The repair, as the owner later admitted, was cheaper than replacing the frame that had held the glass for decades.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The repair"
+      },
+      {
+        "start": 12,
+        "end": 39,
+        "kind": "modifier",
+        "label": "插入说明",
+        "surface": "as the owner later admitted"
+      },
+      {
+        "start": 31,
+        "end": 39,
+        "kind": "predicate",
+        "label": "插入从句谓语",
+        "surface": "admitted"
+      },
+      {
+        "start": 41,
+        "end": 44,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "was"
+      },
+      {
+        "start": 45,
+        "end": 77,
+        "kind": "main",
+        "label": "表语及比较对象",
+        "surface": "cheaper than replacing the frame"
+      },
+      {
+        "start": 78,
+        "end": 113,
+        "kind": "modifier",
+        "label": "定语从句修饰 frame",
+        "surface": "that had held the glass for decades"
+      },
+      {
+        "start": 83,
+        "end": 91,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had held"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 11,
+    "line": 242,
+    "original": "The machine records only sounds lasting more than a second, a restriction that leaves many of the shortest calls out of the count.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 11,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The machine"
+      },
+      {
+        "start": 12,
+        "end": 19,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "records"
+      },
+      {
+        "start": 20,
+        "end": 31,
+        "kind": "main",
+        "label": "宾语含范围限制",
+        "surface": "only sounds"
+      },
+      {
+        "start": 32,
+        "end": 58,
+        "kind": "modifier",
+        "label": "现在分词修饰 sounds",
+        "surface": "lasting more than a second"
+      },
+      {
+        "start": 60,
+        "end": 129,
+        "kind": "modifier",
+        "label": "同位说明整条限制",
+        "surface": "a restriction that leaves many of the shortest calls out of the count"
+      },
+      {
+        "start": 74,
+        "end": 129,
+        "kind": "modifier",
+        "label": "定语从句修饰 restriction",
+        "surface": "that leaves many of the shortest calls out of the count"
+      },
+      {
+        "start": 79,
+        "end": 85,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "leaves"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 12,
+    "line": 264,
+    "original": "Only when the last buyer had left the yard did the seller explain why the price on the board included the cost of delivery.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 42,
+        "kind": "modifier",
+        "label": "只在此时，放句首触发倒装",
+        "surface": "Only when the last buyer had left the yard"
+      },
+      {
+        "start": 25,
+        "end": 33,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "had left"
+      },
+      {
+        "start": 43,
+        "end": 46,
+        "kind": "predicate",
+        "label": "主句谓语·助动词",
+        "surface": "did"
+      },
+      {
+        "start": 47,
+        "end": 57,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the seller"
+      },
+      {
+        "start": 58,
+        "end": 65,
+        "kind": "predicate",
+        "label": "主句谓语·实义动词",
+        "surface": "explain"
+      },
+      {
+        "start": 66,
+        "end": 122,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "why the price on the board included the cost of delivery"
+      },
+      {
+        "start": 80,
+        "end": 92,
+        "kind": "modifier",
+        "label": "定语修饰 price",
+        "surface": "on the board"
+      },
+      {
+        "start": 93,
+        "end": 101,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "included"
+      }
+    ],
+    "restored": "The seller explained why the price on the board included the cost of delivery."
+  },
+  {
+    "group": "lecture",
+    "number": 13,
+    "line": 286,
+    "original": "The drawer that the carpenter put beside the seat held a letter from the woman who had designed the hinge that kept the seat level.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The drawer"
+      },
+      {
+        "start": 11,
+        "end": 49,
+        "kind": "modifier",
+        "label": "定语从句修饰 drawer",
+        "surface": "that the carpenter put beside the seat"
+      },
+      {
+        "start": 30,
+        "end": 33,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "put"
+      },
+      {
+        "start": 50,
+        "end": 54,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "held"
+      },
+      {
+        "start": 55,
+        "end": 63,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "a letter"
+      },
+      {
+        "start": 64,
+        "end": 130,
+        "kind": "modifier",
+        "label": "定语修饰 letter",
+        "surface": "from the woman who had designed the hinge that kept the seat level"
+      },
+      {
+        "start": 79,
+        "end": 130,
+        "kind": "modifier",
+        "label": "定语从句修饰 woman",
+        "surface": "who had designed the hinge that kept the seat level"
+      },
+      {
+        "start": 83,
+        "end": 95,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had designed"
+      },
+      {
+        "start": 106,
+        "end": 130,
+        "kind": "modifier",
+        "label": "内层定语从句修饰 hinge",
+        "surface": "that kept the seat level"
+      },
+      {
+        "start": 111,
+        "end": 115,
+        "kind": "predicate",
+        "label": "内层定语从句谓语",
+        "surface": "kept"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 14,
+    "line": 308,
+    "original": "An increase in the price of paper for the labels on bottles sold outside the district caused more concern than the change in the design of the labels themselves.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 11,
+        "kind": "main",
+        "label": "主语",
+        "surface": "An increase"
+      },
+      {
+        "start": 12,
+        "end": 85,
+        "kind": "modifier",
+        "label": "说明 increase",
+        "surface": "in the price of paper for the labels on bottles sold outside the district"
+      },
+      {
+        "start": 25,
+        "end": 85,
+        "kind": "modifier",
+        "label": "说明 price",
+        "surface": "of paper for the labels on bottles sold outside the district"
+      },
+      {
+        "start": 34,
+        "end": 85,
+        "kind": "modifier",
+        "label": "说明 paper",
+        "surface": "for the labels on bottles sold outside the district"
+      },
+      {
+        "start": 49,
+        "end": 85,
+        "kind": "modifier",
+        "label": "说明 labels",
+        "surface": "on bottles sold outside the district"
+      },
+      {
+        "start": 60,
+        "end": 85,
+        "kind": "modifier",
+        "label": "限制 bottles",
+        "surface": "sold outside the district"
+      },
+      {
+        "start": 86,
+        "end": 92,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "caused"
+      },
+      {
+        "start": 93,
+        "end": 121,
+        "kind": "main",
+        "label": "宾语及比较对象",
+        "surface": "more concern than the change"
+      },
+      {
+        "start": 122,
+        "end": 160,
+        "kind": "modifier",
+        "label": "说明 change",
+        "surface": "in the design of the labels themselves"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 15,
+    "line": 330,
+    "original": "What surprised the teacher who had arranged the exchange was that the quietest student in the group asked for another turn before anyone else had finished writing.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 26,
+        "kind": "main",
+        "label": "主语从句",
+        "surface": "What surprised the teacher"
+      },
+      {
+        "start": 5,
+        "end": 14,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "surprised"
+      },
+      {
+        "start": 27,
+        "end": 56,
+        "kind": "modifier",
+        "label": "定语从句修饰 teacher",
+        "surface": "who had arranged the exchange"
+      },
+      {
+        "start": 31,
+        "end": 43,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had arranged"
+      },
+      {
+        "start": 57,
+        "end": 60,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "was"
+      },
+      {
+        "start": 61,
+        "end": 162,
+        "kind": "main",
+        "label": "表语从句",
+        "surface": "that the quietest student in the group asked for another turn before anyone else had finished writing"
+      },
+      {
+        "start": 87,
+        "end": 99,
+        "kind": "modifier",
+        "label": "定语修饰 student",
+        "surface": "in the group"
+      },
+      {
+        "start": 100,
+        "end": 105,
+        "kind": "predicate",
+        "label": "表语从句谓语",
+        "surface": "asked"
+      },
+      {
+        "start": 123,
+        "end": 162,
+        "kind": "modifier",
+        "label": "时间从句",
+        "surface": "before anyone else had finished writing"
+      },
+      {
+        "start": 142,
+        "end": 154,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "had finished"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 16,
+    "line": 352,
+    "original": "It was the time that the second reader spent with each letter, rather than the number of letters on her desk, that made the second account easier to trust.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "kind": "modifier",
+        "label": "强调外壳开头",
+        "surface": "It was"
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "kind": "predicate",
+        "label": "强调句式谓语",
+        "surface": "was"
+      },
+      {
+        "start": 7,
+        "end": 15,
+        "kind": "main",
+        "label": "被强调的主干成分",
+        "surface": "the time"
+      },
+      {
+        "start": 16,
+        "end": 61,
+        "kind": "modifier",
+        "label": "定语从句修饰 time",
+        "surface": "that the second reader spent with each letter"
+      },
+      {
+        "start": 39,
+        "end": 44,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "spent"
+      },
+      {
+        "start": 63,
+        "end": 108,
+        "kind": "modifier",
+        "label": "对照项",
+        "surface": "rather than the number of letters on her desk"
+      },
+      {
+        "start": 97,
+        "end": 108,
+        "kind": "modifier",
+        "label": "定语修饰 letters",
+        "surface": "on her desk"
+      },
+      {
+        "start": 110,
+        "end": 119,
+        "kind": "modifier",
+        "label": "强调外壳后接原主干",
+        "surface": "that made"
+      },
+      {
+        "start": 115,
+        "end": 119,
+        "kind": "predicate",
+        "label": "主句谓语·去掉强调外壳后",
+        "surface": "made"
+      },
+      {
+        "start": 120,
+        "end": 154,
+        "kind": "main",
+        "label": "宾语＋宾补",
+        "surface": "the second account easier to trust"
+      }
+    ],
+    "restored": "The time that the second reader spent with each letter made the second account easier to trust."
+  },
+  {
+    "group": "lecture",
+    "number": 17,
+    "line": 374,
+    "original": "Had the guide waited until the last walker reached the bend, she would have noticed that the sign facing the village could not be seen by anyone coming from the opposite direction.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 59,
+        "kind": "modifier",
+        "label": "倒装的虚拟条件",
+        "surface": "Had the guide waited until the last walker reached the bend"
+      },
+      {
+        "start": 0,
+        "end": 3,
+        "kind": "predicate",
+        "label": "条件从句谓语·助动词",
+        "surface": "Had"
+      },
+      {
+        "start": 14,
+        "end": 20,
+        "kind": "predicate",
+        "label": "条件从句谓语·实义动词",
+        "surface": "waited"
+      },
+      {
+        "start": 21,
+        "end": 59,
+        "kind": "modifier",
+        "label": "内层时间从句",
+        "surface": "until the last walker reached the bend"
+      },
+      {
+        "start": 43,
+        "end": 50,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "reached"
+      },
+      {
+        "start": 61,
+        "end": 64,
+        "kind": "main",
+        "label": "主语",
+        "surface": "she"
+      },
+      {
+        "start": 65,
+        "end": 83,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "would have noticed"
+      },
+      {
+        "start": 84,
+        "end": 179,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "that the sign facing the village could not be seen by anyone coming from the opposite direction"
+      },
+      {
+        "start": 98,
+        "end": 116,
+        "kind": "modifier",
+        "label": "分词修饰 sign",
+        "surface": "facing the village"
+      },
+      {
+        "start": 117,
+        "end": 134,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "could not be seen"
+      },
+      {
+        "start": 145,
+        "end": 179,
+        "kind": "modifier",
+        "label": "分词修饰 anyone",
+        "surface": "coming from the opposite direction"
+      }
+    ],
+    "restored": "If the guide had waited until the last walker reached the bend, she would have noticed ..."
+  },
+  {
+    "group": "lecture",
+    "number": 18,
+    "line": 396,
+    "original": "Although the sheets handed to the second group contained fewer words than those prepared for the first, they helped the new readers locate the turning point that both groups had been asked to describe.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 102,
+        "kind": "modifier",
+        "label": "让步从句",
+        "surface": "Although the sheets handed to the second group contained fewer words than those prepared for the first"
+      },
+      {
+        "start": 20,
+        "end": 46,
+        "kind": "modifier",
+        "label": "被动修饰 sheets",
+        "surface": "handed to the second group"
+      },
+      {
+        "start": 47,
+        "end": 56,
+        "kind": "predicate",
+        "label": "让步从句谓语",
+        "surface": "contained"
+      },
+      {
+        "start": 80,
+        "end": 102,
+        "kind": "modifier",
+        "label": "被动修饰 those",
+        "surface": "prepared for the first"
+      },
+      {
+        "start": 104,
+        "end": 108,
+        "kind": "main",
+        "label": "主语，指第二组材料",
+        "surface": "they"
+      },
+      {
+        "start": 109,
+        "end": 115,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "helped"
+      },
+      {
+        "start": 116,
+        "end": 156,
+        "kind": "main",
+        "label": "宾语＋补足语",
+        "surface": "the new readers locate the turning point"
+      },
+      {
+        "start": 157,
+        "end": 200,
+        "kind": "modifier",
+        "label": "定语从句修饰 turning point",
+        "surface": "that both groups had been asked to describe"
+      },
+      {
+        "start": 174,
+        "end": 188,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had been asked"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 19,
+    "line": 418,
+    "original": "The promise that every family whose name appeared on the first list would receive a key before winter proved difficult to keep once the builders learned how much of the ground beneath the entrance would have to be replaced.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 11,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The promise"
+      },
+      {
+        "start": 12,
+        "end": 101,
+        "kind": "modifier",
+        "label": "同位语从句说明 promise",
+        "surface": "that every family whose name appeared on the first list would receive a key before winter"
+      },
+      {
+        "start": 30,
+        "end": 67,
+        "kind": "modifier",
+        "label": "内层定语从句修饰 family",
+        "surface": "whose name appeared on the first list"
+      },
+      {
+        "start": 41,
+        "end": 49,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "appeared"
+      },
+      {
+        "start": 68,
+        "end": 81,
+        "kind": "predicate",
+        "label": "同位语从句谓语",
+        "surface": "would receive"
+      },
+      {
+        "start": 102,
+        "end": 108,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "proved"
+      },
+      {
+        "start": 109,
+        "end": 126,
+        "kind": "main",
+        "label": "表语",
+        "surface": "difficult to keep"
+      },
+      {
+        "start": 127,
+        "end": 222,
+        "kind": "modifier",
+        "label": "时间从句",
+        "surface": "once the builders learned how much of the ground beneath the entrance would have to be replaced"
+      },
+      {
+        "start": 145,
+        "end": 152,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "learned"
+      },
+      {
+        "start": 153,
+        "end": 222,
+        "kind": "modifier",
+        "label": "learned 的宾语从句",
+        "surface": "how much of the ground beneath the entrance would have to be replaced"
+      },
+      {
+        "start": 197,
+        "end": 222,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "would have to be replaced"
+      }
+    ]
+  },
+  {
+    "group": "lecture",
+    "number": 20,
+    "line": 440,
+    "original": "What the blank space at the bottom of the form tells us, once we remember that the clerk who filled in the other boxes had already gone home when the last visitor arrived, is less about the visitor's wishes than about the conditions under which the record was made.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 55,
+        "kind": "main",
+        "label": "主语从句",
+        "surface": "What the blank space at the bottom of the form tells us"
+      },
+      {
+        "start": 21,
+        "end": 46,
+        "kind": "modifier",
+        "label": "定语修饰 space",
+        "surface": "at the bottom of the form"
+      },
+      {
+        "start": 47,
+        "end": 52,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "tells"
+      },
+      {
+        "start": 57,
+        "end": 170,
+        "kind": "modifier",
+        "label": "插入时间从句",
+        "surface": "once we remember that the clerk who filled in the other boxes had already gone home when the last visitor arrived"
+      },
+      {
+        "start": 65,
+        "end": 73,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "remember"
+      },
+      {
+        "start": 74,
+        "end": 170,
+        "kind": "modifier",
+        "label": "remember 的宾语从句",
+        "surface": "that the clerk who filled in the other boxes had already gone home when the last visitor arrived"
+      },
+      {
+        "start": 89,
+        "end": 118,
+        "kind": "modifier",
+        "label": "定语从句修饰 clerk",
+        "surface": "who filled in the other boxes"
+      },
+      {
+        "start": 93,
+        "end": 102,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "filled in"
+      },
+      {
+        "start": 119,
+        "end": 135,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "had already gone"
+      },
+      {
+        "start": 141,
+        "end": 170,
+        "kind": "modifier",
+        "label": "内层时间从句",
+        "surface": "when the last visitor arrived"
+      },
+      {
+        "start": 163,
+        "end": 170,
+        "kind": "predicate",
+        "label": "内层时间从句谓语",
+        "surface": "arrived"
+      },
+      {
+        "start": 172,
+        "end": 174,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "is"
+      },
+      {
+        "start": 175,
+        "end": 232,
+        "kind": "main",
+        "label": "比较表语",
+        "surface": "less about the visitor's wishes than about the conditions"
+      },
+      {
+        "start": 233,
+        "end": 264,
+        "kind": "modifier",
+        "label": "定语从句修饰 conditions",
+        "surface": "under which the record was made"
+      },
+      {
+        "start": 256,
+        "end": 264,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "was made"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 1,
+    "line": 9,
+    "original": "The envelopes left beside the old clock contain the receipts for last month's repairs.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 13,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The envelopes"
+      },
+      {
+        "start": 14,
+        "end": 39,
+        "kind": "modifier",
+        "label": "过去分词修饰 envelopes",
+        "surface": "left beside the old clock"
+      },
+      {
+        "start": 40,
+        "end": 47,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "contain"
+      },
+      {
+        "start": 48,
+        "end": 60,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the receipts"
+      },
+      {
+        "start": 61,
+        "end": 85,
+        "kind": "modifier",
+        "label": "定语修饰 receipts",
+        "surface": "for last month's repairs"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 2,
+    "line": 13,
+    "original": "A single pencil mark on the back of the poster showed where the missing corner belonged.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 20,
+        "kind": "main",
+        "label": "主语",
+        "surface": "A single pencil mark"
+      },
+      {
+        "start": 21,
+        "end": 46,
+        "kind": "modifier",
+        "label": "定语修饰 mark",
+        "surface": "on the back of the poster"
+      },
+      {
+        "start": 47,
+        "end": 53,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "showed"
+      },
+      {
+        "start": 54,
+        "end": 87,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "where the missing corner belonged"
+      },
+      {
+        "start": 79,
+        "end": 87,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "belonged"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 3,
+    "line": 17,
+    "original": "To keep the wet paint off their sleeves, the apprentices carried the frames with their arms straight.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 39,
+        "kind": "modifier",
+        "label": "不定式表目的",
+        "surface": "To keep the wet paint off their sleeves"
+      },
+      {
+        "start": 41,
+        "end": 56,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the apprentices"
+      },
+      {
+        "start": 57,
+        "end": 64,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "carried"
+      },
+      {
+        "start": 65,
+        "end": 75,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the frames"
+      },
+      {
+        "start": 76,
+        "end": 100,
+        "kind": "modifier",
+        "label": "伴随状态",
+        "surface": "with their arms straight"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 4,
+    "line": 21,
+    "original": "What looked like a crack in the blue bowl was a thin line of ink beneath the glaze.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 24,
+        "kind": "main",
+        "label": "主语从句核心",
+        "surface": "What looked like a crack"
+      },
+      {
+        "start": 5,
+        "end": 11,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "looked"
+      },
+      {
+        "start": 25,
+        "end": 41,
+        "kind": "modifier",
+        "label": "定语修饰 crack",
+        "surface": "in the blue bowl"
+      },
+      {
+        "start": 42,
+        "end": 45,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "was"
+      },
+      {
+        "start": 46,
+        "end": 64,
+        "kind": "main",
+        "label": "表语",
+        "surface": "a thin line of ink"
+      },
+      {
+        "start": 65,
+        "end": 82,
+        "kind": "modifier",
+        "label": "位置定语",
+        "surface": "beneath the glaze"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 5,
+    "line": 25,
+    "original": "Although the printer's tray held enough paper, the job stopped because two sheets had stuck together.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 45,
+        "kind": "modifier",
+        "label": "让步从句",
+        "surface": "Although the printer's tray held enough paper"
+      },
+      {
+        "start": 28,
+        "end": 32,
+        "kind": "predicate",
+        "label": "让步从句谓语",
+        "surface": "held"
+      },
+      {
+        "start": 47,
+        "end": 54,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the job"
+      },
+      {
+        "start": 55,
+        "end": 62,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "stopped"
+      },
+      {
+        "start": 63,
+        "end": 100,
+        "kind": "modifier",
+        "label": "原因从句",
+        "surface": "because two sheets had stuck together"
+      },
+      {
+        "start": 82,
+        "end": 91,
+        "kind": "predicate",
+        "label": "原因从句谓语",
+        "surface": "had stuck"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 6,
+    "line": 29,
+    "original": "The promise that each family could choose its own moving date mattered more to the tenants than the small cash payment.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 11,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The promise"
+      },
+      {
+        "start": 12,
+        "end": 61,
+        "kind": "modifier",
+        "label": "同位语从句说明 promise",
+        "surface": "that each family could choose its own moving date"
+      },
+      {
+        "start": 29,
+        "end": 41,
+        "kind": "predicate",
+        "label": "同位语从句谓语",
+        "surface": "could choose"
+      },
+      {
+        "start": 62,
+        "end": 70,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "mattered"
+      },
+      {
+        "start": 71,
+        "end": 118,
+        "kind": "main",
+        "label": "比较关系",
+        "surface": "more to the tenants than the small cash payment"
+      },
+      {
+        "start": 76,
+        "end": 90,
+        "kind": "modifier",
+        "label": "对谁更重要",
+        "surface": "to the tenants"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 7,
+    "line": 33,
+    "original": "The keeper found it surprisingly difficult to hear the smallest bell once the wind began to shake the roof.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The keeper"
+      },
+      {
+        "start": 11,
+        "end": 16,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "found"
+      },
+      {
+        "start": 17,
+        "end": 68,
+        "kind": "main",
+        "label": "形式宾语＋宾补＋真正宾语",
+        "surface": "it surprisingly difficult to hear the smallest bell"
+      },
+      {
+        "start": 20,
+        "end": 32,
+        "kind": "modifier",
+        "label": "程度",
+        "surface": "surprisingly"
+      },
+      {
+        "start": 69,
+        "end": 106,
+        "kind": "modifier",
+        "label": "时间从句",
+        "surface": "once the wind began to shake the roof"
+      },
+      {
+        "start": 83,
+        "end": 88,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "began"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 8,
+    "line": 37,
+    "original": "It was the smell of warm bread, rather than the painted arrow above the door, that led the visitors into the courtyard.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "kind": "modifier",
+        "label": "强调外壳开头",
+        "surface": "It was"
+      },
+      {
+        "start": 3,
+        "end": 6,
+        "kind": "predicate",
+        "label": "强调句式谓语",
+        "surface": "was"
+      },
+      {
+        "start": 7,
+        "end": 30,
+        "kind": "main",
+        "label": "去外壳后的主语",
+        "surface": "the smell of warm bread"
+      },
+      {
+        "start": 32,
+        "end": 76,
+        "kind": "modifier",
+        "label": "对照项",
+        "surface": "rather than the painted arrow above the door"
+      },
+      {
+        "start": 62,
+        "end": 76,
+        "kind": "modifier",
+        "label": "定语修饰 arrow",
+        "surface": "above the door"
+      },
+      {
+        "start": 83,
+        "end": 86,
+        "kind": "predicate",
+        "label": "主句谓语·去掉强调外壳后",
+        "surface": "led"
+      },
+      {
+        "start": 87,
+        "end": 99,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "the visitors"
+      },
+      {
+        "start": 100,
+        "end": 118,
+        "kind": "modifier",
+        "label": "方向",
+        "surface": "into the courtyard"
+      }
+    ],
+    "restored": "The smell of warm bread led the visitors into the courtyard."
+  },
+  {
+    "group": "practice",
+    "number": 9,
+    "line": 41,
+    "original": "The note that the tailor slipped into the pocket warned customers who washed the coat at home to use cold water.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 8,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The note"
+      },
+      {
+        "start": 9,
+        "end": 48,
+        "kind": "modifier",
+        "label": "定语从句修饰 note",
+        "surface": "that the tailor slipped into the pocket"
+      },
+      {
+        "start": 25,
+        "end": 32,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "slipped"
+      },
+      {
+        "start": 49,
+        "end": 55,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "warned"
+      },
+      {
+        "start": 56,
+        "end": 65,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "customers"
+      },
+      {
+        "start": 66,
+        "end": 93,
+        "kind": "modifier",
+        "label": "定语从句修饰 customers",
+        "surface": "who washed the coat at home"
+      },
+      {
+        "start": 70,
+        "end": 76,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "washed"
+      },
+      {
+        "start": 94,
+        "end": 111,
+        "kind": "main",
+        "label": "宾补",
+        "surface": "to use cold water"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 10,
+    "line": 45,
+    "original": "Taken from the same hillside only a few metres apart, the two clay samples changed colour at different points during the firing.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 52,
+        "kind": "modifier",
+        "label": "被动背景，接回 samples",
+        "surface": "Taken from the same hillside only a few metres apart"
+      },
+      {
+        "start": 29,
+        "end": 52,
+        "kind": "modifier",
+        "label": "补充取样点的距离",
+        "surface": "only a few metres apart"
+      },
+      {
+        "start": 54,
+        "end": 74,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the two clay samples"
+      },
+      {
+        "start": 75,
+        "end": 82,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "changed"
+      },
+      {
+        "start": 83,
+        "end": 89,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "colour"
+      },
+      {
+        "start": 90,
+        "end": 109,
+        "kind": "modifier",
+        "label": "时点",
+        "surface": "at different points"
+      },
+      {
+        "start": 110,
+        "end": 127,
+        "kind": "modifier",
+        "label": "在烧制过程中",
+        "surface": "during the firing"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 11,
+    "line": 49,
+    "original": "Only after the night guard tried the spare key in every lock did the manager agree that the labels needed to be changed.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 60,
+        "kind": "modifier",
+        "label": "时间条件触发倒装",
+        "surface": "Only after the night guard tried the spare key in every lock"
+      },
+      {
+        "start": 27,
+        "end": 32,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "tried"
+      },
+      {
+        "start": 61,
+        "end": 64,
+        "kind": "predicate",
+        "label": "主句谓语·助动词",
+        "surface": "did"
+      },
+      {
+        "start": 65,
+        "end": 76,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the manager"
+      },
+      {
+        "start": 77,
+        "end": 82,
+        "kind": "predicate",
+        "label": "主句谓语·实义动词",
+        "surface": "agree"
+      },
+      {
+        "start": 83,
+        "end": 119,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "that the labels needed to be changed"
+      },
+      {
+        "start": 99,
+        "end": 105,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "needed"
+      }
+    ],
+    "restored": "The manager agreed that the labels needed to be changed."
+  },
+  {
+    "group": "practice",
+    "number": 12,
+    "line": 53,
+    "original": "It remains unclear whether the names copied from the old attendance book refer to the actors on stage or to the people who sold the tickets.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 2,
+        "kind": "main",
+        "label": "形式主语",
+        "surface": "It"
+      },
+      {
+        "start": 3,
+        "end": 10,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "remains"
+      },
+      {
+        "start": 11,
+        "end": 18,
+        "kind": "main",
+        "label": "表语",
+        "surface": "unclear"
+      },
+      {
+        "start": 19,
+        "end": 139,
+        "kind": "main",
+        "label": "主语从句",
+        "surface": "whether the names copied from the old attendance book refer to the actors on stage or to the people who sold the tickets"
+      },
+      {
+        "start": 37,
+        "end": 72,
+        "kind": "modifier",
+        "label": "过去分词修饰 names",
+        "surface": "copied from the old attendance book"
+      },
+      {
+        "start": 73,
+        "end": 78,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "refer"
+      },
+      {
+        "start": 93,
+        "end": 101,
+        "kind": "modifier",
+        "label": "定语修饰 actors",
+        "surface": "on stage"
+      },
+      {
+        "start": 119,
+        "end": 139,
+        "kind": "modifier",
+        "label": "定语从句修饰 people",
+        "surface": "who sold the tickets"
+      },
+      {
+        "start": 123,
+        "end": 127,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "sold"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 13,
+    "line": 57,
+    "original": "Folding the cloth along a line that was visible only in daylight, the conservator noticed a row of stitches that no one had mentioned in the report.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 64,
+        "kind": "modifier",
+        "label": "伴随动作接回 conservator",
+        "surface": "Folding the cloth along a line that was visible only in daylight"
+      },
+      {
+        "start": 31,
+        "end": 64,
+        "kind": "modifier",
+        "label": "定语从句修饰 line",
+        "surface": "that was visible only in daylight"
+      },
+      {
+        "start": 36,
+        "end": 39,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "was"
+      },
+      {
+        "start": 66,
+        "end": 81,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the conservator"
+      },
+      {
+        "start": 82,
+        "end": 89,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "noticed"
+      },
+      {
+        "start": 90,
+        "end": 107,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "a row of stitches"
+      },
+      {
+        "start": 108,
+        "end": 147,
+        "kind": "modifier",
+        "label": "定语从句修饰 stitches",
+        "surface": "that no one had mentioned in the report"
+      },
+      {
+        "start": 120,
+        "end": 133,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had mentioned"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 14,
+    "line": 61,
+    "original": "Had the baker trusted the dial on the oven door, she would have taken the loaves out a full ten minutes before their centres were cooked.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 47,
+        "kind": "modifier",
+        "label": "倒装的虚拟条件",
+        "surface": "Had the baker trusted the dial on the oven door"
+      },
+      {
+        "start": 0,
+        "end": 3,
+        "kind": "predicate",
+        "label": "条件从句谓语·助动词",
+        "surface": "Had"
+      },
+      {
+        "start": 14,
+        "end": 21,
+        "kind": "predicate",
+        "label": "条件从句谓语·实义动词",
+        "surface": "trusted"
+      },
+      {
+        "start": 31,
+        "end": 47,
+        "kind": "modifier",
+        "label": "定语修饰 dial",
+        "surface": "on the oven door"
+      },
+      {
+        "start": 49,
+        "end": 52,
+        "kind": "main",
+        "label": "主语",
+        "surface": "she"
+      },
+      {
+        "start": 53,
+        "end": 69,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "would have taken"
+      },
+      {
+        "start": 70,
+        "end": 84,
+        "kind": "main",
+        "label": "宾语＋方向",
+        "surface": "the loaves out"
+      },
+      {
+        "start": 85,
+        "end": 136,
+        "kind": "modifier",
+        "label": "时间",
+        "surface": "a full ten minutes before their centres were cooked"
+      },
+      {
+        "start": 125,
+        "end": 136,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "were cooked"
+      }
+    ],
+    "restored": "If the baker had trusted the dial on the oven door, she would have taken the loaves out ..."
+  },
+  {
+    "group": "practice",
+    "number": 15,
+    "line": 65,
+    "original": "The map kept in the drawer behind the counter of the old ferry office records a path that disappeared when the river changed course.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 7,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The map"
+      },
+      {
+        "start": 8,
+        "end": 69,
+        "kind": "modifier",
+        "label": "过去分词修饰 map",
+        "surface": "kept in the drawer behind the counter of the old ferry office"
+      },
+      {
+        "start": 13,
+        "end": 69,
+        "kind": "modifier",
+        "label": "地图的保存位置",
+        "surface": "in the drawer behind the counter of the old ferry office"
+      },
+      {
+        "start": 27,
+        "end": 69,
+        "kind": "modifier",
+        "label": "抽屉的位置",
+        "surface": "behind the counter of the old ferry office"
+      },
+      {
+        "start": 46,
+        "end": 69,
+        "kind": "modifier",
+        "label": "柜台所属地点",
+        "surface": "of the old ferry office"
+      },
+      {
+        "start": 70,
+        "end": 77,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "records"
+      },
+      {
+        "start": 78,
+        "end": 84,
+        "kind": "main",
+        "label": "宾语",
+        "surface": "a path"
+      },
+      {
+        "start": 85,
+        "end": 131,
+        "kind": "modifier",
+        "label": "定语从句修饰 path",
+        "surface": "that disappeared when the river changed course"
+      },
+      {
+        "start": 90,
+        "end": 101,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "disappeared"
+      },
+      {
+        "start": 102,
+        "end": 131,
+        "kind": "modifier",
+        "label": "内层时间从句",
+        "surface": "when the river changed course"
+      },
+      {
+        "start": 117,
+        "end": 124,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "changed"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 16,
+    "line": 69,
+    "original": "The more closely the musicians listened to the recording made from the back row, the less certain they became that the audience could hear the quiet ending.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 56,
+        "kind": "main",
+        "label": "前半段比较关系",
+        "surface": "The more closely the musicians listened to the recording"
+      },
+      {
+        "start": 31,
+        "end": 39,
+        "kind": "predicate",
+        "label": "主句谓语·前半段",
+        "surface": "listened"
+      },
+      {
+        "start": 57,
+        "end": 79,
+        "kind": "modifier",
+        "label": "过去分词修饰 recording",
+        "surface": "made from the back row"
+      },
+      {
+        "start": 81,
+        "end": 109,
+        "kind": "main",
+        "label": "后半段比较关系",
+        "surface": "the less certain they became"
+      },
+      {
+        "start": 103,
+        "end": 109,
+        "kind": "predicate",
+        "label": "主句谓语·后半段",
+        "surface": "became"
+      },
+      {
+        "start": 110,
+        "end": 155,
+        "kind": "modifier",
+        "label": "补充不确定的内容",
+        "surface": "that the audience could hear the quiet ending"
+      },
+      {
+        "start": 128,
+        "end": 138,
+        "kind": "predicate",
+        "label": "内容从句谓语",
+        "surface": "could hear"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 17,
+    "line": 73,
+    "original": "The claim that a longer handle would make the pump easier to use seemed convincing until a child, standing where the smallest users would stand, tried to reach it.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 9,
+        "kind": "main",
+        "label": "主语",
+        "surface": "The claim"
+      },
+      {
+        "start": 10,
+        "end": 64,
+        "kind": "modifier",
+        "label": "同位语从句说明 claim",
+        "surface": "that a longer handle would make the pump easier to use"
+      },
+      {
+        "start": 31,
+        "end": 41,
+        "kind": "predicate",
+        "label": "同位语从句谓语",
+        "surface": "would make"
+      },
+      {
+        "start": 65,
+        "end": 71,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "seemed"
+      },
+      {
+        "start": 72,
+        "end": 82,
+        "kind": "main",
+        "label": "表语",
+        "surface": "convincing"
+      },
+      {
+        "start": 83,
+        "end": 162,
+        "kind": "modifier",
+        "label": "时间从句",
+        "surface": "until a child, standing where the smallest users would stand, tried to reach it"
+      },
+      {
+        "start": 98,
+        "end": 143,
+        "kind": "modifier",
+        "label": "分词说明孩子的位置",
+        "surface": "standing where the smallest users would stand"
+      },
+      {
+        "start": 132,
+        "end": 143,
+        "kind": "predicate",
+        "label": "地点从句谓语",
+        "surface": "would stand"
+      },
+      {
+        "start": 145,
+        "end": 150,
+        "kind": "predicate",
+        "label": "时间从句谓语",
+        "surface": "tried"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 18,
+    "line": 77,
+    "original": "Not until the lights were turned off and the room had fallen silent did the listeners realise that what they had taken for a second voice was an echo of the first.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 67,
+        "kind": "modifier",
+        "label": "限定条件触发倒装",
+        "surface": "Not until the lights were turned off and the room had fallen silent"
+      },
+      {
+        "start": 21,
+        "end": 36,
+        "kind": "predicate",
+        "label": "时间从句并列谓语",
+        "surface": "were turned off"
+      },
+      {
+        "start": 50,
+        "end": 60,
+        "kind": "predicate",
+        "label": "时间从句并列谓语",
+        "surface": "had fallen"
+      },
+      {
+        "start": 68,
+        "end": 71,
+        "kind": "predicate",
+        "label": "主句谓语·助动词",
+        "surface": "did"
+      },
+      {
+        "start": 72,
+        "end": 85,
+        "kind": "main",
+        "label": "主语",
+        "surface": "the listeners"
+      },
+      {
+        "start": 86,
+        "end": 93,
+        "kind": "predicate",
+        "label": "主句谓语·实义动词",
+        "surface": "realise"
+      },
+      {
+        "start": 94,
+        "end": 162,
+        "kind": "main",
+        "label": "宾语从句",
+        "surface": "that what they had taken for a second voice was an echo of the first"
+      },
+      {
+        "start": 99,
+        "end": 137,
+        "kind": "modifier",
+        "label": "内层主语从句",
+        "surface": "what they had taken for a second voice"
+      },
+      {
+        "start": 109,
+        "end": 118,
+        "kind": "predicate",
+        "label": "内层主语从句谓语",
+        "surface": "had taken"
+      },
+      {
+        "start": 138,
+        "end": 141,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "was"
+      }
+    ],
+    "restored": "The listeners realised that what they had taken for a second voice was an echo of the first."
+  },
+  {
+    "group": "practice",
+    "number": 19,
+    "line": 81,
+    "original": "Whether the strip of land between the two gardens belonged to the school depended, as the surveyor explained to the parents waiting at the gate, on which boundary the original deed described.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 72,
+        "kind": "main",
+        "label": "主语从句",
+        "surface": "Whether the strip of land between the two gardens belonged to the school"
+      },
+      {
+        "start": 26,
+        "end": 49,
+        "kind": "modifier",
+        "label": "位置定语",
+        "surface": "between the two gardens"
+      },
+      {
+        "start": 50,
+        "end": 58,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "belonged"
+      },
+      {
+        "start": 73,
+        "end": 81,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "depended"
+      },
+      {
+        "start": 83,
+        "end": 143,
+        "kind": "modifier",
+        "label": "插入说明",
+        "surface": "as the surveyor explained to the parents waiting at the gate"
+      },
+      {
+        "start": 99,
+        "end": 108,
+        "kind": "predicate",
+        "label": "插入从句谓语",
+        "surface": "explained"
+      },
+      {
+        "start": 124,
+        "end": 143,
+        "kind": "modifier",
+        "label": "分词修饰 parents",
+        "surface": "waiting at the gate"
+      },
+      {
+        "start": 145,
+        "end": 190,
+        "kind": "main",
+        "label": "介词补足语",
+        "surface": "on which boundary the original deed described"
+      },
+      {
+        "start": 181,
+        "end": 190,
+        "kind": "predicate",
+        "label": "介词宾语从句谓语",
+        "surface": "described"
+      }
+    ]
+  },
+  {
+    "group": "practice",
+    "number": 20,
+    "line": 85,
+    "original": "What persuaded the panel to keep the narrow doorway was the discovery, made when a carpenter removed a board that had covered the frame for decades, that a wider opening would destroy marks showing how the first builders had joined the beams.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 51,
+        "kind": "main",
+        "label": "主语从句",
+        "surface": "What persuaded the panel to keep the narrow doorway"
+      },
+      {
+        "start": 5,
+        "end": 14,
+        "kind": "predicate",
+        "label": "主语从句谓语",
+        "surface": "persuaded"
+      },
+      {
+        "start": 52,
+        "end": 55,
+        "kind": "predicate",
+        "label": "主句谓语",
+        "surface": "was"
+      },
+      {
+        "start": 56,
+        "end": 69,
+        "kind": "main",
+        "label": "表语中心",
+        "surface": "the discovery"
+      },
+      {
+        "start": 71,
+        "end": 147,
+        "kind": "modifier",
+        "label": "过去分词修饰 discovery",
+        "surface": "made when a carpenter removed a board that had covered the frame for decades"
+      },
+      {
+        "start": 93,
+        "end": 100,
+        "kind": "predicate",
+        "label": "内层时间从句谓语",
+        "surface": "removed"
+      },
+      {
+        "start": 109,
+        "end": 147,
+        "kind": "modifier",
+        "label": "定语从句修饰 board",
+        "surface": "that had covered the frame for decades"
+      },
+      {
+        "start": 114,
+        "end": 125,
+        "kind": "predicate",
+        "label": "定语从句谓语",
+        "surface": "had covered"
+      },
+      {
+        "start": 149,
+        "end": 241,
+        "kind": "modifier",
+        "label": "同位语从句说明 discovery",
+        "surface": "that a wider opening would destroy marks showing how the first builders had joined the beams"
+      },
+      {
+        "start": 170,
+        "end": 183,
+        "kind": "predicate",
+        "label": "同位语从句谓语",
+        "surface": "would destroy"
+      },
+      {
+        "start": 190,
+        "end": 241,
+        "kind": "modifier",
+        "label": "分词修饰 marks",
+        "surface": "showing how the first builders had joined the beams"
+      },
+      {
+        "start": 221,
+        "end": 231,
+        "kind": "predicate",
+        "label": "宾语从句谓语",
+        "surface": "had joined"
+      }
+    ]
+  }
+]

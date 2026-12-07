@@ -1,0 +1,14 @@
+# Dependencies & local caches
+learning-app/node_modules/
+learning-app/.npm-cache/
+
+# Reproducible build outputs & test artifacts
+learning-app/dist/
+learning-app/generated/
+learning-app/public/data/
+
+# Python & OS temp files
+**/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

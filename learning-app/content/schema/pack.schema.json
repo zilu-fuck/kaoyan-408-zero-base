@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "packId", "documents", "fragments", "records"],
+  "properties": {
+    "version": {"const": 1},
+    "packId": {"$ref": "#/$defs/hash"},
+    "documents": {"type": "array", "minItems": 32, "maxItems": 32, "items": {"$ref": "#/$defs/doc"}},
+    "fragments": {"type": "array", "items": {"$ref": "#/$defs/fragment"}},
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9._/-]*$"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nat": {"type": "integer", "minimum": 0},
+    "map": {"type": "object", "additionalProperties": {"$ref": "#/$defs/ids"}},
+    "doc": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "sha256", "raw", "tiles"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "path": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/hash"}, "raw": {"type": "string"},
+        "tiles": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "fragment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "doc", "start", "end", "kind", "phase", "html"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "doc": {"$ref": "#/$defs/id"},
+        "start": {"$ref": "#/$defs/nat"}, "end": {"$ref": "#/$defs/nat"},
+        "kind": {"enum": ["gap","heading","paragraph","list","quote","table","code","rule","math","inline","cell","source"]},
+        "phase": {"enum": ["reader","prompt","hint","step","review"]},
+        "html": {"type": "string"}
+      }
+    },
+    "criterion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "textRef", "max2", "allowed2"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "textRef": {"$ref": "#/$defs/id"},
+        "max2": {"$ref": "#/$defs/nat"},
+        "allowed2": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/nat"}}
+      }
+    },
+    "grade": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "max2", "key", "criteria", "policy"],
+      "properties": {
+        "method": {"enum": ["letter","scalar","interval","line","pair","rubric","checklist"]},
+        "max2": {"type": ["integer","null"], "minimum": 0},
+        "key": {"type": ["string","null"]},
+        "criteria": {"type": "array", "items": {"$ref": "#/$defs/criterion"}},
+        "policy": {"type": ["string","null"]}
+      }
+    },
+    "exam": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "minutes", "max2"],
+      "properties": {
+        "code": {"enum": ["math-diag","en-diag","301","302","201","204"]},
+        "minutes": {"enum": [45,180]}, "max2": {"enum": [200,300]}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "scope", "fields", "refs"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["guide","month","lesson","formula","word","root","sense","sentence","segment","level","paper","part","passage","paragraph","bank","question","figure","route"]},
+        "scope": {"enum": ["all","math","english","301","302","201","204"]},
+        "fields": {"$ref": "#/$defs/map"}, "refs": {"$ref": "#/$defs/map"},
+        "grade": {"$ref": "#/$defs/grade"}, "exam": {"$ref": "#/$defs/exam"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "question"}}}, "then": {"required": ["grade"]}, "else": {"not": {"required": ["grade"]}}},
+        {"if": {"properties": {"kind": {"const": "paper"}}}, "then": {"required": ["exam"]}, "else": {"not": {"required": ["exam"]}}}
+      ]
+    }
+  }
+}

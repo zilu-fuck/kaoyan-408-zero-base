@@ -1,0 +1,14 @@
+.essay-figure { margin: 1rem 0 1.3rem; max-width: 100%; }
+.essay-scroll { overflow-x: auto; border-radius: .65rem; background: #f6f0e3; }
+.essay-scroll:focus-visible { outline: 2px solid var(--accent, #205b4e); outline-offset: 2px; }
+.essay-illustration { display: block; width: 100%; height: auto; min-width: 570px; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+.essay-chart .essay-illustration { min-width: 500px; }
+.essay-figure figcaption { text-align: center; margin: .6rem 0; font-size: 1rem; }
+.essay-scroll + figcaption { font-weight: 600; }
+.essay-chart .essay-scroll + figcaption { font-weight: 400; }
+.chart-selection { display: block; margin-top: .35rem; font-weight: 700; }
+.chart-bar { cursor: pointer; outline: none; }
+.chart-focus { fill: none; stroke: transparent; stroke-width: 2; pointer-events: none; }
+.chart-bar:is(:focus-visible, :hover, [data-selected="true"]) .chart-focus { stroke: #294e42; }
+.chart-bar:focus-visible .chart-focus { stroke-dasharray: 5 3; }
+.essay-data-table { margin-top: .5rem; }

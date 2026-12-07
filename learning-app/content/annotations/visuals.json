@@ -1,0 +1,139 @@
+{
+  "math": [
+    {
+      "id": "unit-circle",
+      "title": "单位圆与三角值",
+      "summary": "沿圆周移动点，把横坐标投到余弦、纵坐标投到正弦；再看弧度怎样跟着角度走。",
+      "formula": "150°＝5π/6，sin＝1/2，cos＝−√3/2；90° 时 tan 无定义。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.hs","line":80,"lessonId":"math.hs.s04"}],
+      "questions": [{"questionId":"math.l0.q12","source":{"documentId":"math.l0","line":98},"review":{"documentId":"math.l0","line":477}}]
+    },
+    {
+      "id": "one-sided-limits",
+      "title": "左右极限与三类间断",
+      "summary": "让两个探针从左右分别靠近断点，分清两侧去向与断点上真正取到的值。",
+      "formula": "0：左右→1，实点在 4；1：左→2，右→3；2：左→3，右→＋∞。Q4 取 a＝3。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":28,"lessonId":"math.calc-up.s02"},{"documentId":"math.calc-up","line":48,"lessonId":"math.calc-up.s02"}],
+      "questions": [{"questionId":"math.l1.q4","source":{"documentId":"math.l1","line":34},"review":{"documentId":"math.l1","line":313}}]
+    },
+    {
+      "id": "secant-tangent",
+      "title": "割线怎样变成切线",
+      "summary": "看曲线上两点的横移、纵移和斜率，逐渐缩短横移直至只剩切线的方向。",
+      "formula": "y＝x²：x＝2 时差商 4＋h→4；Q15 在 x＝3 时 6＋h→6。h＝0 时差商分母为零。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.hs","line":260,"lessonId":"math.hs.s10"}],
+      "questions": [{"questionId":"math.diag.q15","source":{"documentId":"math.diag","line":69},"review":{"documentId":"math.diag","line":360}}]
+    },
+    {
+      "id": "riemann-area",
+      "title": "黎曼和与有符号面积",
+      "summary": "把区间切成等宽条，换用左端点或右端点作高度，再区分轴上与轴下的面积。",
+      "formula": "[1,3] 上 2x＋1：左和 10−4/n、右和 10＋4/n。Q16 的积分为 3/2，几何面积为 5/2。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":240,"lessonId":"math.calc-up.s10"}],
+      "questions": [{"questionId":"math.l1.q13","source":{"documentId":"math.l1","line":106},"review":{"documentId":"math.l1","line":503}},{"questionId":"math.l1.q16","source":{"documentId":"math.l1","line":130},"review":{"documentId":"math.l1","line":566}}]
+    },
+    {
+      "id": "rotation-washer",
+      "title": "平面条带与旋转圆环",
+      "summary": "把两条曲线之间的竖条绕 x 轴旋转，比较内外半径并读出圆环截面积。",
+      "formula": "r外＝2x，r内＝x²；x＝1 时截面积 3π；面积 4/3，旋转体体积 64π/15。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":265,"lessonId":"math.calc-up.s11"}],
+      "questions": [{"questionId":"math.mock.301.q17","source":{"documentId":"math.mock.301","line":151},"review":{"documentId":"math.mock.301.review","line":295}}]
+    },
+    {
+      "id": "double-integral-slices",
+      "title": "二重积分横穿与竖穿",
+      "summary": "先用竖线读出上下边界，再转成横线读左右边界，两次都标出外层起止点。",
+      "formula": "讲义 x²≤y≤x；数二 Q20：x²≤y≤√x ⇄ y²≤x≤√y，外层从 0 到 1，积分为 3/10。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-down","line":80,"lessonId":"math.calc-down.s04"},{"documentId":"math.calc-down","line":100,"lessonId":"math.calc-down.s04"}],
+      "questions": [{"questionId":"math.mock.302.q20","source":{"documentId":"math.mock.302","line":161},"review":{"documentId":"math.mock.302.review","line":362}}]
+    },
+    {
+      "id": "polar-area",
+      "title": "极坐标的扫角与面积元",
+      "summary": "从原点扫角、沿射线拉半径，再放大扇面的一小块，找出面积元里的额外因子。",
+      "formula": "弧长 r dθ，面积元 r dr dθ；Q23 第一象限半径 2，r²·r 积出 2π。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-down","line":116,"lessonId":"math.calc-down.s05"}],
+      "questions": [{"questionId":"math.l1.q23","source":{"documentId":"math.l1","line":186},"review":{"documentId":"math.l1","line":714}}]
+    },
+    {
+      "id": "lagrange-tangency",
+      "title": "拉格朗日等高线相切",
+      "summary": "让 xy＝c 的等高线贴近椭圆，找相切处的梯度方向，并把四个候选点都点出来。",
+      "formula": "(x,y)＝(√2 cos t,sin t)；x＝±1，y＝±1/√2；同号最大 1/√2，异号最小 −1/√2。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-down","line":55,"lessonId":"math.calc-down.s03"},{"documentId":"math.calc-down","line":71,"lessonId":"math.calc-down.s03"}],
+      "questions": [{"questionId":"math.mock.301.q18","source":{"documentId":"math.mock.301","line":155},"review":{"documentId":"math.mock.301.review","line":317}}]
+    },
+    {
+      "id": "matrix-row-column",
+      "title": "矩阵行乘列",
+      "summary": "点击结果格，分别找到左矩阵的一行和右矩阵的一列，逐项乘再相加。",
+      "formula": "Q3：AB＝[[4,6],[1,3]]，BA＝[[2,4],[1,5]]。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.linear","line":30,"lessonId":"math.linear.s02"}],
+      "questions": [{"questionId":"math.l2.q3","source":{"documentId":"math.l2","line":17},"review":{"documentId":"math.l2","line":157}}]
+    },
+    {
+      "id": "eigenvector",
+      "title": "特征向量怎样伸缩",
+      "summary": "把非零向量与矩阵作用后的向量画在一起，观察哪些方向只改变长度。",
+      "formula": "A＝[[3,1],[0,1]]；(1,−2) 的倍率为 1，(1,0) 的倍率为 3。Q16 观察连续五次作用。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.linear","line":152,"lessonId":"math.linear.s06"}],
+      "questions": [{"questionId":"math.l2.q14","source":{"documentId":"math.l2","line":61},"review":{"documentId":"math.l2","line":397}},{"questionId":"math.l2.q16","source":{"documentId":"math.l2","line":69},"review":{"documentId":"math.l2","line":441}}]
+    },
+    {
+      "id": "bayes-tree",
+      "title": "贝叶斯树与换分母",
+      "summary": "顺着好件、坏件两条枝找出标红的零件，然后把分母改成所有已标红的零件。",
+      "formula": "5,000 件 → 90 件坏件标红＋196 件好件标红；P(坏｜标红)＝90/286＝45/143。",
+      "scope": "301",
+      "lectures": [{"documentId":"math.prob","line":7,"lessonId":"math.prob.s01"}],
+      "questions": [{"questionId":"math.l3.q2","source":{"documentId":"math.l3","line":13},"review":{"documentId":"math.l3","line":120}}]
+    },
+    {
+      "id": "joint-density",
+      "title": "联合密度、条件平均与事件区域",
+      "summary": "用竖条读给定 x 时的纵向范围，再叠上事件区域，观察上边界在哪一处改变。",
+      "formula": "0＜y＜x＜1 内密度为 2；fX(x)＝2x，条件均值 x/2；x＋y＜1 的两段概率各 1/4。",
+      "scope": "301",
+      "lectures": [{"documentId":"math.prob","line":90,"lessonId":"math.prob.s04"},{"documentId":"math.prob","line":110,"lessonId":"math.prob.s04"}],
+      "questions": [{"questionId":"math.mock.301.q22","source":{"documentId":"math.mock.301","line":171},"review":{"documentId":"math.mock.301.review","line":411}}]
+    },
+    {
+      "id": "method-flows",
+      "title": "极限、积分、线代破题路线",
+      "summary": "识别眼前的条件，每次只选下一步；从终点对回原题完整演算。",
+      "formula": "Q1 平方差约分→6；Q14 换元、Q15 分部；数二 Q22 化到 az＝b−3。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":90,"lessonId":"math.calc-up.s04"},{"documentId":"math.calc-up","line":215,"lessonId":"math.calc-up.s09"},{"documentId":"math.linear","line":67,"lessonId":"math.linear.s03"},{"documentId":"math.linear","line":127,"lessonId":"math.linear.s05"}],
+      "questions": [{"questionId":"math.l1.q1","source":{"documentId":"math.l1","line":10},"review":{"documentId":"math.l1","line":252}},{"questionId":"math.l1.q14","source":{"documentId":"math.l1","line":114},"review":{"documentId":"math.l1","line":524}},{"questionId":"math.l1.q15","source":{"documentId":"math.l1","line":122},"review":{"documentId":"math.l1","line":545}},{"questionId":"math.mock.302.q22","source":{"documentId":"math.mock.302","line":169},"review":{"documentId":"math.mock.302.review","line":408}}]
+    },
+    {
+      "id": "triangle-extrema",
+      "title": "闭三角形上逐边找最值",
+      "summary": "先验内部驻点，再逐条检查三边和顶点，把所有候选点的值放在一起比。",
+      "formula": "(1/2,1) 在区域外；(1/4,3/4) 唯一最大为 9/8；(0,0)、(1,0) 最小为 0。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-down","line":55,"lessonId":"math.calc-down.s03"}],
+      "questions": [{"questionId":"math.mock.302.q18","source":{"documentId":"math.mock.302","line":153},"review":{"documentId":"math.mock.302.review","line":315}}]
+    }
+  ],
+  "essays": [
+    {"id":"paper-bridge","source":{"documentId":"en.mock.201","line":536},"questionId":"en.mock.201.q52"},
+    {"id":"advice-channels","source":{"documentId":"en.mock.204","line":522},"questionId":"en.mock.204.q48","chart":true},
+    {"id":"seat-preference","source":{"documentId":"en.l3","line":203},"questionId":"en.l3.q22","chart":true},
+    {"id":"speech-rewrite","source":{"documentId":"en.writing","line":365},"lessonId":"en.writing.s07"},
+    {"id":"vacant-seats","source":{"documentId":"en.writing","line":419},"lessonId":"en.writing.s08"},
+    {"id":"umbrella-returns","source":{"documentId":"en.writing","line":472},"lessonId":"en.writing.s09","chart":true},
+    {"id":"campus-activities","source":{"documentId":"en.writing","line":532},"lessonId":"en.writing.s10","chart":true}
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "packId": "b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218",
+  "documents": [
+    {
+      "id": "guide.route",
+      "path": "README.md",
+      "role": "guide",
+      "scope": "all",
+      "sha256": "bf457cb223208a14c8611231abec7ffd2c55430edff25cbf560dc3684f446107"
+    },
+    {
+      "id": "guide.books",
+      "path": "00-书单网课与避坑指南.md",
+      "role": "guide",
+      "scope": "all",
+      "sha256": "d9158bbf896c692cab677f8bf6faee6b4f765001d1430ca263353cafd3c94322"
+    },
+    {
+      "id": "math.hs",
+      "path": "01-数学-讲义与资料/00-高中数学补漏急救包（高一到高三衔接）.md",
+      "role": "lecture",
+      "scope": "math",
+      "sha256": "5ee33e0eab0d22412f5804bb14ab3f273b267db3448cdebc8ffc0921bb3b0d45"
+    },
+    {
+      "id": "math.calc-up",
+      "path": "01-数学-讲义与资料/01-高等数学-傻瓜式核心讲义（上：极限导数与一元积分）.md",
+      "role": "lecture",
+      "scope": "math",
+      "sha256": "12b7bc2186f98c395f08eddaa889205895146533090bec08aa1cedb0cc5af671"
+    },
+    {
+      "id": "math.calc-down",
+      "path": "01-数学-讲义与资料/02-高等数学-傻瓜式核心讲义（下：多元微积分与数一专属）.md",
+      "role": "lecture",
+      "scope": "math",
+      "sha256": "c2fada0102ca73887c986d53d5b0e107b817473897f4687408b5c608d36dde53"
+    },
+    {
+      "id": "math.linear",
+      "path": "01-数学-讲义与资料/03-线性代数-傻瓜式核心讲义.md",
+      "role": "lecture",
+      "scope": "math",
+      "sha256": "46abb75a506b8f723a3207717ddb906a0e1a7f5676f63daec9887af49c565c70"
+    },
+    {
+      "id": "math.prob",
+      "path": "01-数学-讲义与资料/04-概率论与数理统计-傻瓜式核心讲义（仅数一）.md",
+      "role": "lecture",
+      "scope": "301",
+      "sha256": "8e373f9d6af6f2e1e296d04b55bbb7e84b2b2e952c8d26eaa234e74b6151a689"
+    },
+    {
+      "id": "math.formulas",
+      "path": "01-数学-讲义与资料/05-考研数学终极必背公式急救手册.md",
+      "role": "lecture",
+      "scope": "math",
+      "sha256": "dc67fad489ad95c5ec34e2c514f19897470d02c0f3312b31f2b88f3c1ebc0a6e"
+    },
+    {
+      "id": "math.l0",
+      "path": "02-数学-分级习题与逐行详解/01-第0关-高中衔接热身题（30题+逐行详解）.md",
+      "role": "level",
+      "scope": "math",
+      "sha256": "d49d9fd2065d5a064f3268de39f4af1082a76994e1315c8be21c689095937a7d"
+    },
+    {
+      "id": "math.l1",
+      "path": "02-数学-分级习题与逐行详解/02-第1关-高等数学保姆级母题（30题+逐行详解）.md",
+      "role": "level",
+      "scope": "math",
+      "sha256": "c7924cff8dbe03b65781a4b32d8985346a4cf6eddf9ab6993ab54bce4fbec32f"
+    },
+    {
+      "id": "math.l2",
+      "path": "02-数学-分级习题与逐行详解/03-第2关-线性代数保姆级母题（20题+逐行详解）.md",
+      "role": "level",
+      "scope": "math",
+      "sha256": "5e0cd254fe383e1af4570b7c76d20da2320845158e3ec6cd724fffde2416e554"
+    },
+    {
+      "id": "math.l3",
+      "path": "02-数学-分级习题与逐行详解/04-第3关-概率论保姆级母题（15题+逐行详解-数一）.md",
+      "role": "level",
+      "scope": "301",
+      "sha256": "28152b538c12c3e27da4916ec8b14e48f08f17f8467e8c83bab1515089d7df36"
+    },
+    {
+      "id": "math.diag",
+      "path": "03-数学-成套试卷与保姆级解析/01-入学摸底诊断卷（高一水准自测卷+评分诊断+详解）.md",
+      "role": "paper",
+      "scope": "math",
+      "sha256": "8f685ec14ecbdcc97a2a7eb71125e394d4027b3b1bd1f38f1e4d4ade5980ffd9"
+    },
+    {
+      "id": "math.mock.301.review",
+      "path": "03-数学-成套试卷与保姆级解析/02-考研数学一-全真风格模拟卷-逐行保姆级解析.md",
+      "role": "review",
+      "scope": "301",
+      "sha256": "1ae744d42b6c9fb63f3ab5564b20dc35f55fb5e8e575d67bbdaab7b2ab329170"
+    },
+    {
+      "id": "math.mock.301",
+      "path": "03-数学-成套试卷与保姆级解析/02-考研数学一-全真风格模拟卷（150分完整卷）.md",
+      "role": "paper",
+      "scope": "301",
+      "sha256": "7084a1ced4e91830b76eeae75d5106d1181edade6a6cc5abe5d596325b66790a"
+    },
+    {
+      "id": "math.mock.302.review",
+      "path": "03-数学-成套试卷与保姆级解析/03-考研数学二-全真风格模拟卷-逐行保姆级解析.md",
+      "role": "review",
+      "scope": "302",
+      "sha256": "1aaa042cb11d6d2cd1f5f6cfe8ad9c007728c3a7cb87b379ac0d78950b3180df"
+    },
+    {
+      "id": "math.mock.302",
+      "path": "03-数学-成套试卷与保姆级解析/03-考研数学二-全真风格模拟卷（150分完整卷）.md",
+      "role": "paper",
+      "scope": "302",
+      "sha256": "f9d12b8e877f738f23d32544f148d6cf255c75447678c19475c68e65ba918267"
+    },
+    {
+      "id": "en.grammar",
+      "path": "04-英语-讲义与资料/00-英语语法从零重建（高一到考研一步到位）.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "a8408b7a2e2208c21f4b57cb409de0d53050376530cbf3d01f21b0bfc4deda9c"
+    },
+    {
+      "id": "en.vocab",
+      "path": "04-英语-讲义与资料/01-考研高频词汇记忆法与核心词表.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "9086e2abd599ab67908378acb4f185ec23c81d7ff1b04f45bbe664f41c005873"
+    },
+    {
+      "id": "en.sentences",
+      "path": "04-英语-讲义与资料/02-长难句切豆腐拆解大法（20句保姆级拆解）.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "cf3ee88cbe022fbaedc363d824eed9a287e74b482eb5b2bececc3c002ce068c0"
+    },
+    {
+      "id": "en.reading",
+      "path": "04-英语-讲义与资料/03-考研阅读理解-傻瓜式解题套路与避坑手册.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "f2b41354490819f38729fdb29a594b2a28618bdf3683938319b0868869d2bc55"
+    },
+    {
+      "id": "en.translation",
+      "path": "04-英语-讲义与资料/04-翻译-新题型-完形填空-抢分指南.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "a7f9a86a2a253f611a6ef7ba6edbd2716b549f6267c3889635538ae756b8308c"
+    },
+    {
+      "id": "en.writing",
+      "path": "04-英语-讲义与资料/05-考研英语大小作文-傻瓜级万能模板与范文库.md",
+      "role": "lecture",
+      "scope": "english",
+      "sha256": "13c32566127f921148fa650da14bcf570aac22ba8dc2bef6594da724b800b5b9"
+    },
+    {
+      "id": "en.l0",
+      "path": "05-英语-分级习题与逐句详解/01-第0关-基础语法与简单句改造训练（30题+详解）.md",
+      "role": "level",
+      "scope": "english",
+      "sha256": "826bd227c3579989dc48c5907dbb9a0454523d2305eeeea104a54378e9d593c8"
+    },
+    {
+      "id": "en.l1",
+      "path": "05-英语-分级习题与逐句详解/02-第1关-考研长难句拆解与翻译专项（20句+详解）.md",
+      "role": "level",
+      "scope": "english",
+      "sha256": "5386cafc2ebd372e2681045e96ef3363c92753de18858cecf0a07674fbf93a99"
+    },
+    {
+      "id": "en.l2",
+      "path": "05-英语-分级习题与逐句详解/03-第2关-阅读理解核心题型精练（4篇20题+精翻详解）.md",
+      "role": "level",
+      "scope": "english",
+      "sha256": "328be2cacab873d44265c57b0e95b242ad3bf4fbb169475f965d81502116feea"
+    },
+    {
+      "id": "en.l3",
+      "path": "05-英语-分级习题与逐句详解/04-第3关-完形新题型与大小作文实战（含批改示范）.md",
+      "role": "level",
+      "scope": "english",
+      "sha256": "10e3a5ff1717672e73c920bd77ca755425e42513b954f2a37e94dfb417cac8c1"
+    },
+    {
+      "id": "en.diag",
+      "path": "06-英语-成套试卷与保姆级解析/01-入学摸底诊断卷（高一水准英语自测卷+诊断+详解）.md",
+      "role": "paper",
+      "scope": "english",
+      "sha256": "9e406329d3536a3f1194afc5e141a090e00fa1e8e9d68122a1b4667ece0e5131"
+    },
+    {
+      "id": "en.mock.201.review",
+      "path": "06-英语-成套试卷与保姆级解析/02-考研英语一-全真风格模拟卷-全文精翻与保姆级解析.md",
+      "role": "review",
+      "scope": "201",
+      "sha256": "c318cba57d73c6aa716848ce82fce26462bb2acaa4937c1beee76992585caaf7"
+    },
+    {
+      "id": "en.mock.201",
+      "path": "06-英语-成套试卷与保姆级解析/02-考研英语一-全真风格模拟卷（100分完整卷）.md",
+      "role": "paper",
+      "scope": "201",
+      "sha256": "6a6daafc936ef851515611b44267d2a35816fbc96ed4ebf1f1764d1d520554da"
+    },
+    {
+      "id": "en.mock.204.review",
+      "path": "06-英语-成套试卷与保姆级解析/03-考研英语二-全真风格模拟卷-全文精翻与保姆级解析.md",
+      "role": "review",
+      "scope": "204",
+      "sha256": "69f2f0e3e90e67031b63df291d5a35a48aebbce08a122a1242c2c2ed85ab4718"
+    },
+    {
+      "id": "en.mock.204",
+      "path": "06-英语-成套试卷与保姆级解析/03-考研英语二-全真风格模拟卷（100分完整卷）.md",
+      "role": "paper",
+      "scope": "204",
+      "sha256": "433d9258d35542ee33f054f5cd77be280857b0975a4d889a142f487455ee241b"
+    }
+  ],
+  "collections": [
+    {
+      "id": "math.diag",
+      "title": "数学摸底诊断卷",
+      "prompt": "math.diag",
+      "review": "math.diag",
+      "count": 15,
+      "code": "math-diag",
+      "minutes": 45,
+      "max2": 200
+    },
+    {
+      "id": "en.diag",
+      "title": "英语摸底诊断卷",
+      "prompt": "en.diag",
+      "review": "en.diag",
+      "count": 26,
+      "code": "en-diag",
+      "minutes": 45,
+      "max2": 200
+    },
+    {
+      "id": "math.mock.301",
+      "title": "数学一模拟卷",
+      "prompt": "math.mock.301",
+      "review": "math.mock.301.review",
+      "count": 22,
+      "code": "301",
+      "minutes": 180,
+      "max2": 300
+    },
+    {
+      "id": "math.mock.302",
+      "title": "数学二模拟卷",
+      "prompt": "math.mock.302",
+      "review": "math.mock.302.review",
+      "count": 22,
+      "code": "302",
+      "minutes": 180,
+      "max2": 300
+    },
+    {
+      "id": "en.mock.201",
+      "title": "英语一模拟卷",
+      "prompt": "en.mock.201",
+      "review": "en.mock.201.review",
+      "count": 52,
+      "code": "201",
+      "minutes": 180,
+      "max2": 200
+    },
+    {
+      "id": "en.mock.204",
+      "title": "英语二模拟卷",
+      "prompt": "en.mock.204",
+      "review": "en.mock.204.review",
+      "count": 48,
+      "code": "204",
+      "minutes": 180,
+      "max2": 200
+    },
+    {
+      "id": "math.l0",
+      "title": "数学第 0 关 · 高中衔接",
+      "prompt": "math.l0",
+      "review": "math.l0",
+      "count": 30
+    },
+    {
+      "id": "math.l1",
+      "title": "数学第 1 关 · 高等数学",
+      "prompt": "math.l1",
+      "review": "math.l1",
+      "count": 30
+    },
+    {
+      "id": "math.l2",
+      "title": "数学第 2 关 · 线性代数",
+      "prompt": "math.l2",
+      "review": "math.l2",
+      "count": 20
+    },
+    {
+      "id": "math.l3",
+      "title": "数学第 3 关 · 概率论",
+      "prompt": "math.l3",
+      "review": "math.l3",
+      "count": 15
+    },
+    {
+      "id": "en.l0",
+      "title": "英语第 0 关 · 词性与句法",
+      "prompt": "en.l0",
+      "review": "en.l0",
+      "count": 30
+    },
+    {
+      "id": "en.l1",
+      "title": "英语第 1 关 · 拆句与翻译",
+      "prompt": "en.l1",
+      "review": "en.l1",
+      "count": 20
+    },
+    {
+      "id": "en.l2",
+      "title": "英语第 2 关 · 阅读定位",
+      "prompt": "en.l2",
+      "review": "en.l2",
+      "count": 20
+    },
+    {
+      "id": "en.l3",
+      "title": "英语第 3 关 · 完形、新题型与写作",
+      "prompt": "en.l3",
+      "review": "en.l3",
+      "count": 22
+    }
+  ],
+  "validators": [
+    {
+      "path": "scripts/verify_math_pack.py",
+      "sha256": "c330f279f6fd2946ccef5d72f0603f7dfa6d9f6ebeae8358f06d5ea1382f3c41"
+    },
+    {
+      "path": "scripts/verify_english_pack.py",
+      "sha256": "a23f47ebc3c1e5ce7a3bb714a7c77d3ea6e2a59b514d71b133190f588415b8c3"
+    }
+  ],
+  "formulaSha256": "745a381176a43864bd71a16b69e390be7c62bde6f22c6b46a8c9d442eaf665c6"
+}

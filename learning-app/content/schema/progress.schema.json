@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packId", "revision", "settings", "lessons", "months", "reviews", "sentences", "attempts", "mistakes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "packId": { "$ref": "#/$defs/hash" },
+    "revision": { "$ref": "#/$defs/nat" },
+    "settings": { "$ref": "#/$defs/settings" },
+    "lessons": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/lesson" } },
+    "labVisits": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/nat" } },
+    "months": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "boolean" } },
+    "reviews": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/review" } },
+    "sentences": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/sentence" } },
+    "attempts": { "type": "object", "propertyNames": { "$ref": "#/$defs/uuid" }, "additionalProperties": { "$ref": "#/$defs/attempt" } },
+    "mistakes": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/mistake" } }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "maxLength": 128, "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9./_-]*$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "uuids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/uuid" } },
+    "nat": { "type": "integer", "minimum": 0, "maximum": 9007199254740990 },
+    "day": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 300 },
+    "text": { "type": "string", "maxLength": 20000 },
+    "hints": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 0, "maximum": 5 } },
+    "settings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["math", "english", "theme", "startedOn", "timeZone"],
+      "properties": {
+        "math": { "enum": ["301", "302"] },
+        "english": { "enum": ["201", "204"] },
+        "theme": { "enum": ["light", "dark"] },
+        "startedOn": { "$ref": "#/$defs/day" },
+        "timeZone": { "type": "string", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "lesson": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "position": { "type": "number", "minimum": 0 },
+        "visitedAt": { "$ref": "#/$defs/nat" },
+        "readAt": { "$ref": "#/$defs/nat" },
+        "masteredAt": { "$ref": "#/$defs/nat" }
+      }
+    },
+    "review": {
+      "type": "object", "additionalProperties": false,
+      "required": ["firstDay", "step", "due", "last"],
+      "properties": {
+        "firstDay": { "$ref": "#/$defs/day" },
+        "step": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "due": { "$ref": "#/$defs/day" },
+        "last": { "enum": ["again", "known"] }
+      }
+    },
+    "sentence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["translation", "stages"],
+      "properties": {
+        "translation": { "$ref": "#/$defs/text" },
+        "stages": { "$ref": "#/$defs/hints" },
+        "predicate": { "$ref": "#/$defs/text" },
+        "first": {
+          "type": "object", "additionalProperties": false, "required": ["predicate", "translation", "at"],
+          "properties": { "predicate": { "$ref": "#/$defs/text" }, "translation": { "$ref": "#/$defs/text" }, "at": { "$ref": "#/$defs/nat" } }
+        }
+      }
+    },
+    "mark": {
+      "type": "object", "additionalProperties": false, "required": ["score2", "max2", "status"],
+      "properties": {
+        "score2": { "$ref": "#/$defs/score" },
+        "max2": { "$ref": "#/$defs/score" },
+        "status": { "enum": ["correct", "incorrect", "blank", "review", "rubric", "scored"] },
+        "criteria": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 300 } },
+        "alternateActivity": { "type": "boolean" }
+      }
+    },
+    "attempt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "owner", "packId", "startedAt", "deadlineAt", "status", "questionIds", "answers", "flagged", "hints", "scores"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "owner": { "$ref": "#/$defs/id" },
+        "packId": { "$ref": "#/$defs/hash" },
+        "startedAt": { "$ref": "#/$defs/nat" },
+        "deadlineAt": { "anyOf": [{ "$ref": "#/$defs/nat" }, { "type": "null" }] },
+        "status": { "enum": ["in-progress", "submitted", "complete"] },
+        "questionIds": { "type": "array", "$ref": "#/$defs/ids", "minItems": 1, "maxItems": 52 },
+        "answers": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/text" } },
+        "flagged": { "$ref": "#/$defs/ids" },
+        "hints": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/hints" } },
+        "scores": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/mark" } },
+        "frozenAt": { "$ref": "#/$defs/nat" },
+        "submittedAt": { "$ref": "#/$defs/nat" },
+        "completedAt": { "$ref": "#/$defs/nat" },
+        "evidence": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "boolean" } }
+      }
+    },
+    "mistake": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempts", "reasons", "firstError", "due", "history"],
+      "properties": {
+        "attempts": { "$ref": "#/$defs/uuids" },
+        "reasons": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 48 } },
+        "firstError": { "type": "string", "maxLength": 1000 },
+        "due": { "$ref": "#/$defs/day" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["at", "correct", "independent", "attemptId"],
+            "properties": { "at": { "$ref": "#/$defs/nat" }, "correct": { "type": "boolean" }, "independent": { "type": "boolean" }, "attemptId": { "$ref": "#/$defs/uuid" } }
+          }
+        }
+      }
+    }
+  }
+}

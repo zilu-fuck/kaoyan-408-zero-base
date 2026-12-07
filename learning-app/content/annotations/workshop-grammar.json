@@ -1,0 +1,304 @@
+{
+  "patterns": [
+    {
+      "line": 39,
+      "type": "主谓",
+      "slots": [
+        {
+          "label": "主语",
+          "value": "Birds"
+        },
+        {
+          "label": "谓语",
+          "value": "sing"
+        }
+      ],
+      "basic": "Birds sing. 鸟唱歌。",
+      "upgraded": "Birds that nest near the tracks sing before the first train arrives. 铁轨旁筑巢的鸟在首班列车到来前鸣叫。鸟 → 鸣叫，后面不缺东西。"
+    },
+    {
+      "line": 40,
+      "type": "主谓宾",
+      "slots": [
+        {
+          "label": "主语",
+          "value": "We"
+        },
+        {
+          "label": "谓语",
+          "value": "checked"
+        },
+        {
+          "label": "宾语",
+          "value": "the list"
+        }
+      ],
+      "basic": "We checked the list. 我们核对了名单。",
+      "upgraded": "We checked the list that the office had sent to every school in the region. 我们核对了办公室发给区内每所学校的名单。核对什么？名单。"
+    },
+    {
+      "line": 41,
+      "type": "主系表",
+      "slots": [
+        {
+          "label": "主语",
+          "value": "The key"
+        },
+        {
+          "label": "系动词",
+          "value": "seems"
+        },
+        {
+          "label": "表语",
+          "value": "old"
+        }
+      ],
+      "basic": "The key seems old. 钥匙看起来很旧。",
+      "upgraded": "The key found under the floor seems older than the building itself. 地板下发现的钥匙似乎比楼本身更古老。seems 把钥匙与状态 older 连起来。"
+    },
+    {
+      "line": 42,
+      "type": "主谓双宾",
+      "slots": [
+        {
+          "label": "主语",
+          "value": "May"
+        },
+        {
+          "label": "谓语",
+          "value": "lent"
+        },
+        {
+          "label": "间接宾语",
+          "value": "me"
+        },
+        {
+          "label": "直接宾语",
+          "value": "a pen"
+        }
+      ],
+      "basic": "May lent me a pen. 梅借给我一支笔。",
+      "upgraded": "May lent the visitor who had lost his bag a pen to complete the form. 梅借给丢了包的访客一支笔，让他填表。借给谁？访客。借什么？笔。"
+    },
+    {
+      "line": 43,
+      "type": "主谓宾宾补",
+      "slots": [
+        {
+          "label": "主语",
+          "value": "We"
+        },
+        {
+          "label": "谓语",
+          "value": "kept"
+        },
+        {
+          "label": "宾语",
+          "value": "the door"
+        },
+        {
+          "label": "宾补",
+          "value": "open"
+        }
+      ],
+      "basic": "We kept the door open. 我们让门开着。",
+      "upgraded": "We kept the door beside the lift open so that people with boxes could get through. 我们让电梯旁的门一直开着，让抱箱子的人能通过。door 是对象，open 交代门的状态。"
+    }
+  ],
+  "patternException": {
+    "line": 45,
+    "text": "做个双宾语小试验。She gave me a key. 可以换成 She gave a key to me. 两句里的 me 都是收到钥匙的人。宾补则可在脑中连成 the door was open。遇到 She put the key on the shelf. 还要留下地点，因为 put 常要求说清放在哪里。五种骨架是入门抓手，读回原句时要补齐动词需要的信息。"
+  },
+  "tenses": [
+    {
+      "line": 59,
+      "type": "现在一般",
+      "predicate": "checks",
+      "basic": "She checks the gate.",
+      "translation": "她查门。",
+      "upgrade": "She checks the gate before the first group enters each morning.",
+      "explanation": "她每天早晨在第一组人进来前查门。"
+    },
+    {
+      "line": 60,
+      "type": "现在进行",
+      "predicate": "is checking",
+      "basic": "She is checking it.",
+      "translation": "她正在查。",
+      "upgrade": "She is checking the gate while the visitors wait outside.",
+      "explanation": "来访者在外面等，她正在查门。"
+    },
+    {
+      "line": 61,
+      "type": "现在完成",
+      "predicate": "has checked",
+      "basic": "She has checked it.",
+      "translation": "她已查过。",
+      "upgrade": "She has checked the gate three times since the alarm went off.",
+      "explanation": "自从警报响起，她已查了三次门。"
+    },
+    {
+      "line": 62,
+      "type": "过去一般",
+      "predicate": "checked",
+      "basic": "She checked it.",
+      "translation": "她查过了。",
+      "upgrade": "She checked the gate yesterday after a child noticed a crack.",
+      "explanation": "昨天一个孩子发现裂缝后，她查了门。"
+    },
+    {
+      "line": 63,
+      "type": "过去进行",
+      "predicate": "was checking",
+      "basic": "She was checking it.",
+      "translation": "她当时正在查。",
+      "upgrade": "She was checking the gate when the last bus arrived.",
+      "explanation": "末班车到时，她正在查门。"
+    },
+    {
+      "line": 64,
+      "type": "过去完成",
+      "predicate": "had checked",
+      "basic": "She had checked it.",
+      "translation": "她那之前已查过。",
+      "upgrade": "She had checked the gate before the inspectors asked for the key.",
+      "explanation": "检查员索要钥匙之前，她已经查过门了。"
+    },
+    {
+      "line": 65,
+      "type": "将来一般",
+      "predicate": "will check",
+      "basic": "She will check it.",
+      "translation": "她会查。",
+      "upgrade": "She will check the gate when the new lock arrives.",
+      "explanation": "新锁送到时她会查门。"
+    },
+    {
+      "line": 66,
+      "type": "将来进行",
+      "predicate": "will be checking",
+      "basic": "She will be checking it.",
+      "translation": "她届时会正在查。",
+      "upgrade": "At noon tomorrow she will be checking the gate while her partner tests the alarm.",
+      "explanation": "明天中午搭档测警报时，她将正在查门。"
+    },
+    {
+      "line": 67,
+      "type": "将来完成",
+      "predicate": "will have checked",
+      "basic": "She will have checked it.",
+      "translation": "她届时将已查完。",
+      "upgrade": "By the time the school opens tomorrow, she will have checked every gate.",
+      "explanation": "到明天学校开门时，她就会查完所有大门。"
+    }
+  ],
+  "nonFinite": [
+    {
+      "line": 99,
+      "type": "to do 作目的",
+      "basic": "I came to help. 我来帮忙。",
+      "sentence": "To reach readers who work at night, the library keeps a desk open until ten.",
+      "explanation": "为了方便上夜班的读者，图书馆留了一个服务台开到十点。主干 library keeps。"
+    },
+    {
+      "line": 100,
+      "type": "to do 作一件事",
+      "basic": "I hope to stay. 我希望留下。",
+      "sentence": "The interns hope to stay long enough to see how the trial ends.",
+      "explanation": "实习生希望能留到试验结束，看一看结果。hope 才报时。"
+    },
+    {
+      "line": 101,
+      "type": "doing 作一件事",
+      "basic": "Reading helps. 阅读有用。",
+      "sentence": "Reading the instructions aloud helps new users notice the warning on the last page.",
+      "explanation": "大声读说明书有助于新用户注意末页警示。主干 Reading ... helps。"
+    },
+    {
+      "line": 102,
+      "type": "doing 表主动修饰或伴随",
+      "basic": "The boy waiting is Sam. 等着的男孩是萨姆。",
+      "sentence": "Waiting for the results, Sam phoned the students working at the other site.",
+      "explanation": "等结果时，萨姆给在另一处工作的学生打了电话。等待的是 Sam，工作的是 students。"
+    },
+    {
+      "line": 103,
+      "type": "done 表被动修饰或背景",
+      "basic": "A lost key was found. 一把丢失的钥匙找到了。",
+      "sentence": "Asked about the keys found near the stairs, the guard described the owner.",
+      "explanation": "被问起楼梯边找到的钥匙时，保安描述了失主。被问的是保安，被找到的是钥匙。"
+    }
+  ],
+  "finiteExceptions": {
+    "line": 95,
+    "text": "**【保姆例句 + 避坑红线】** 看 seen 时先找前面有没有 has/was；has seen、was seen 分别是完整谓语，不能单把 seen 括走。"
+  },
+  "distractors": [
+    {
+      "line": 147,
+      "name": "偷换概念",
+      "original": "A shorter queue made the wait feel shorter.",
+      "translation": "队伍变短让人觉得等候时间变短。",
+      "decoy": "The clock measured a shorter wait.",
+      "decoyTranslation": "时钟测出等待时间变短。",
+      "explanation": "feel 是感受，measured 是实测。",
+      "from": "feel",
+      "to": "measured"
+    },
+    {
+      "line": 148,
+      "name": "无中生有",
+      "original": "The hall opened at noon.",
+      "translation": "大厅中午开门。",
+      "decoy": "Tickets were free at noon.",
+      "decoyTranslation": "中午票免费。",
+      "explanation": "时间相同，但原文没给价格。",
+      "from": "opened",
+      "to": "free"
+    },
+    {
+      "line": 149,
+      "name": "以偏概全",
+      "original": "Two rural shops closed early.",
+      "translation": "两家乡村商店提早打烊。",
+      "decoy": "Rural shops always close early.",
+      "decoyTranslation": "乡村商店总是提前关门。",
+      "explanation": "two 变成了普遍规律，还有个 always。",
+      "from": "Two",
+      "to": "always"
+    },
+    {
+      "line": 150,
+      "name": "因果倒置",
+      "original": "Rain delayed the delivery.",
+      "translation": "雨耽误了送货。",
+      "decoy": "The delay caused the rain.",
+      "decoyTranslation": "延误导致下雨。",
+      "explanation": "原箭头从雨指向延误。",
+      "from": "Rain delayed",
+      "to": "delay caused"
+    },
+    {
+      "line": 151,
+      "name": "过度推断",
+      "original": "A trial may save fuel.",
+      "translation": "一项试验或许能省燃料。",
+      "decoy": "The method will end fuel shortages.",
+      "decoyTranslation": "这种办法必将消除燃料短缺。",
+      "explanation": "may 变 will，save 一点变成彻底消除。",
+      "from": "may save",
+      "to": "will end"
+    },
+    {
+      "line": 152,
+      "name": "正反混淆",
+      "original": "Few guests objected.",
+      "translation": "几乎没有客人反对。",
+      "decoy": "Nearly all guests objected.",
+      "decoyTranslation": "几乎所有客人都反对。",
+      "explanation": "few 修饰反对者，数量很少。",
+      "from": "Few",
+      "to": "Nearly all"
+    }
+  ]
+}
