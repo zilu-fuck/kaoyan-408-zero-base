@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "packId": "b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218",
+  "packId": "e8ff271d42da395a4721aac7361aecbb923961ba08c4cc880ed796347638fd5e",
+  "previousPackId": "b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218",
   "documents": [
     {
       "id": "guide.route",
@@ -225,6 +226,125 @@
       "role": "paper",
       "scope": "204",
       "sha256": "433d9258d35542ee33f054f5cd77be280857b0975a4d889a142f487455ee241b"
+    },
+    {
+      "id": "cs.pre",
+      "path": "07-408-讲义与资料/00-408前置急救包（C语言指针结构体与二进制补码）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "706894d454d409801cc532b89af3430158616281b7363e6f437c8875577c35b1"
+    },
+    {
+      "id": "cs.ds",
+      "path": "07-408-讲义与资料/01-数据结构-傻瓜式核心讲义（线性表树图查找排序）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "16175f9f037e1ad1dce7e9efc26e4befa18bd126e7f42befb8331975bee0f22e"
+    },
+    {
+      "id": "cs.co",
+      "path": "07-408-讲义与资料/02-计算机组成原理-傻瓜式核心讲义（数据表示Cache指令流水线）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "8914bff36e2b62e7e33b5eba5d2e35c7f7f99a53396633a22555f950c8208c88"
+    },
+    {
+      "id": "cs.os",
+      "path": "07-408-讲义与资料/03-操作系统-傻瓜式核心讲义（进程PV同步内存分页文件IO）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "dd41de9ab2ddffe0e1a5a1617adbe179918917208dd2fc644c39ecd86314006b"
+    },
+    {
+      "id": "cs.net",
+      "path": "07-408-讲义与资料/04-计算机网络-傻瓜式核心讲义（五层体系子网划分TCP路由）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "3b3d242bafeda3d4479811a92d8c5a26041c3804fea5f8aff454bab5800ab892"
+    },
+    {
+      "id": "cs.cross",
+      "path": "07-408-讲义与资料/05-408跨学科串联图谱（计组OS计网打通版）.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "e2ff2b12bae897887d5ae7edada46672174ccf974f3fad1d2441964f80a8744d"
+    },
+    {
+      "id": "cs.ref",
+      "path": "07-408-讲义与资料/06-408终极必背公式与高频算法模板手册.md",
+      "role": "lecture",
+      "scope": "cs",
+      "sha256": "ec62b56764de878d42304b1dc0a25d31baa2ee284bc5e3e289a9df952096270f"
+    },
+    {
+      "id": "cs.l0",
+      "path": "08-408-分级习题与逐行详解/01-第0关-C语言与二进制热身题（20题+逐行详解）.md",
+      "role": "level",
+      "scope": "cs",
+      "sha256": "25de62c3420226a5df3baafb76a92591db45df893b413c963856cd53fb8dabe0"
+    },
+    {
+      "id": "cs.l1",
+      "path": "08-408-分级习题与逐行详解/02-第1关-数据结构保姆级母题（25题+逐行详解）.md",
+      "role": "level",
+      "scope": "cs",
+      "sha256": "c04a4931d3b038f47172c9b3616ac5a8e96ae99114d586dcf3528ece2135518e"
+    },
+    {
+      "id": "cs.l2",
+      "path": "08-408-分级习题与逐行详解/03-第2关-计算机组成原理保姆级母题（25题+逐行详解）.md",
+      "role": "level",
+      "scope": "cs",
+      "sha256": "50dde12c415f3dc37fdd32d6939a68cde3184776e7015b7e5bf3be575a7c168e"
+    },
+    {
+      "id": "cs.l3",
+      "path": "08-408-分级习题与逐行详解/04-第3关-操作系统保姆级母题（20题+逐行详解）.md",
+      "role": "level",
+      "scope": "cs",
+      "sha256": "c3954f128fbf60e2822304d6e1c33db4362dfc0d074c8291619123d0aac0c57e"
+    },
+    {
+      "id": "cs.l4",
+      "path": "08-408-分级习题与逐行详解/05-第4关-计算机网络保姆级母题（20题+逐行详解）.md",
+      "role": "level",
+      "scope": "cs",
+      "sha256": "d3f5e83aa414b3b3de755c7441ae3f03f7c6f32155d0a435d8eb7357fd1a5a58"
+    },
+    {
+      "id": "cs.diag",
+      "path": "09-408-成套试卷与保姆级解析/01-408入学摸底诊断卷（高一零基础自测卷+诊断+详解）.md",
+      "role": "paper",
+      "scope": "cs",
+      "sha256": "604cefc1d9f1135baf16cda216de8e2a2852d831327d8553ea04005565a687d5"
+    },
+    {
+      "id": "cs.mock.1.review",
+      "path": "09-408-成套试卷与保姆级解析/02-408全真风格模拟卷（一）-逐题保姆级解析与采分点.md",
+      "role": "review",
+      "scope": "cs",
+      "sha256": "b3d5089974a1b969a750c63f4626a18b5820658ed36376584c12a97ba01b2e2b"
+    },
+    {
+      "id": "cs.mock.1",
+      "path": "09-408-成套试卷与保姆级解析/02-408全真风格模拟卷（一）（150分完整卷）.md",
+      "role": "paper",
+      "scope": "cs",
+      "sha256": "ace4367cc2e0a8ae3685c691bc83a32c1e8e219a7dbc1a30877567c75b8f02c4"
+    },
+    {
+      "id": "cs.mock.2.review",
+      "path": "09-408-成套试卷与保姆级解析/03-408全真风格模拟卷（二）-逐题保姆级解析与采分点.md",
+      "role": "review",
+      "scope": "cs",
+      "sha256": "26af5de2b7f1a1702f7e67c3149c8d68694ab07f53d42d7910a254de3579d684"
+    },
+    {
+      "id": "cs.mock.2",
+      "path": "09-408-成套试卷与保姆级解析/03-408全真风格模拟卷（二）（150分完整卷）.md",
+      "role": "paper",
+      "scope": "cs",
+      "sha256": "eb4d7f7aca2e0384c00ad8b0dabb38b732ac3b91f6392d52a988be7cb70dda8d"
     }
   ],
   "collections": [
@@ -343,6 +463,71 @@
       "prompt": "en.l3",
       "review": "en.l3",
       "count": 22
+    },
+    {
+      "id": "cs.diag",
+      "title": "408 入学摸底诊断卷",
+      "prompt": "cs.diag",
+      "review": "cs.diag",
+      "count": 20,
+      "code": "cs-diag",
+      "minutes": 45,
+      "max2": 200
+    },
+    {
+      "id": "cs.mock.1",
+      "title": "408 全真模拟卷（一）",
+      "prompt": "cs.mock.1",
+      "review": "cs.mock.1.review",
+      "count": 47,
+      "code": "408-1",
+      "minutes": 180,
+      "max2": 300
+    },
+    {
+      "id": "cs.mock.2",
+      "title": "408 全真模拟卷（二）",
+      "prompt": "cs.mock.2",
+      "review": "cs.mock.2.review",
+      "count": 47,
+      "code": "408-2",
+      "minutes": 180,
+      "max2": 300
+    },
+    {
+      "id": "cs.l0",
+      "title": "408 第 0 关 · C 语言与二进制",
+      "prompt": "cs.l0",
+      "review": "cs.l0",
+      "count": 20
+    },
+    {
+      "id": "cs.l1",
+      "title": "408 第 1 关 · 数据结构",
+      "prompt": "cs.l1",
+      "review": "cs.l1",
+      "count": 25
+    },
+    {
+      "id": "cs.l2",
+      "title": "408 第 2 关 · 计算机组成原理",
+      "prompt": "cs.l2",
+      "review": "cs.l2",
+      "count": 25
+    },
+    {
+      "id": "cs.l3",
+      "title": "408 第 3 关 · 操作系统",
+      "prompt": "cs.l3",
+      "review": "cs.l3",
+      "count": 20
+    },
+    {
+      "id": "cs.l4",
+      "title": "408 第 4 关 · 计算机网络",
+      "prompt": "cs.l4",
+      "review": "cs.l4",
+      "count": 20
     }
   ],
   "validators": [
@@ -353,7 +538,12 @@
     {
       "path": "scripts/verify_english_pack.py",
       "sha256": "a23f47ebc3c1e5ce7a3bb714a7c77d3ea6e2a59b514d71b133190f588415b8c3"
+    },
+    {
+      "path": "scripts/verify_408_pack.py",
+      "sha256": "90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2"
     }
   ],
-  "formulaSha256": "745a381176a43864bd71a16b69e390be7c62bde6f22c6b46a8c9d442eaf665c6"
+  "formulaSha256": "745a381176a43864bd71a16b69e390be7c62bde6f22c6b46a8c9d442eaf665c6",
+  "csFormulaSha256": "1134371b654a45d87e9d05e2b9f84826d93787e282708dc0c4299f418fba277e"
 }

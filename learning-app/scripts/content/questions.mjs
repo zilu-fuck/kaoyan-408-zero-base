@@ -1,5 +1,6 @@
 import { escape, headingSections, lineMatches, requireAt, sourceRange, textOf } from './markdown.mjs';
 import { labelFields } from './lectures.mjs';
+import { assertCsExamPrompt, csQuestionMetadata, csRemediation, csRubricParts, validateCsPaper } from './cs-questions.mjs';
 
 const mathOption = /^([A-D])\.[\t ]+(\S.*)$/;
 const englishOption = /^- ([A-G])\.[\t ]+(\S.*)$/;
@@ -173,7 +174,7 @@ function examPoints(collection, source, prompt) {
   requireAt(false, source, prompt.start, '英语试题没有分值');
 }
 
-function renderSubjective(source, field, max2, id, model, explicit, start, end, math) {
+function renderSubjective(source, field, max2, id, model, explicit, start, end, subject, practice) {
   const result = [];
   const criteria = [];
   function add(offset, stop, raw, maximum, allowed = null, group, originalLine = false) {
@@ -190,14 +191,19 @@ function renderSubjective(source, field, max2, id, model, explicit, start, end, 
     result.push({ id: criterionId, html: source.renderText(raw, offset), max2: maximum, allowed2,
       ...(group && { group }), ...(sourceHtml && { sourceHtml }), line: source.lineAt(offset) });
   }
-  if (explicit) {
+  if (subject === 'cs') {
+    requireAt(Boolean(field), source, start, '408 综合题缺少采分点 ' + id);
+    for (const part of csRubricParts(source, field, max2, practice)) {
+      add(part.start, part.end, part.text, part.max2, part.allowed2, undefined, true);
+    }
+  } else if (explicit) {
     for (const item of explicit) {
       const offset = source.offsetAt(item.line);
       requireAt(offset >= start && offset < end, source, offset, '标注的采分项不在对应题解内 ' + id);
       const line = source.lines[item.line - 1];
       add(offset, line.end, item.text, item.max2, item.allowed2, item.group, true);
     }
-  } else if (field && math) {
+  } else if (field && subject === 'math') {
     const rowEnd = source.lines[field.line - 1].end;
     const line = source.raw.slice(field.start, rowEnd);
     const score = /(?:^|[，、；。]\s*)((?:\$[^$\r\n]+\$|[^，、；。])*?)[\t ]*(\d+(?:\.5)?)[\t ]*分/g;
@@ -271,7 +277,7 @@ function assertPassageParity(passages, compiled, source) {
   }
 }
 
-function scoringSegments(collection, metrics, model, source, reviewDoc) {
+function scoringSegments(collection, metrics, model, source, reviewDoc, subject) {
   const parts = new Map();
   for (const metric of metrics) {
     if (!parts.has(metric.section)) parts.set(metric.section, []);
@@ -286,30 +292,37 @@ function scoringSegments(collection, metrics, model, source, reviewDoc) {
   }
   if (collection.code !== undefined) {
     requireAt(metrics.reduce((sum, item) => sum + item.max2, 0) === collection.max2, source, 0, '计时卷总分与清单不符');
-    const subjectTotals = Object.fromEntries([...new Set(metrics.map(item => item.knowledge))]
-      .map(knowledge => [knowledge, metrics.filter(item => item.knowledge === knowledge).reduce((sum, item) => sum + item.max2, 0)]));
-    const expected = {
-      'math-diag': { 高中: 168, 高数: 32 }, '301': { 高数: 172, 线代: 64, 概率: 64 }, '302': { 高数: 236, 线代: 64 },
-    }[collection.code];
-    if (expected) requireAt(Object.entries(expected).every(([key, value]) => subjectTotals[key] === value),
-      source, 0, '数学卷各科分值不符');
-    const standard = collection.code === 'math-diag'
-      ? (i => i <= 10 ? 12 : 16)
-      : ['301', '302'].includes(collection.code) ? (i => i <= 16 ? 10 : i === 17 ? 20 : 24)
-        : collection.code === 'en-diag' ? (i => i <= 10 ? 4 : i <= 18 ? 6 : i <= 22 ? 12 : i <= 25 ? 8 : 40)
-          : collection.code === '201' ? (i => i <= 20 ? 1 : i <= 50 ? 4 : i === 51 ? 20 : 40)
-            : (i => i <= 20 ? 1 : i <= 45 ? 4 : i === 47 ? 20 : 30);
-    requireAt(metrics.every(item => item.max2 === standard(item.number)), source, 0, '题号分值与对应题型配比不符');
+    if (subject === 'cs') validateCsPaper(collection, metrics, source, reviewDoc);
+    else validateMathEnglishPaper(collection, metrics, source);
   }
-  const paper = collection.code === undefined ? {} : { exam: {
+  const exam = collection.code === undefined ? {} : { exam: {
     code: collection.code, minutes: collection.minutes, max2: collection.max2,
   } };
+  const instructionsEnd = subject === 'cs' ? source.headings.find(heading => heading.depth === 2)?.start
+    : source.headings[1].start;
   model.record(collection.id, collection.code === undefined ? 'level' : 'paper', source.scope,
     { title: [model.fragment(source, source.headings[0].start, source.headings[0].end, 'heading', 'prompt')],
       ...(collection.code === undefined ? {} : {
-        instructions: [model.fragment(source, source.headings[0].end, source.headings[1].start, 'source', 'prompt')],
+        instructions: [model.fragment(source, source.headings[0].end, instructionsEnd, 'source', 'prompt')],
       }) },
-    { questions: metrics.map(question => question.id), parts: partIds }, paper);
+    { questions: metrics.map(question => question.id), parts: partIds }, { subject, ...exam });
+}
+
+function validateMathEnglishPaper(collection, metrics, source) {
+  const subjectTotals = Object.fromEntries([...new Set(metrics.map(item => item.knowledge))]
+    .map(knowledge => [knowledge, metrics.filter(item => item.knowledge === knowledge).reduce((sum, item) => sum + item.max2, 0)]));
+  const expected = {
+    'math-diag': { 高中: 168, 高数: 32 }, '301': { 高数: 172, 线代: 64, 概率: 64 }, '302': { 高数: 236, 线代: 64 },
+  }[collection.code];
+  if (expected) requireAt(Object.entries(expected).every(([key, value]) => subjectTotals[key] === value),
+    source, 0, '数学卷各科分值不符');
+  const standard = collection.code === 'math-diag'
+    ? (i => i <= 10 ? 12 : 16)
+    : ['301', '302'].includes(collection.code) ? (i => i <= 16 ? 10 : i === 17 ? 20 : 24)
+      : collection.code === 'en-diag' ? (i => i <= 10 ? 4 : i <= 18 ? 6 : i <= 22 ? 12 : i <= 25 ? 8 : 40)
+        : collection.code === '201' ? (i => i <= 20 ? 1 : i <= 50 ? 4 : i === 51 ? 20 : 40)
+          : (i => i <= 20 ? 1 : i <= 45 ? 4 : i === 47 ? 20 : 30);
+  requireAt(metrics.every(item => item.max2 === standard(item.number)), source, 0, '题号分值与对应题型配比不符');
 }
 
 function questionScope(collection, number, sourceScope, body) {
@@ -329,9 +342,12 @@ function relevantHeading(source, prompt, passage, english) {
   return hierarchy.at(-1)?.title ?? source.title;
 }
 
-function previewQuestion(pair, source, solutionDoc, collection, passages, model, annotations) {
+function previewQuestion(pair, source, solutionDoc, collection, passages, model, annotations, subject) {
   const { prompt, solution, number, id } = pair;
-  const english = source.id.startsWith('en.');
+  const english = subject === 'english';
+  const cs = subject === 'cs';
+  const practice = collection.code === undefined;
+  if (cs && !practice) assertCsExamPrompt(source, prompt.start, prompt.until);
   const passage = passages.find(item => item.id === pair.passage);
   const sourceOptions = optionsIn(source, prompt.end, prompt.until, english ? englishOption : mathOption, model, 'prompt');
   if (sourceOptions.length) checkOrderedOptions(sourceOptions, 'ABCD', source, prompt.start);
@@ -340,14 +356,17 @@ function previewQuestion(pair, source, solutionDoc, collection, passages, model,
     ? labelFields(solutionDoc, solution.end, solution.until, englishLabels)
     : labelFields(solutionDoc, solution.end, solution.until, mathLabels, 'math');
   if (!english) {
-    requireAt(mathLabels.filter(name => name !== '采分点').every(name => fields[name]?.start < fields[name]?.end),
-      solutionDoc, solution.start, '数学逐行解析缺少必要字段 ' + id);
+    const required = cs && (!practice || !sourceOptions.length) ? mathLabels : mathLabels.filter(name => name !== '采分点');
+    requireAt(required.every(name => fields[name]?.start < fields[name]?.end),
+      solutionDoc, solution.start, '逐行解析缺少必要字段 ' + id);
+    if (cs) requireAt(Object.keys(fields).join() === required.join(), solutionDoc, solution.start, '408 解析标签次序不符 ' + id);
   }
   const answerSection = fields['答案'] ?? sourceRange(solutionDoc, solution.end, solution.until);
   requireAt(answerSection.end > answerSection.start, solutionDoc, solution.start, '缺少题解或答案 ' + id);
   const resultLine = solutionDoc.lines[solutionDoc.lineAt(answerSection.start) - 1].end;
   const firstAnswer = solutionDoc.raw.slice(answerSection.start, Math.min(answerSection.end, resultLine)).trim();
-  const max2 = examPoints(collection, source, prompt);
+  const csMetadata = cs ? csQuestionMetadata(collection, source, prompt, Boolean(options.length)) : undefined;
+  const max2 = csMetadata ? csMetadata.max2 : examPoints(collection, source, prompt);
   const fill = !english && number >= 11 && number <= 16 ? fillSpecs[collection.code]?.[number - 11] : undefined;
   const input = options.length ? 'letter' : fill ? 'math' : 'text';
   const method = input === 'letter' ? 'letter' : fill ? fill[0] : max2 === null ? 'checklist' : 'rubric';
@@ -366,7 +385,7 @@ function previewQuestion(pair, source, solutionDoc, collection, passages, model,
   if (!criterionField && english && method === 'checklist') criterionField = fields['避坑与迁移'];
   const criterion = input !== 'text' ? { criteria: [], result: [] }
     : renderSubjective(solutionDoc, criterionField, max2, id, model, annotations.rubrics[id],
-      solution.end, solution.until, !english);
+      solution.end, solution.until, subject, practice);
   const policy = prompt.miniWriting ? 'mini-writing' : null;
   const grade = { method, max2, key, criteria: criterion.result, policy };
   let promptEnd = prompt.until;
@@ -381,6 +400,13 @@ function previewQuestion(pair, source, solutionDoc, collection, passages, model,
   const scope = questionScope(collection, number, source.scope, promptRaw);
   const questionFields = { prompt: [model.fragment(source, region.start, region.end, 'paragraph', 'prompt')],
     answer: [model.fragment(solutionDoc, answerSection.start, answerSection.end, 'source', 'review')] };
+  if (cs) {
+    questionFields.title = [model.nodeFragment(source, prompt.node, 'prompt')];
+    for (const [key, label] of [['topic', '考点与难度'], ['rephrase', '人话翻译题目'], ['rubric', '采分点']]) {
+      const field = fields[label];
+      if (field) questionFields[key] = [model.fragment(solutionDoc, field.start, field.end, 'source', 'review')];
+    }
+  }
   for (const option of sourceOptions) questionFields['opt' + option.key] = [option.ref];
   if (explainOptions.length) questionFields.explanations = explainOptions.map(option => option.ref);
   const remark = !english && (hintLine
@@ -398,21 +424,24 @@ function previewQuestion(pair, source, solutionDoc, collection, passages, model,
       name === 'hint' ? 'hint' : name === 'work' ? 'step' : 'review')];
   }
   const heading = relevantHeading(source, prompt, passage, english);
-  const label = prompt.miniWriting ? '迷你写作' : english ? 'Q' + number : '第 ' + number + ' 题';
-  const knowledge = prompt.title.match(/分[，,]\s*(高中|高数|线代|概率)[）)]/)?.[1];
-  const remediate = annotations.remediate[id];
+  const label = csMetadata?.label ?? (prompt.miniWriting ? '迷你写作' : english ? 'Q' + number : '第 ' + number + ' 题');
+  const knowledge = csMetadata?.knowledge ?? prompt.title.match(/分[，,]\s*(高中|高数|线代|概率)[）)]/)?.[1];
+  const domain = csMetadata?.domain;
+  const remediate = cs ? csRemediation(solutionDoc, fields['考点与难度'], solution.until) : annotations.remediate[id];
   requireAt(Array.isArray(remediate) && remediate.length > 0
     && remediate.every(lesson => model.records.get(lesson)?.kind === 'lesson'), source, prompt.start, '补课小节缺失或无效 ' + id);
   const refs = { owner: [collection.id], remediate,
     ...(passage && { passage: [passage.id] }), ...(passage?.options.length && { bank: [passage.id + '.bank'] }),
     ...(location?.paragraph && { paragraph: [location.paragraph] }),
   };
-  model.record(id, 'question', scope, questionFields, refs, { grade: { ...grade, criteria: criterion.criteria } });
+  model.record(id, 'question', scope, questionFields, refs,
+    { grade: { ...grade, criteria: criterion.criteria }, ...(domain && { domain }) });
   const promptProjection = {
     id, number, label, scope, section: heading, max2, input, prompt: source.renderRange(region.start, region.end),
     ...(sourceOptions.length ? { options: sourceOptions.map(({ key, html }) => ({ key, html })) } : {}),
     ...(passage && { passage: passage.id }),
     ...(knowledge && { knowledge }),
+    ...(domain && { domain }),
   };
   const renderField = item => item ? (item.source ?? solutionDoc).renderRange(item.start, item.end) : undefined;
   const fullReview = sourceRange(solutionDoc, solution.end, solution.until);
@@ -423,7 +452,7 @@ function previewQuestion(pair, source, solutionDoc, collection, passages, model,
     ...(steps.length && { steps }),
     ...(explainOptions.length && { explanations: explainOptions.map(({ key, html }) => ({ key, html })) }),
   };
-  return { id, label, scope, prompt, number, max2, section: heading, knowledge, remediate, options, grade, explainOptions,
+  return { id, label, scope, prompt, number, max2, section: heading, knowledge, domain, remediate, options, grade, explainOptions,
     promptProjection, reviewProjection };
 }
 
@@ -443,7 +472,9 @@ export function compileCollections(manifest, sources, model, annotations) {
   for (const collection of manifest.collections) {
     const source = sources.get(collection.prompt);
     const reviewDoc = sources.get(collection.review);
-    const english = collection.id.startsWith('en.');
+    const subject = source.scope === 'cs' ? 'cs' : collection.id.startsWith('en.') ? 'english' : 'math';
+    const english = subject === 'english';
+    const cs = subject === 'cs';
     const separated = source !== reviewDoc;
     const front = numericQuestionHeadings(source, english, false, separated);
     const back = numericQuestionHeadings(reviewDoc, english, true, separated);
@@ -459,7 +490,7 @@ export function compileCollections(manifest, sources, model, annotations) {
       return { prompt, solution, number, id };
     });
     const passages = english ? passagesFor(collection, source, reviewDoc, pairs, model) : [];
-    const compiled = pairs.map(pair => previewQuestion(pair, source, reviewDoc, collection, passages, model, annotations));
+    const compiled = pairs.map(pair => previewQuestion(pair, source, reviewDoc, collection, passages, model, annotations, subject));
     if (english) {
       const keyEnd = passages[0]?.reviewHeading.start ?? back[0].start;
       const keyStart = separated ? 0 : source.headings.find(h => h.depth === 2 && h.title === '解析').start;
@@ -471,13 +502,14 @@ export function compileCollections(manifest, sources, model, annotations) {
       }
       assertPassageParity(passages, compiled, source);
     }
-    scoringSegments(collection, compiled, model, source, reviewDoc);
+    scoringSegments(collection, compiled, model, source, reviewDoc, subject);
     const documentIntroEnd = source.headings.find(heading => heading.depth === 2)?.start ?? front[0].start;
+    if (cs && collection.code) assertCsExamPrompt(source, 0, front[0].start);
     const intro = source.renderRange(source.headings[0].end, documentIntroEnd);
     const preludeEnd = Math.min(front[0].start, passages[0]?.heading.start ?? Infinity);
     const prelude = source.renderRange(documentIntroEnd, preludeEnd);
     const reviewStart = separated ? 0 : source.headings.find(heading => heading.depth === 2 &&
-      /^(?:解析|判分|逐题解析|逐行详解)/.test(heading.title))?.start ?? back[0].start;
+      /^(?:解析|判分|得分诊断|逐题解析|逐行详解)/.test(heading.title))?.start ?? back[0].start;
     const promptProjection = { id: collection.id, title: collection.title, intro, prelude,
       questions: compiled.map(question => question.promptProjection),
       passages: passages.map(({ id, title, html, paragraphs, options }) => ({
@@ -495,9 +527,10 @@ export function compileCollections(manifest, sources, model, annotations) {
       appendix: reviewDoc.renderRange(reviewStart, reviewDoc.raw.length),
     };
     const overview = {
-      id: collection.id, title: collection.title, subject: english ? 'english' : 'math', scope: source.scope,
+      id: collection.id, title: collection.title, subject, scope: source.scope,
       ...(collection.code !== undefined && { code: collection.code, minutes: collection.minutes, max2: collection.max2 }),
-      questions: compiled.map(({ id, label, scope, max2, remediate, knowledge }) => ({ id, label, scope, max2, remediate, knowledge })),
+      questions: compiled.map(({ id, label, scope, max2, remediate, knowledge, domain }) =>
+        ({ id, label, scope, max2, remediate, knowledge, ...(domain && { domain }) })),
     };
     const practiceStages = collection.code === undefined ? {
       hints: { questions: reviewProjection.questions.map(({ id, hint, location }) => ({
@@ -508,7 +541,8 @@ export function compileCollections(manifest, sources, model, annotations) {
     } : {};
     result.set(collection.id, { overview, pairs, compiled, prompt: promptProjection, review: reviewProjection, ...practiceStages });
   }
-  const ids = new Set([...result.values()].flatMap(item => item.compiled.map(question => question.id)));
+  const ids = new Set([...result.values()].filter(item => item.overview.subject !== 'cs')
+    .flatMap(item => item.compiled.map(question => question.id)));
   if (Object.keys(annotations.remediate).length !== ids.size || Object.keys(annotations.remediate).some(id => !ids.has(id))) {
     throw new Error('补课映射必须恰好覆盖全部题目');
   }

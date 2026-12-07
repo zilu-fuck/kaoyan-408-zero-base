@@ -4,7 +4,7 @@ import type { TutorMessage } from './context';
 import { QuizCard } from './QuizCard';
 import { TutorReplyView } from './render-reply';
 import { TutorMemoryPanel } from './TutorMemoryPanel';
-import { TUTOR_PROMPTS, type TutorMode } from './types';
+import { TUTOR_PROMPTS, tutorContextSubject, type TutorMode } from './types';
 import './tutor.css';
 
 const connectionOptions = [
@@ -151,6 +151,8 @@ export default function TutorDrawer() {
   const prompts = context.activeQuestion ? ['steps', 'foundation', 'warmup', 'explain', 'weaknesses'] as const :
     context.activeLesson ? ['explain', 'foundation', 'warmup', 'steps', 'weaknesses'] as const :
       ['weaknesses', 'explain', 'steps', 'foundation', 'warmup'] as const;
+  const quickPrompts = prompts.map(key => key === 'foundation' && tutorContextSubject(context) === 'cs'
+    ? TUTOR_PROMPTS.csFoundation : TUTOR_PROMPTS[key]);
 
   return <aside ref={shell} className="tutor-drawer no-print" tabIndex={-1} role="dialog" aria-labelledby="tutor-title" id="tutor-drawer">
     <header className="tutor-heading">
@@ -191,7 +193,7 @@ export default function TutorDrawer() {
       </div>
       <div className="tutor-bottom">
         <div className="tutor-prompts" aria-label="快捷提问">
-          {prompts.map(key => <button key={key} type="button" disabled={busy} onClick={() => void askTutor(TUTOR_PROMPTS[key])}>{TUTOR_PROMPTS[key]}</button>)}
+          {quickPrompts.map(prompt => <button key={prompt} type="button" disabled={busy} onClick={() => void askTutor(prompt)}>{prompt}</button>)}
         </div>
         <form className="tutor-input" onSubmit={submit}>
           <label className="sr-only" htmlFor="tutor-input">给老师的问题</label>

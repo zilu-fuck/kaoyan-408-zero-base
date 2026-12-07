@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { localDay } from '../progress/calendar';
+import { compatibleAttemptPack } from '../progress';
 import { SourceHtml } from '../reader';
 import { useTutor } from '../tutor/context';
 import { TUTOR_PROMPTS } from '../tutor/types';
@@ -40,10 +41,13 @@ export default function Dashboard({ index, progress, update }: PageProps) {
   const monthNumber = monthChoice ?? actualMonth;
   const month = index.months[monthNumber];
   const monthGoal = month && `${month.math}${month.english.split('。', 1)[0]}${month.english ? '。' : ''}`;
-  const dueMistakes = Object.values(progress.mistakes).filter(item => item.due <= today).length;
+  const dueEntries = Object.entries(progress.mistakes).filter(([, item]) => item.due <= today);
+  const dueMistakes = dueEntries.length;
+  const dueCsMistakes = dueEntries.filter(([id]) => id.startsWith('cs.')).length;
   const dueCards = Object.values(progress.reviews).filter(item => item.due <= today).length;
   const lessons = index.lessons.filter(lesson => inScope(lesson.scope, settings) && !progress.lessons[lesson.id]?.readAt);
   const nextLesson = lessons.slice().sort((a, b) => (progress.lessons[b.id]?.visitedAt ?? 0) - (progress.lessons[a.id]?.visitedAt ?? 0))[0];
+  const nextCsLesson = lessons.find(lesson => lesson.scope === 'cs');
   const matchingPractice = index.collections.filter(collection => !collection.code && inScope(collection.scope, settings)).flatMap(collection =>
     collection.questions.filter(item => inScope(item.scope, settings) && nextLesson && item.remediate.includes(nextLesson.id))
       .map(item => ({ item, collection })),
@@ -51,7 +55,8 @@ export default function Dashboard({ index, progress, update }: PageProps) {
 
   function examStatus(code: PaperCode, idle: string) {
     const collection = index.collections.find(item => item.code === code);
-    const attempt = Object.values(progress.attempts).filter(item => item.owner === collection?.id && item.deadlineAt !== null)
+    const attempt = collection && Object.values(progress.attempts)
+      .filter(item => item.owner === collection.id && item.deadlineAt !== null && compatibleAttemptPack(index, collection, item))
       .sort((a, b) => b.startedAt - a.startedAt)[0];
     const base = `#/exam/${code}`;
     if (!attempt) return { href: base, label: idle };
@@ -61,9 +66,12 @@ export default function Dashboard({ index, progress, update }: PageProps) {
 
   const math = examStatus('math-diag', '开始数学摸底');
   const english = examStatus('en-diag', '英语摸底');
+  const cs = examStatus('cs-diag', '408 摸底');
+  const hasCs = index.collections.some(collection => collection.subject === 'cs');
   const todayTasks = [
     dueMistakes || dueCards ? { href: dueMistakes ? '#/mistakes?due=today' : '#/workshop/vocab', title: dueMistakes ? '复做到期错题' : '复习到期词卡', note: dueMistakes ? `${dueMistakes} 道待复做` : `${dueCards} 张到期` } : undefined,
     nextLesson ? { href: `#/lectures/${nextLesson.doc}/${nextLesson.id}`, title: nextLesson.title, note: '读一节讲义' } : undefined,
+    nextCsLesson && nextCsLesson.id !== nextLesson?.id ? { href: `#/lectures/${nextCsLesson.doc}/${nextCsLesson.id}`, title: nextCsLesson.title, note: '读 408 讲义' } : undefined,
     matchingPractice ? { href: `#/practice/${matchingPractice.collection.id}/${matchingPractice.item.id}`, title: matchingPractice.item.label, note: `${matchingPractice.collection.title} · 做一道同类题` } : undefined,
   ].filter(item => item !== undefined);
 
@@ -98,6 +106,7 @@ export default function Dashboard({ index, progress, update }: PageProps) {
           <div className="cluster start-actions">
             <a className="button start-primary" href={math.href}>{math.label} <Arrow /></a>
             <a className="button start-secondary" href={english.href}>{english.label === '英语摸底' ? english.label : `英语${english.label}`}</a>
+            {hasCs && <a className="button start-secondary" href={cs.href}>{cs.label === '408 摸底' ? cs.label : `408 ${cs.label}`}</a>}
           </div>
         </div>
       </section>
@@ -115,7 +124,13 @@ export default function Dashboard({ index, progress, update }: PageProps) {
         <div className="cluster today-side-links">
           <a className="text-link" href={`#/exam/${settings.math}`}>数学 {settings.math}</a>
           <a className="text-link" href={`#/exam/${settings.english}`}>英语 {settings.english}</a>
-          <a className="text-link" href="#/mistakes">错题到期 {dueMistakes} 道</a>
+          {hasCs && <>
+            <a className="text-link" href="#/lectures/cs.pre">408 讲义</a>
+            <a className="text-link" href="#/exam/408-1">408 模拟卷一</a>
+            <a className="text-link" href="#/exam/408-2">408 模拟卷二</a>
+            {dueCsMistakes > 0 && <a className="text-link" href="#/mistakes?due=today&subject=cs">408 到期错题 {dueCsMistakes} 道</a>}
+          </>}
+          <a className="text-link" href="#/mistakes?due=today">错题到期 {dueMistakes} 道</a>
         </div>
       </section>
     </div>

@@ -1,9 +1,10 @@
 import { localDay } from '../progress/calendar.ts';
+import { compatibleAttemptPack } from '../progress/model.ts';
 import { inScope } from '../types/index.ts';
 import type { Attempt, Collection, LessonLink, Progress, QuestionLink, StudyIndex, Subject } from '../types/index.ts';
 import { buildOfflineQuiz, isTutorQuizRequest } from './quiz.ts';
-import type { TutorRetrievedChunk } from './retrieval.ts';
-import { TUTOR_PROMPTS } from './types.ts';
+import { bestCsTutorConcept, type TutorRetrievedChunk } from './retrieval.ts';
+import { TUTOR_PROMPTS, tutorContextSubject, tutorSubjectFromId } from './types.ts';
 import type {
   TutorContext, TutorExamSummary, TutorLink, TutorQuestion, TutorReply, TutorWeakSummary, TutorWeakTopic,
 } from './types.ts';
@@ -117,8 +118,9 @@ function examLosses(attempt: Attempt) {
 }
 
 function timedResult(attempt: Attempt, index: StudyIndex) {
-  if (attempt.packId !== index.packId || attempt.deadlineAt === null || attempt.status === 'in-progress') return;
-  return index.collections.find(collection => collection.id === attempt.owner && collection.code);
+  if (attempt.deadlineAt === null || attempt.status === 'in-progress') return;
+  return index.collections.find(collection => collection.id === attempt.owner && collection.code
+    && compatibleAttemptPack(index, collection, attempt));
 }
 
 function weakTopics(index: StudyIndex, questions: Map<string, IndexedQuestion>, lost: Map<string, number>) {
@@ -221,6 +223,46 @@ interface TeachingExample {
 }
 
 const examples: Record<string, TeachingExample> = {
+  'cs.pre.pre04': {
+    idea: '变量像一个格子。取地址是读格子的门牌号，解引用是拿着门牌号去读或改里面的值。',
+    question: '执行 `int x = 3; int *p = &x; *p = 7;` 后，x 是多少？',
+    answer: 'x 是 7。p 保存 x 的地址，所以给 *p 赋值就是在改 x。',
+  },
+  'cs.pre.pre07': {
+    idea: '二进制从右往左每移一位，位权翻一倍。每位填 0 或 1，再把填了 1 的位权相加。',
+    question: '二进制 1010 对应十进制多少？',
+    answer: '十进制 10。只有权重为 8 和 2 的两位填了 1。',
+  },
+  'cs.pre.pre08': {
+    idea: String.raw`固定 $n$ 位时，最低位的权重从 1 开始翻倍，最高位按负权重 $-2^{n-1}$ 算。`,
+    question: '4 位补码 1101 表示几？',
+    answer: String.raw`最高位是 $-8$，其余两位贡献 $4$ 和 $1$，所以 $-8+4+1=-3$。`,
+  },
+  'cs.ds.ds01': {
+    idea: '把新节点插在 p 后面时，先让它指向原来的后继，再把 p 的箭头接到新节点。这样后半段还找得到。',
+    question: '原来是 A → B → C。要让 X 插到 A 后面，第一根箭头怎么接？',
+    answer: '先接 X → B，再接 A → X，最后得到 A → X → B → C。',
+  },
+  'cs.co.co07': {
+    idea: '把地址从低位开始切。块内偏移选块里的字节，组号选要查的那组，标记判断这组里有没有目标块。',
+    question: '每块 16 字节，Cache 有 8 组，地址为 32 位。偏移、组号和标记分别占几位？',
+    answer: '偏移 4 位，组号 3 位，标记 25 位。16 等于 2 的四次方，8 等于 2 的三次方，剩下都归标记。',
+  },
+  'cs.os.os05': {
+    idea: '把计数信号量想成同一类资源的剩余票数。P 要领一张票，V 归还或补上一张票。拿不到票就等。',
+    question: '5 格的缓冲区一开始是空的。记录空格和成品的信号量分别从几开始？',
+    answer: '空格从 5 开始，成品从 0 开始。生产者先等空格，放入成品后再增加成品数量。',
+  },
+  'cs.os.os10': {
+    idea: '把虚拟地址拆成页号和页内偏移。页号查到物理页框，偏移告诉你往页框里走几字节。',
+    question: '页大小为 4 KiB、按字节编址，低几位是页内偏移？',
+    answer: '低 12 位。4 KiB 是 4096 字节，正好需要 12 位来编号。',
+  },
+  'cs.net.net07': {
+    idea: '斜杠后的数字告诉你要比较地址的前多少位。先找所有匹配的路线，再从中选前缀最长的一条。',
+    question: '目标是 10.0.1.7，10.0.0.0/16 和 10.0.1.0/24 都匹配，选哪条？',
+    answer: '选 10.0.1.0/24。它要求前 24 位匹配，定位范围比 /16 更小。',
+  },
   'math.hs.s01': {
     aliases: /因式分解|提公因式|展开括号|平方差/u,
     idea: '展开像拆一包东西，括号外的数要乘到里面的每一样。因式分解像装回去，把每一项都有的东西先提到包外。',
@@ -334,12 +376,10 @@ const examples: Record<string, TeachingExample> = {
 };
 
 function subjectOf(context: TutorContext): Subject {
-  const id = context.activeLesson?.id ?? context.activeQuestion?.id;
-  if (id?.startsWith('en.') || context.activeQuestion?.subject === 'english' || context.route.startsWith('#/workshop')) return 'english';
-  return 'math';
+  return tutorContextSubject(context) ?? 'math';
 }
 
-const startingLesson = { math: 'math.hs.s01', english: 'en.grammar.s02' } satisfies Record<Subject, string>;
+const startingLesson = { math: 'math.hs.s01', english: 'en.grammar.s02', cs: 'cs.pre.pre04' } satisfies Record<Subject, string>;
 const foundations: Record<string, string> = {
   'math.calc-up': 'math.hs.s01',
   'math.calc-up.s01': 'math.hs.s02',
@@ -353,10 +393,17 @@ const foundations: Record<string, string> = {
   'en.vocab': 'en.vocab.s03',
   'en.reading': 'en.grammar.s02',
   'en.grammar': 'en.grammar.s01',
+  'cs.ds': 'cs.pre.pre04',
+  'cs.co': 'cs.pre.pre07',
+  'cs.co.co02': 'cs.pre.pre08',
+  'cs.os': 'cs.os.os10',
+  'cs.os.os09': 'cs.os.os05',
+  'cs.net': 'cs.net.net07',
+  'cs.cross': 'cs.os.os10',
 };
 
 function prerequisite(id: string | undefined, subject: Subject) {
-  if (id?.startsWith('math.hs.') && examples[id]) return id;
+  if ((id?.startsWith('math.hs.') || id?.startsWith('cs.pre.')) && examples[id]) return id;
   const doc = id?.split('.').slice(0, 2).join('.');
   return (id && foundations[id]) || (doc && foundations[doc]) || startingLesson[subject];
 }
@@ -397,7 +444,7 @@ function explainLesson(index: StudyIndex, progress: Progress, context: TutorCont
     !tailored && !example && sample ? `**看课里的一个例子**  ${sample}` : '',
     !tailored && !example && !brief && !top?.excerpt && !steps ? '打开这一节，先读「一句话是什么」，再拿例题对照「解题步骤」。你可以回到这节让我跟着例题讲。' : '',
   ].filter(Boolean).join('\n\n');
-  return { reply, links: links(lectureLink(index, lesson.id), practiceLink(index, lesson.id.startsWith('en.') ? 'english' : 'math', progress, lesson)) };
+  return { reply, links: links(lectureLink(index, lesson.id), practiceLink(index, tutorSubjectFromId(lesson.id) ?? subjectOf(context), progress, lesson)) };
 }
 
 function explainQuestion(index: StudyIndex, progress: Progress, context: TutorContext, question: TutorQuestion) {
@@ -411,7 +458,9 @@ function explainQuestion(index: StudyIndex, progress: Progress, context: TutorCo
   const pitfall = materialExcerpt(question.loss || question.pitfall);
   const choice = question.subject === 'english' || question.id.startsWith('en.')
     ? ['圈出题目问的是哪个人、哪个词或哪个时间。', '回原文找包含它的句子，划出“谁做什么”。', '逐个拿选项对照刚划下的句子。']
-    : ['先圈清楚题目最后要你求的量。', '把条件里的范围、等号和已知量抄到同一处。', '拿回补讲义的例题对比，只写出第一行变形。'];
+    : subjectOf(context) === 'cs'
+      ? ['先写出题目给的初始状态，比如队列下标、页框或窗口大小。', '按题目的顺序一次只处理一个操作，写下一行新状态。', '回到题目要的那个量，核对单位和边界。']
+      : ['先圈清楚题目最后要你求的量。', '把条件里的范围、等号和已知量抄到同一处。', '拿回补讲义的例题对比，只写出第一行变形。'];
   const steps = walkThrough(worked.length ? worked : nextStep ? [nextStep, ...choice.slice(1)] : choice);
   const userAnswer = question.userAnswer?.trim().replace(/\s+/gu, ' ').slice(0, 160);
 
@@ -431,7 +480,7 @@ function explainQuestion(index: StudyIndex, progress: Progress, context: TutorCo
 }
 
 function foundationReply(index: StudyIndex, progress: Progress, context: TutorContext, lesson: LessonLink | undefined) {
-  const subject = lesson?.id.startsWith('en.') ? 'english' : subjectOf(context);
+  const subject = tutorSubjectFromId(lesson?.id) ?? subjectOf(context);
   const baseId = prerequisite(lesson?.id, subject);
   const target = index.lessons.find(entry => entry.id === baseId);
   const readGraph = lesson?.id === 'math.calc-up.s02' ? {
@@ -443,7 +492,7 @@ function foundationReply(index: StudyIndex, progress: Progress, context: TutorCo
   const leading = `先补${target?.id === lesson?.id ? '这一节的' : lesson ? `《${lesson.title}》用到的` : '一小块'}基础${target ? ` · **${target.title}**` : ''}。`;
   return {
     reply: [leading, example.idea, `**试一下**  ${example.question}`, `**做完再核对**  ${example.answer}`].filter(Boolean).join('\n\n'),
-    links: links(lectureLink(index, target?.id, '补高中基础'),
+    links: links(lectureLink(index, target?.id, subject === 'cs' ? '补前置知识' : '补高中基础'),
       practiceLink(index, subject, progress, target, context.activeQuestion?.id) ?? practiceLink(index, subject, progress)),
   };
 }
@@ -457,7 +506,7 @@ function checkWeaknesses(index: StudyIndex, progress: Progress, context: TutorCo
   const summary = context.weakSummary;
   const { mistakeCount, dueMistakes, reviewDueCount, topReasons, weakTopics, recentExam } = summary;
   const firstTopic = weakTopics[0];
-  const subject = firstTopic?.owner.startsWith('en.') ? 'english' : subjectOf(context);
+  const subject = tutorSubjectFromId(firstTopic?.owner) ?? subjectOf(context);
   const firstLesson = lectureLink(index, firstTopic?.lessonId ?? startingLesson[subject], '1. 先补这节讲义')
     ?? { href: '#/lectures', label: '1. 打开讲义馆' };
   const firstRetry = (firstTopic && retryLink(index, firstTopic.owner, firstTopic.questionId))
@@ -506,12 +555,16 @@ function reviewExam(index: StudyIndex, progress: Progress, context: TutorContext
 function namedLesson(index: StudyIndex, text: string) {
   const exact = index.lessons.filter(lesson => text.includes(lesson.title)).sort((a, b) => b.title.length - a.title.length)[0];
   if (exact) return exact;
+  const csMatch = bestCsTutorConcept(text);
   const mostSpecific = index.lessons.map(lesson => {
     const shortTitle = lesson.title.replace(/^第\s*\d+\s*[章句]\s*/u, '').split(/[：:、，]|与/u)[0];
     const titleMatch = shortTitle.length >= 3 && text.includes(shortTitle) ? shortTitle.length : 0;
     const aliasMatch = examples[lesson.id]?.aliases?.exec(text)?.[0].length ?? 0;
     return { lesson, length: Math.max(titleMatch, aliasMatch) };
   }).filter(match => match.length > 0).sort((a, b) => b.length - a.length);
+  if (csMatch && csMatch.length > (mostSpecific[0]?.length ?? 0)) {
+    return index.lessons.find(lesson => lesson.id === csMatch.lessonId) ?? mostSpecific[0]?.lesson;
+  }
   return mostSpecific[0]?.lesson;
 }
 
@@ -525,6 +578,7 @@ export function isStudySummaryRequest(text: string) {
 function explainSource(source: TutorRetrievedChunk): TutorReply {
   const nextStep = {
     formula: '先对照式子里的条件，再把已知量代进去。',
+    template: '拿一个最小的输入手推一遍。每执行一步，写下数组下标或指针现在指向哪里。',
     word: '把教材里的搭配和这个词一起读一遍，记住它在句子里怎么用。',
     root: '先记词根的基本意思，再看它加上前后缀后怎么变。',
     sense: '把里面的意思放回例句读一遍，看看整句话能不能讲通。',
@@ -532,7 +586,8 @@ function explainSource(source: TutorRetrievedChunk): TutorReply {
     practice: '先圈出题目最后让你求什么，再把题目给的条件另列一行。',
     lesson: '先用自己的话说一遍，再对照讲义的例题走第一步。',
   }[source.kind];
-  return { reply: [`我们先看教材里的「${source.title}」。`, source.excerpt, nextStep].filter(Boolean).join('\n\n') };
+  const excerpt = source.kind === 'template' ? '\`\`\`c\n' + source.excerpt + '\n\`\`\`' : source.excerpt;
+  return { reply: [`我们先看教材里的「${source.title}」。`, excerpt, nextStep].filter(Boolean).join('\n\n') };
 }
 
 function remindMemory(result: TutorReply, context: TutorContext, prompt: string) {
@@ -556,7 +611,9 @@ export function offlineTutor(text: string, index: StudyIndex, progress: Progress
     const quiz = buildOfflineQuiz(context, index, context.learnerMemory ?? [], {
       question: prompt, retrieved: context.retrieved, ...quizOptions,
     });
-    if (quiz) return withMemory({ reply: `先做一题热身${target ? `，练《${target.title}》里的小步骤` : ''}。做完再核对。`,
+    if (quiz) return withMemory({ reply: quiz.subject === 'cs'
+      ? `做一道${quiz.difficulty === 'standard' ? '进阶' : '热身'}题，练「${quiz.topic}」。做完再核对。`
+      : `先做一题热身${target ? `，练《${target.title}》里的小步骤` : ''}。做完再核对。`,
       quiz, links: context.retrieved?.length ? [] : links(lectureLink(index, target?.id, '看同类例题')) });
   }
   if (isExamReview(prompt)) return reviewExam(index, progress, context);

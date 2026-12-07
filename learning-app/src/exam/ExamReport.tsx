@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { Attempt, Collection, PageProps, PromptPack, PromptQuestion, ReviewPack, ReviewQuestion } from '../types'
 import { SourceHtml } from '../reader'
 import { labHref, mathVisuals, MathVisualSlots } from '../visuals/math/registry'
+import { CsVisualSlots } from '../visuals/cs/registry'
 import { mistakeReasons, recordMistake } from '../progress'
 import { useTutor, useTutorPageContext } from '../tutor/context'
 import { TUTOR_PROMPTS } from '../tutor/types'
@@ -58,7 +59,7 @@ function reportQuestionContext(question: PromptQuestion, collection: Collection,
     examAttemptId: attempt.id,
     activeQuestion: {
       id: question.id, owner: collection.id, label: question.label, subject: collection.subject,
-      knowledge: question.knowledge, prompt: question.prompt, userAnswer: attempt.answers[question.id],
+      knowledge: question.knowledge, domain: question.domain, prompt: question.prompt, userAnswer: attempt.answers[question.id],
       options: question.options?.length ? question.options : passage?.options,
       passage: explanation?.location?.html || passage?.html,
       answer: explanation?.answer, hint: explanation?.hint, work: explanation?.work,
@@ -83,7 +84,12 @@ export default function ExamReport({ index, progress, update, collection, attemp
   const tutorPage = useMemo(() => reportQuestionContext(question, collection, attempt, prompt, review, losses[question.id]),
     [question, collection, attempt, prompt, review, losses])
   useTutorPageContext(tutorPage)
-  const diagnosis = attempt.status === 'complete' ? diagnose(attempt, collection, index, losses) : undefined
+  const guesses = collection.code === 'cs-diag' ? attempt.questionIds.filter((id) => {
+    const mistake = progress.mistakes[id]
+    return mistake?.reasons.includes('猜对') &&
+      mistake.history.some((run) => run.attemptId === attempt.id && run.correct && !run.independent)
+  }) : []
+  const diagnosis = attempt.status === 'complete' ? diagnose(attempt, collection, index, losses, guesses) : undefined
 
   function askAboutLoss(id: string) {
     const entry = prompt.questions.find(question => question.id === id)
@@ -125,7 +131,22 @@ export default function ExamReport({ index, progress, update, collection, attemp
     </section>
     {diagnosis && <section className="card diagnosis" aria-labelledby="diagnosis-title">
       <h2 id="diagnosis-title">补课路线{diagnosis.band ? ' · ' + diagnosis.band : ''}</h2>
+      {diagnosis.foundationPriority && <p className="status-message">前置基础低于 25 分，优先补 PRE01–PRE09。</p>}
       {diagnosis.plan && <p>{diagnosis.plan}</p>}
+      {diagnosis.subjects && <div className="cs-score-breakdown">
+        <h3>{collection.code === 'cs-diag' ? '五栏得分' : '分科得分率'}</h3>
+        <dl>{diagnosis.subjects.map(({ domain, name, score2, max2, advice }) =>
+          <div key={domain}>
+            <dt>{name}</dt>
+            <dd>{score2 / 2} / {max2 / 2} 分{collection.code !== 'cs-diag' && max2 > 0 && <> · {Math.round(score2 / max2 * 100)}%</>}</dd>
+            {advice && <dd className="muted">{advice}</dd>}
+          </div>
+        )}</dl>
+        {collection.code === 'cs-diag' && <>
+          <p>隔一天盖住解析，限时 15 分钟复做错题和猜对题，每题写出中间状态。再换两道同主题题，记下五栏得分。</p>
+          {diagnosis.band === '85–100 分' && <a className="button" href="#/exam/408-1">打开 408 模拟卷（一）</a>}
+        </>}
+      </div>}
       {collection.code === 'en-diag' && <label className="check-line">
         <input type="checkbox" checked={attempt.evidence?.['en.diag.q21'] === false} onChange={(event) => {
           const value = !event.target.checked
@@ -136,7 +157,7 @@ export default function ExamReport({ index, progress, update, collection, attemp
         const lesson = index.lessons.find(({ id }) => id === route.lessonId)
         return <li key={route.lessonId + '-' + indexInList}>
           <a href={lessonLink(route.lessonId)}>{lesson?.title ?? '打开补课小节'}</a>
-          {route.lost2 !== undefined && <span className="chip">失 {route.lost2 / 2} 分</span>}
+          {route.lost2 !== undefined && route.lost2 > 0 && <span className="chip">失 {route.lost2 / 2} 分</span>}
           <p>{route.text}</p>
           {route.questionIds.map((id) => {
               const label = collection.questions.find((item) => item.id === id)?.label ?? id
@@ -144,6 +165,7 @@ export default function ExamReport({ index, progress, update, collection, attemp
                 && visual.questions.some(ref => ref.questionId === id))
               return <div key={id} className="cluster">
                 <a className="report-question-link" href={examQuestionLink(collection, attempt, id)}>{label}</a>
+                {collection.code === 'cs-diag' && guesses.includes(id) && <span className="chip">猜对</span>}
                 {losses[id] && <>
                   <span>{losses[id]}</span>
                   <button type="button" className="tutor-page-button" aria-label={`问老师复盘${label}`} onClick={() => askAboutLoss(id)}>问老师复盘这题</button>
@@ -172,8 +194,9 @@ export default function ExamReport({ index, progress, update, collection, attemp
           </button>}
         </div>
         <SourceHtml html={explanation.answer} />
-        {explanation.review && <details><summary>完整解析与范文</summary><SourceHtml html={explanation.review} /></details>}
+        {explanation.review && <details><summary>{collection.subject === 'cs' ? '完整解析' : '完整解析与范文'}</summary><SourceHtml html={explanation.review} /></details>}
         <MathVisualSlots questionId={question.id} phase="review" />
+        {collection.subject === 'cs' && <CsVisualSlots questionId={question.id} />}
         {explanation.source && <p><a href={'#/lectures/source/' + explanation.source.doc + '?line=' + explanation.source.line}>查看解析原文</a></p>}
         <div className="cluster">{explanation.remediate.map((id) => <a key={id} className="button" href={lessonLink(id)}>{index.lessons.find((lesson) => lesson.id === id)?.title ?? '回讲义补课'}</a>)}</div>
       </section>
@@ -183,6 +206,6 @@ export default function ExamReport({ index, progress, update, collection, attemp
           <button key={reason} type="button" aria-pressed={progress.mistakes[question.id]?.reasons.includes(reason) ?? false} onClick={() => tag(reason)}>{reason}</button>)}</div>
       </section>
     </>}
-    {review.appendix && <details className="card"><summary>全卷速查与原文附页</summary><SourceHtml html={review.appendix} /></details>}
+    {review.appendix && <details className="card"><summary>{collection.subject === 'cs' ? '全卷解析与附页' : '全卷速查与原文附页'}</summary><SourceHtml html={review.appendix} /></details>}
   </div>
 }

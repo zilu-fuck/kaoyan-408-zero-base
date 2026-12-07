@@ -8,7 +8,7 @@ import {
 } from '../src/exam/grading.ts';
 import { diagnose } from '../src/exam/diagnosis.ts';
 import {
-  BACKUP_KEY, MAX_IMPORT_BYTES, STORAGE_KEY, decodeProgress, emptyProgress, recordMistake, validateProgress,
+  BACKUP_KEY, MAX_IMPORT_BYTES, STORAGE_KEY, compatibleAttemptPack, decodeProgress, emptyProgress, recordMistake, validateProgress,
 } from '../src/progress/model.ts';
 import { addDays, localDay, updateReview } from '../src/progress/calendar.ts';
 import { createProgressStore } from '../src/progress/index.ts';
@@ -24,9 +24,10 @@ const draftEssay = 'Dear Ben,\n\nCan you join our homework group at two on Satur
 const up = (owner, questionIds, at = startedAt) => newAttempt(owner, index.packId,
   questionIds ?? collections.get(owner).questions.map(question => question.id), at, collections.get(owner).minutes);
 
-test('all 196 source choice keys accept normalized letters and reject other, multiple or blank marks', () => {
+test('source choice keys accept normalized letters and reject other, multiple or blank marks', () => {
   const choices = [...reviews.values()].flat().filter(question => question.grade.method === 'letter');
-  assert.equal(choices.length, 196);
+  assert.equal(choices.filter(question => !question.id.startsWith('cs.')).length, 196);
+  assert.equal(choices.filter(question => /^cs\.(?:diag|mock\.)/.test(question.id)).length, 100);
   const fullWidth = 'ＡＢＣＤＥＦＧ';
   for (const { id, grade } of choices) {
     const expected = { status: 'correct', score2: grade.max2, max2: grade.max2 };
@@ -126,9 +127,10 @@ test('diagnostic mini-writing counts body words, has eight categories, caps alte
   }
 });
 
-test('all six actual papers reach their published maximum after self-assessment, and all-empty papers score 0', () => {
+test('all nine actual papers reach their published maximum after self-assessment, and all-empty papers score 0', () => {
   const exams = index.collections.filter(collection => collection.code);
-  assert.deepEqual(exams.map(collection => collection.max2 / 2), [100, 100, 150, 150, 100, 100]);
+  assert.deepEqual(exams.filter(collection => collection.subject !== 'cs').map(collection => collection.max2 / 2), [100, 100, 150, 150, 100, 100]);
+  assert.deepEqual(exams.filter(collection => collection.subject === 'cs').map(collection => collection.max2 / 2).sort((a, b) => a - b), [100, 150, 150]);
   for (const collection of exams) {
     const questions = reviews.get(collection.id);
     const empty = submitAttempt(up(collection.id), questions, startedAt + 2000);
@@ -141,8 +143,9 @@ test('all six actual papers reach their published maximum after self-assessment,
     const attempt = up(collection.id);
     for (const { id, grade } of questions) attempt.answers[id] = grade.key ?? (id.endsWith('mini-writing') ? draftEssay : '独立完成书面答案。');
     let marked = submitAttempt(attempt, questions, startedAt + 2000);
-    assert.equal(marked.status, 'submitted', collection.id);
-    assert.equal(hasPending(marked), true);
+    const needsSelfAssessment = questions.some(({ grade }) => grade.method === 'rubric');
+    assert.equal(marked.status, needsSelfAssessment ? 'submitted' : 'complete', collection.id);
+    assert.equal(hasPending(marked), needsSelfAssessment);
     for (const question of questions) {
       if (question.grade.method === 'rubric') {
         marked = saveMark(marked, question.id, question, full(question.grade), startedAt + 3000);
@@ -154,6 +157,70 @@ test('all six actual papers reach their published maximum after self-assessment,
     assert.equal(hasPending(marked), false);
     assert.equal(totalScore2(marked), collection.max2, collection.id);
   }
+});
+
+test('408 diagnostic uses the source band boundaries and reports foundational priority independently', () => {
+  const collection = collections.get('cs.diag');
+  const questions = reviews.get(collection.id);
+  for (const [correct, band] of [[0, '0–39 分'], [7, '0–39 分'], [8, '40–64 分'], [12, '40–64 分'], [13, '65–84 分'], [16, '65–84 分'], [17, '85–100 分'], [20, '85–100 分']]) {
+    const attempt = up(collection.id);
+    for (const { id, grade } of questions.slice(0, correct)) attempt.answers[id] = grade.key;
+    const result = diagnose(submitAttempt(attempt, questions, startedAt + 2000), collection, index);
+    assert.equal(result.band, band);
+    assert.deepEqual(result.subjects.map(({ domain, max2 }) => [domain, max2 / 2]), [['PRE', 40], ['DS', 20], ['CO', 15], ['OS', 15], ['CN', 10]]);
+    assert.equal(result.foundationPriority, correct < 5);
+  }
+  const attempt = up(collection.id);
+  for (const { id, grade } of questions.slice(4)) attempt.answers[id] = grade.key;
+  const graded = submitAttempt(attempt, questions, startedAt + 2000);
+  const result = diagnose(graded, collection, index, {}, [collection.id + '.q20']);
+  assert.equal(result.band, '65–84 分');
+  assert.equal(result.foundationPriority, true);
+  assert.equal(result.routes[0].lessonId, 'cs.pre.pre01');
+  assert.ok(result.routes.some(route => route.questionIds.includes(collection.id + '.q20')));
+
+  const threshold = up(collection.id);
+  for (const number of [1, 2, 3, 4, 5, 9, 10, 11, 13, 14, 16, 17, 19]) {
+    const { id, grade } = questions[number - 1];
+    threshold.answers[id] = grade.key;
+  }
+  const atThreshold = diagnose(submitAttempt(threshold, questions, startedAt + 2000), collection, index);
+  assert.equal(atThreshold.foundationPriority, false);
+  assert.deepEqual(atThreshold.subjects.filter(({ advice }) => advice).map(({ domain }) => domain), ['CN']);
+  assert.match(atThreshold.subjects[4].advice, /只对 1 道/);
+});
+
+test('408 mock diagnosis reports source subject totals and links lost questions', () => {
+  for (const id of ['cs.mock.1', 'cs.mock.2']) {
+    const collection = collections.get(id);
+    const questions = reviews.get(id);
+    const attempt = up(id);
+    attempt.answers[id + '.q1'] = questions[0].grade.key;
+    const graded = submitAttempt(attempt, questions, startedAt + 2000);
+    const result = diagnose(graded, collection, index);
+    assert.deepEqual(result.subjects.map(({ domain, score2, max2 }) => [domain, score2 / 2, max2 / 2]), [
+      ['DS', 2, 45], ['CO', 0, 45], ['OS', 0, 35], ['CN', 0, 25],
+    ]);
+    for (const route of result.routes) {
+      assert.ok(index.lessons.some(({ id }) => id === route.lessonId));
+      assert.ok(route.practice?.question);
+    }
+    assert.ok(result.routes.length);
+  }
+});
+
+test('the pinned previous pack keeps math and English attempts resumable, while unrelated packs remain historical', () => {
+  assert.ok(index.previousPackId);
+  const progress = emptyProgress(index.previousPackId, startedAt, 'Asia/Shanghai');
+  for (const owner of ['math.diag', 'en.diag']) {
+    const collection = collections.get(owner);
+    const attempt = { ...up(owner), packId: index.previousPackId };
+    progress.attempts[attempt.id] = attempt;
+    assert.equal(compatibleAttemptPack(index, collection, attempt), true);
+    assert.equal(compatibleAttemptPack(index, collection, { packId: '9'.repeat(64) }), false);
+  }
+  assert.deepEqual(decodeProgress(JSON.stringify(progress), index), progress);
+  assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: index.previousPackId }), false);
 });
 
 function gradedMark(max2, score2, choice = false) {

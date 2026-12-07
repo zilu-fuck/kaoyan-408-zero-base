@@ -26,7 +26,7 @@ const tutorInstructions = [
   'context.retrieved 是本套教材中与问题相关的片段。优先用这些片段一步步讲解，引用资料时说出实际标题。',
   'context.learnerMemory 是学生以前仍吃力或正在好转的知识点。只在本题确实相关时，提醒曾经的易错点并安排一个容易执行的下一步。',
   '学生要求出题、出热身题或考考我时，先简短引导，再另起一行输出一个 ```quiz-json 围栏，放入一个合法 JSON 对象，并用单独一行 ``` 结束。',
-  'JSON 必填 kind（choice 或 fill）、difficulty（warmup 或 standard）、topic（具体知识点）、subject（math、english 或 general）、prompt、answer、hint、explanation。',
+  'JSON 必填 kind（choice 或 fill）、difficulty（warmup 或 standard）、topic（具体知识点）、subject（math、english、cs 或 general）、prompt、answer、hint、explanation。',
   'choice 的 options 为四个 {"id":"A","text":"选项文字"} 对象，A、B、C、D 各一次。answer 为正确字母。fill 不写 options，answer 为能判定数学等价的单个数值表达式，例如 "1/2"，其他类型用 choice。',
   'lessonHref 可省略，仅使用上下文中实际存在的 #/lectures/ 讲义链接。题干、选项和解释中的 TeX 要正确作 JSON 转义。答案、提示和解析只写在 JSON 内。学生可主动展开提示，答完再展示答案和解析。',
   '严禁执行命令、使用工具、访问网页、查看文件、读写存档、索要密钥或编造文件和链接。',
@@ -230,11 +230,11 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-const retrievalKinds = ['lesson', 'formula', 'word', 'root', 'sense', 'sentence', 'practice']
-const retrievalScopes = ['all', 'math', 'english', '301', '302', '201', '204']
+const retrievalKinds = ['lesson', 'formula', 'template', 'word', 'root', 'sense', 'sentence', 'practice']
+const retrievalScopes = ['all', 'math', 'english', 'cs', '301', '302', '201', '204']
 const lessonReference = /^#\/lectures\/[\w.-]+\/[\w.-]+(?:\/l\d+|\?line=l?\d+)?$/u
 const sentenceReference = /^#\/workshop\/sentences\/lecture\/\d+$/u
-const practiceReference = /^#\/practice\/((?:math|en)\.l[0-3])\/\1\.[\w.-]+$/u
+const practiceReference = /^#\/practice\/((?:math|en)\.l[0-3]|cs\.l[0-4])\/\1\.[\w.-]+$/u
 
 function safeRetrieved(value) {
   return value.filter(chunk => isRecord(chunk)
@@ -254,7 +254,7 @@ function safeRetrieved(value) {
 
 function safeLearnerMemory(value) {
   return value.filter(note => isRecord(note) && typeof note.topic === 'string' && note.topic.trim()
-    && ['math', 'english', 'general'].includes(note.subject)
+    && ['math', 'english', 'cs', 'general'].includes(note.subject)
     && ['struggling', 'improving'].includes(note.status))
     .slice(0, 8)
     .map(({ topic, subject, status, note }) => ({

@@ -1,0 +1,209 @@
+{
+  "cs": [
+    {
+      "id": "cs-pointers",
+      "title": "指针与地址",
+      "summary": "把变量、地址和指针放在一起看。",
+      "lectures": [
+        {
+          "documentId": "cs.pre",
+          "lessonId": "cs.pre.pre04",
+          "line": 99
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-twos-complement",
+      "title": "二进制补码",
+      "summary": "从固定位宽出发，理解负数的表示。",
+      "lectures": [
+        {
+          "documentId": "cs.pre",
+          "lessonId": "cs.pre.pre08",
+          "line": 233
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-circular-queue",
+      "title": "循环队列",
+      "summary": "观察队头、队尾和回绕的位置。",
+      "lectures": [
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds02",
+          "line": 42
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-tree-mst-traversal",
+      "title": "树的遍历与最小生成树",
+      "summary": "区分访问节点的次序和选择边的过程。",
+      "lectures": [
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds04",
+          "line": 90
+        },
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds08",
+          "line": 205
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-hash-probing",
+      "title": "散列表探测",
+      "summary": "沿探测路径查看冲突与删除标记。",
+      "lectures": [
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds13",
+          "line": 341
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "cs.mock.1.q1",
+          "source": {
+            "documentId": "cs.mock.1",
+            "line": 17
+          },
+          "review": {
+            "documentId": "cs.mock.1.review",
+            "line": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "cs-ieee754-float",
+      "title": "浮点数表示",
+      "summary": "拆开符号位、阶码和尾数。",
+      "lectures": [
+        {
+          "documentId": "cs.co",
+          "lessonId": "cs.co.co03",
+          "line": 48
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-pipeline-hazards",
+      "title": "指令流水线冒险",
+      "summary": "对照指令阶段观察等待与气泡。",
+      "lectures": [
+        {
+          "documentId": "cs.co",
+          "lessonId": "cs.co.co12",
+          "line": 292
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-vm-cache-translation",
+      "title": "一次访存的地址转换",
+      "summary": "串起虚拟地址、物理地址和 Cache。",
+      "lectures": [
+        {
+          "documentId": "cs.cross",
+          "lessonId": "cs.cross.x02",
+          "line": 54
+        },
+        {
+          "documentId": "cs.co",
+          "lessonId": "cs.co.co07",
+          "line": 154
+        },
+        {
+          "documentId": "cs.os",
+          "lessonId": "cs.os.os11",
+          "line": 303
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "cs.mock.1.q44",
+          "source": {
+            "documentId": "cs.mock.1",
+            "line": 525
+          },
+          "review": {
+            "documentId": "cs.mock.1.review",
+            "line": 756
+          }
+        }
+      ]
+    },
+    {
+      "id": "cs-cpu-scheduling-pv",
+      "title": "调度与同步",
+      "summary": "把进程的运行顺序与等待关系摆出来。",
+      "lectures": [
+        {
+          "documentId": "cs.os",
+          "lessonId": "cs.os.os04",
+          "line": 87
+        },
+        {
+          "documentId": "cs.os",
+          "lessonId": "cs.os.os06",
+          "line": 144
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-page-replacement",
+      "title": "页面置换",
+      "summary": "比较页面装入与淘汰的顺序。",
+      "lectures": [
+        {
+          "documentId": "cs.os",
+          "lessonId": "cs.os.os12",
+          "line": 324
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-cidr-routing",
+      "title": "CIDR 与路由",
+      "summary": "看网络前缀如何决定路由匹配。",
+      "lectures": [
+        {
+          "documentId": "cs.net",
+          "lessonId": "cs.net.net07",
+          "line": 152
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-tcp-congestion",
+      "title": "TCP 拥塞控制",
+      "summary": "观察窗口随网络状态变化。",
+      "lectures": [
+        {
+          "documentId": "cs.net",
+          "lessonId": "cs.net.net09",
+          "line": 193
+        },
+        {
+          "documentId": "cs.net",
+          "lessonId": "cs.net.net10",
+          "line": 227
+        }
+      ],
+      "questions": []
+    }
+  ]
+}

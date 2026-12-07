@@ -6,7 +6,7 @@
   "properties": {
     "version": {"const": 1},
     "packId": {"$ref": "#/$defs/hash"},
-    "documents": {"type": "array", "minItems": 32, "maxItems": 32, "items": {"$ref": "#/$defs/doc"}},
+    "documents": {"type": "array", "minItems": 49, "maxItems": 49, "items": {"$ref": "#/$defs/doc"}},
     "fragments": {"type": "array", "items": {"$ref": "#/$defs/fragment"}},
     "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
   },
@@ -60,7 +60,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["code", "minutes", "max2"],
       "properties": {
-        "code": {"enum": ["math-diag","en-diag","301","302","201","204"]},
+        "code": {"enum": ["math-diag","en-diag","301","302","201","204","cs-diag","408-1","408-2"]},
         "minutes": {"enum": [45,180]}, "max2": {"enum": [200,300]}
       }
     },
@@ -70,7 +70,9 @@
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["guide","month","lesson","formula","word","root","sense","sentence","segment","level","paper","part","passage","paragraph","bank","question","figure","route"]},
-        "scope": {"enum": ["all","math","english","301","302","201","204"]},
+        "scope": {"enum": ["all","math","english","cs","301","302","201","204"]},
+        "subject": {"enum": ["math","english","cs"]},
+        "domain": {"enum": ["PRE","DS","CO","OS","CN"]},
         "fields": {"$ref": "#/$defs/map"}, "refs": {"$ref": "#/$defs/map"},
         "grade": {"$ref": "#/$defs/grade"}, "exam": {"$ref": "#/$defs/exam"}
       },

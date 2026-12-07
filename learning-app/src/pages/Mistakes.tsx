@@ -47,7 +47,7 @@ function MistakeCard({ qid, data, page }: { qid: string; data: Mistake; page: Pa
       examAttemptId: owner?.code ? lastSubmission?.id : undefined,
       activeQuestion: {
         id: qid, owner: owner?.id ?? lastSubmission?.owner ?? '', label: question?.label ?? qid,
-        subject: owner?.subject, knowledge: question?.knowledge, remediate: question?.remediate,
+        subject: owner?.subject, domain: question?.domain, knowledge: question?.knowledge, remediate: question?.remediate,
         userAnswer: lastSubmission?.answers[qid], loss: data.firstError || data.reasons.join('、'),
       },
     });
@@ -195,7 +195,7 @@ export default function Mistakes(page: PageProps) {
   const { segments, index, progress, storageError } = page;
   const { openTutor } = useTutor();
   const isData = segments[0] === 'data';
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(() => new URLSearchParams(window.location.hash.split('?')[1]).get('subject') === 'cs' ? 'cs' : '');
   const [track, setTrack] = useState('');
   const [collectionId, setCollection] = useState('');
   const [reason, setReason] = useState('');
@@ -227,14 +227,19 @@ export default function Mistakes(page: PageProps) {
     </nav>
     {isData ? <SaveData page={page} /> : <>
       {all.length > 0 && <div className="card mistake-filters">
-        <label className="form-field"><span>学科</span><select value={subject} onChange={event => setSubject(event.currentTarget.value)}>
-          <option value="">全部</option><option value="math">数学</option><option value="english">英语</option>
+        <label className="form-field"><span>学科</span><select value={subject} onChange={event => {
+          const selected = event.currentTarget.value;
+          setSubject(selected);
+          if (selected === 'cs') setTrack('');
+          if (collectionId && selected && owners.find(owner => owner.id === collectionId)?.subject !== selected) setCollection('');
+        }}>
+          <option value="">全部</option><option value="math">数学</option><option value="english">英语</option><option value="cs">408</option>
         </select></label>
-        <label className="form-field"><span>卷种</span><select value={track} onChange={event => setTrack(event.currentTarget.value)}>
+        <label className="form-field"><span>卷种</span><select value={track} disabled={subject === 'cs'} onChange={event => setTrack(event.currentTarget.value)}>
           <option value="">全部</option>{Object.entries(scopeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select></label>
         <label className="form-field"><span>关卡或试卷</span><select value={collectionId} onChange={event => setCollection(event.currentTarget.value)}>
-          <option value="">全部</option>{owners.map(owner => <option value={owner.id} key={owner.id}>{owner.title}</option>)}
+          <option value="">全部</option>{owners.filter(owner => !subject || owner.subject === subject).map(owner => <option value={owner.id} key={owner.id}>{owner.title}</option>)}
         </select></label>
         <label className="form-field"><span>错因</span><select value={reason} onChange={event => setReason(event.currentTarget.value)}>
           <option value="">全部</option>{reasons.map(label => <option value={label} key={label}>{label}</option>)}

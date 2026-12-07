@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useTutor } from './context';
 import { learnerStatusLabels, learnerSubjectLabels, learnerSubjects, memoryLimits, nextLearnerMemoryStatus } from './memory';
 import type { LearnerMemoryNote, LearnerMemorySubject } from './memory';
+import { tutorContextSubject } from './types';
 
 function emptyDraft(subject: LearnerMemorySubject = 'general') {
   return { topic: '', subject, note: '' };
@@ -9,8 +10,7 @@ function emptyDraft(subject: LearnerMemorySubject = 'general') {
 
 export function TutorMemoryPanel({ onPractice }: { onPractice: (note: LearnerMemoryNote) => void }) {
   const { context, memory, closeTutor, saveMemory, removeMemory, changeMemoryStatus, syncMemory, busy, storageError } = useTutor();
-  const activeSubject = context.activeQuestion?.subject ?? (context.activeLesson?.id.startsWith('en.') ? 'english' :
-    context.activeLesson ? 'math' : 'general');
+  const activeSubject = tutorContextSubject(context) ?? 'general';
   const [editing, setEditing] = useState<string>();
   const [draft, setDraft] = useState(() => emptyDraft(activeSubject));
   const [message, setMessage] = useState('');

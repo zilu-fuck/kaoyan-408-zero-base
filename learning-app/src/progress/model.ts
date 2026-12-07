@@ -1,5 +1,5 @@
 import validator from '../../generated/progress-validator.mjs'
-import type { Attempt, Mistake, Progress, StudyIndex } from '../types/index.ts'
+import type { Attempt, Collection, Mistake, Progress, StudyIndex } from '../types/index.ts'
 import { addDays, localDay } from './calendar.ts'
 
 export const STORAGE_KEY = 'kaoyan-learning-progress-v1'
@@ -29,6 +29,14 @@ function dayExists(day: string) {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().startsWith(day)
 }
 
+export function compatibleAttemptPack(
+  index: Pick<StudyIndex, 'packId' | 'previousPackId'>,
+  collection: Pick<Collection, 'subject'>,
+  attempt: Pick<Attempt, 'packId'>,
+) {
+  return attempt.packId === index.packId || (collection.subject !== 'cs' && attempt.packId === index.previousPackId)
+}
+
 export function validateProgress(value: unknown, index: StudyIndex): Progress {
   ensure(validator(value), '存档格式无效 ' + (validator.errors?.[0]?.instancePath ?? '') + ' ' + (validator.errors?.[0]?.message ?? ''))
   const progress = value as Progress
@@ -42,8 +50,8 @@ export function validateProgress(value: unknown, index: StudyIndex): Progress {
   const monthIds = new Set(index.months.map((month) => month.id))
 
   for (const [id, attempt] of Object.entries(progress.attempts)) {
-    const belongsToPack = attempt.packId === index.packId
     const collection = collections.get(attempt.owner)
+    const belongsToPack = collection ? compatibleAttemptPack(index, collection, attempt) : attempt.packId === index.packId
     const timed = attempt.deadlineAt !== null
     ensure(id === attempt.id, '答卷编号不一致')
     ensure(!belongsToPack || collection, '答卷引用了未知试卷或关卡')
@@ -55,7 +63,7 @@ export function validateProgress(value: unknown, index: StudyIndex): Progress {
         ensure(collection.questions.map((question) => question.id).join() === attempt.questionIds.join(), '试卷题目或顺序不完整')
       }
       if (attempt.status === 'in-progress') {
-        const key = attempt.packId + '/' + attempt.owner
+        const key = (belongsToPack ? index.packId : attempt.packId) + '/' + attempt.owner
         ensure(!activeExams.has(key), '同一试卷有多份进行中的答卷')
         activeExams.add(key)
       }

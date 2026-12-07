@@ -1,8 +1,9 @@
 export type MathCode = '301' | '302'
 export type EnglishCode = '201' | '204'
-export type PaperCode = MathCode | EnglishCode | 'math-diag' | 'en-diag'
-export type Scope = 'all' | 'math' | 'english' | MathCode | EnglishCode
-export type Subject = 'math' | 'english'
+export type PaperCode = MathCode | EnglishCode | 'math-diag' | 'en-diag' | 'cs-diag' | '408-1' | '408-2'
+export type Scope = 'all' | Subject | MathCode | EnglishCode
+export type Subject = 'math' | 'english' | 'cs'
+export type CsDomain = 'PRE' | 'DS' | 'CO' | 'OS' | 'CN'
 
 export interface QuestionLink {
   id: string
@@ -11,6 +12,7 @@ export interface QuestionLink {
   remediate: string[]
   max2: number | null
   knowledge?: string
+  domain?: CsDomain
 }
 export interface Collection {
   id: string
@@ -27,6 +29,7 @@ export interface LessonLink { id: string; doc: string; title: string; scope: Sco
 export interface Month { id: string; title: string; math: string; english: string; cs: string; politics: string; check: string }
 export interface StudyIndex {
   packId: string
+  previousPackId?: string
   documents: DocumentLink[]
   lessons: LessonLink[]
   collections: Collection[]
@@ -56,6 +59,7 @@ export interface PromptQuestion {
   passage?: string
   figure?: Figure
   knowledge?: string
+  domain?: CsDomain
 }
 export interface Passage {
   id: string
@@ -148,5 +152,5 @@ export interface PageProps {
 }
 
 export function inScope(scope: Scope, settings: Settings) {
-  return scope === 'all' || scope === 'math' || scope === 'english' || scope === settings.math || scope === settings.english
+  return scope === 'all' || scope === 'math' || scope === 'english' || scope === 'cs' || scope === settings.math || scope === settings.english
 }

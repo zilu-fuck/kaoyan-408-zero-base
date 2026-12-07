@@ -93,3 +93,27 @@
   .exam-clock-actions, .exam-live .answer-sheet, .question-controls, .clear-answer, .submit-confirm, .practice-actions { display: none; }
   .question-layout.with-passage { grid-template-columns: minmax(0, 1fr); }
 }
+.cs-score-breakdown dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.cs-score-breakdown dl > div {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.cs-score-breakdown dd {
+  margin: 0;
+}
+
+.cs-written textarea,
+.cs-written .saved-answer p {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.cs-written .saved-answer p {
+  tab-size: 4;
+}

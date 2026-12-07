@@ -17,8 +17,10 @@ const exactFields = ['excerpt', 'href', 'id', 'kind', 'scope', 'subtitle', 'term
 
 test('the compact search index covers every lecture, formula row, workshop card and practice prompt', () => {
   assert.equal(search.version, 1);
-  assert.ok(searchBytes.length <= 450_000);
-  assert.equal(search.entries.length, 659);
+  assert.ok(searchBytes.length <= 650_000);
+  assert.equal(search.entries.length, 882);
+  assert.equal(index.lessons.length, 200);
+  assert.equal(search.entries.filter(row => row.scope === 'cs' && row.kind === 'practice').length, 110);
   const lessons = new Map(index.lessons.map(lesson => [lesson.id, lesson]));
   const levels = index.collections.filter(collection => !collection.code);
   const practice = new Map(levels.flatMap(collection => collection.questions.map(question => [question.id, collection.id])));
@@ -26,7 +28,8 @@ test('the compact search index covers every lecture, formula row, workshop card 
   const roots = new Set(workshop.roots.map(item => item.id));
   const senses = new Set(workshop.senses.map(item => item.id));
   const examples = new Map(workshop.sentences.filter(sentence => sentence.group === 'lecture').map(item => [item.id, item.number]));
-  const formulaLines = new Set();
+  const formulaLines = { math: new Set(), cs: new Set() };
+  const templateLines = new Set();
 
   for (const row of search.entries) {
     assert.deepEqual(Object.keys(row).sort(), exactFields, row.id);
@@ -45,16 +48,30 @@ test('the compact search index covers every lecture, formula row, workshop card 
       examples.delete(row.id);
     } else if (row.kind === 'formula') {
       const line = Number(row.href.split('/').at(-1).slice(1));
-      assert.equal(row.id, 'math.formulas.row-' + line);
-      assert.match(row.href, /^#\/lectures\/math\.formulas\/math\.formulas\.s\d+\/l\d+$/u);
-      formulaLines.add(line);
+      if (row.scope === 'cs') {
+        assert.equal(row.id, 'cs.ref.row-' + line);
+        assert.match(row.href, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[1-4]\/l\d+$/u);
+        formulaLines.cs.add(line);
+      } else {
+        assert.equal(row.id, 'math.formulas.row-' + line);
+        assert.match(row.href, /^#\/lectures\/math\.formulas\/math\.formulas\.s\d+\/l\d+$/u);
+        formulaLines.math.add(line);
+      }
+    } else if (row.kind === 'template') {
+      const line = Number(row.href.split('/').at(-1).slice(1));
+      assert.equal(row.id, 'cs.ref.template-' + line);
+      assert.equal(row.scope, 'cs');
+      assert.match(row.href, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[5-9]\/l\d+$/u);
+      templateLines.add(line);
     } else {
       const bucket = { word: vocabulary, root: roots, sense: senses }[row.kind];
       assert.ok(bucket.delete(row.id), row.id);
       assert.match(row.href, /^#\/lectures\/en\.vocab\/en\.vocab\.s\d+\/l\d+$/u);
     }
   }
-  assert.equal(formulaLines.size, 80);
+  assert.equal(formulaLines.math.size, 80);
+  assert.equal(formulaLines.cs.size, 30);
+  assert.equal(templateLines.size, 5);
   for (const bucket of [lessons, practice, examples, vocabulary, roots, senses]) assert.equal(bucket.size, 0);
 });
 
@@ -72,7 +89,7 @@ test('no timed paper data are indexed, and every practice excerpt comes only fro
     const prompt = question.fields.prompt.flatMap(id => {
       const { doc, phase, start, end } = fragments.get(id);
       assert.equal(phase, 'prompt');
-      assert.match(doc, /^(?:math|en)\.l[0-3]$/u);
+      assert.match(doc, /^(?:(?:math|en)\.l[0-3]|cs\.l[0-4])$/u);
       return searchTextBlocks(documents.get(doc).slice(start, end));
     }).join(' ');
     assert.ok(prompt.startsWith(row.excerpt.replace(/…$/u, '')), row.id);

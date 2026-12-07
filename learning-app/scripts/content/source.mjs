@@ -16,7 +16,7 @@ export function loadSources() {
 export function exactInventory() {
   const expected = manifest.documents.map(doc => doc.path).sort();
   const directories = readdirSync(sourceRoot, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && /^0[1-6]-/.test(entry.name));
+    .filter(entry => entry.isDirectory() && /^0[1-9]-/.test(entry.name));
   const actual = readdirSync(sourceRoot, { withFileTypes: true })
     .filter(entry => entry.isFile() && /^(?:README|00-.+)\.md$/i.test(entry.name))
     .map(entry => entry.name);
@@ -35,9 +35,17 @@ export function exactInventory() {
   }
 }
 
-export function readDocuments(input, checkHashes = true) {
-  if (input.size !== manifest.documents.length) throw new Error('原稿必须恰好包含 32 份');
+export function sourceSetHash(documents) {
   const set = createHash('sha256');
+  const sorted = documents.toSorted((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)));
+  for (const { path, sha256 } of sorted) {
+    set.update(path, 'utf8').update(Buffer.from([0])).update(Buffer.from(sha256, 'hex'));
+  }
+  return set.digest('hex');
+}
+
+export function readDocuments(input, checkHashes = true) {
+  if (input.size !== manifest.documents.length) throw new Error(`原稿必须恰好包含 ${manifest.documents.length} 份`);
   const documents = manifest.documents.map(item => {
     const value = input.get(item.id);
     if (value === undefined) throw new Error(`${item.path}：缺少原稿`);
@@ -52,11 +60,9 @@ export function readDocuments(input, checkHashes = true) {
     if (checkHashes && sha256 !== item.sha256) throw new Error(`${item.path}：SHA-256 不符 ${sha256}`);
     return { ...item, raw, sha256 };
   });
-  const sorted = documents.toSorted((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)));
-  for (const { path, sha256 } of sorted) {
-    set.update(path, 'utf8').update(Buffer.from([0])).update(Buffer.from(sha256, 'hex'));
-  }
-  const packId = set.digest('hex');
+  const legacySetHash = sourceSetHash(documents.filter(doc => doc.scope !== 'cs'));
+  if (checkHashes && legacySetHash !== manifest.previousPackId) throw new Error(`原数英集合 SHA-256 不符 ${legacySetHash}`);
+  const packId = sourceSetHash(documents);
   if (checkHashes && packId !== manifest.packId) throw new Error(`原稿集合 SHA-256 不符 ${packId}`);
-  return { documents, packId };
+  return { documents, legacySetHash, packId };
 }

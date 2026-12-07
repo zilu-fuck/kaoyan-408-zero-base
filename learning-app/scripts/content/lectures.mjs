@@ -9,6 +9,30 @@ const stepLabels = {
   '保姆例句 + 避坑红线': 'example',
 };
 
+const csLectureGroups = {
+  'cs.pre': ['PRE', 9], 'cs.ds': ['DS', 16], 'cs.co': ['CO', 14], 'cs.os': ['OS', 15],
+  'cs.net': ['NET', 11], 'cs.cross': ['X', 4], 'cs.ref': ['REF', 9],
+};
+
+function csLessonCode(source, chapter, index) {
+  const code = csLectureGroups[source.id][0] + String(index + 1).padStart(2, '0');
+  requireAt(chapter.title.startsWith(code + ' '), source, chapter.start, '408 课节编号须为 ' + code);
+  return code;
+}
+
+export function registerCsLectureLinks(sources, targets) {
+  for (const [doc, [, count]] of Object.entries(csLectureGroups)) {
+    const source = sources.get(doc);
+    const chapters = source.headings.filter(heading => heading.depth === 2);
+    requireAt(chapters.length === count, source, 0, '408 课节数量应为 ' + count);
+    targets.set(doc, new Map(chapters.map((chapter, index) => {
+      const code = csLessonCode(source, chapter, index);
+      const anchor = chapter.title.trim().toLowerCase().replace(/ /g, '-').replace(/[^\p{L}\p{N}_-]/gu, '');
+      return [anchor, { code, id: doc + '.' + code.toLowerCase() }];
+    })));
+  }
+}
+
 export function compileLectures(sources, model) {
   const allLessons = [];
   const readers = new Map();
@@ -36,7 +60,9 @@ export function compileLectures(sources, model) {
 }
 
 function compileLesson(source, chapter, index, model) {
-  const id = source.id + '.s' + String(index + 1).padStart(2, '0');
+  const suffix = source.scope === 'cs' ? csLessonCode(source, chapter, index).toLowerCase()
+    : 's' + String(index + 1).padStart(2, '0');
+  const id = source.id + '.' + suffix;
   const labels = lineMatches(source, /^\s*(?:\*\*)?【([^】]+)】(?:\*\*)?[\t 　]*/, chapter.end, chapter.until)
     .filter(({ match }) => Object.hasOwn(stepLabels, match[1]));
   requireAt(labels.map(({ match }) => stepLabels[match[1]]).join(',') === 'brief,examWeight,steps,example',

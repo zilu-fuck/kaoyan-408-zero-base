@@ -114,6 +114,29 @@ test('API stream forwards split UTF-8 SSE data before completion and bounds tuto
   assert.doesNotMatch(sent.body, /test-key|不应传递的字段|考试里的答案|已经会了|无关私有字段/);
 });
 
+test('remote tutor receives CS learning sources and memory without timed paper retrieval', async t => {
+  let sent;
+  const { chat } = await tutor(t, { fetchImpl: async (_, request) => {
+    sent = JSON.parse(request.body);
+    return Response.json({ choices: [{ message: { content: '先画出链表的箭头。' } }] });
+  } });
+  const practice = { id: 'cs.l4.q1', kind: 'practice', scope: 'cs', title: '指针练习',
+    href: '#/practice/cs.l4/cs.l4.q1', excerpt: '画出插入结点后的链表。' };
+  const template = { id: 'cs.ref.template-120', kind: 'template', scope: 'cs', title: '单链表逆置',
+    href: '#/lectures/cs.ref/cs.ref.ref05/l120', excerpt: '保存后继，再反转箭头。' };
+  const timed = { ...practice, id: 'cs.mock.1.q1', href: '#/practice/cs.mock.1/cs.mock.1.q1', excerpt: '模考答案' };
+  const learnerMemory = [{ topic: '链表', subject: 'cs', status: 'struggling', note: '先保留后继' }];
+  const response = await chat({ ...apiQuestion, text: '链表要怎么连？',
+    context: { retrieved: [timed, practice, template], learnerMemory } });
+  assert.equal(response.status, 200);
+  await response.json();
+  const [, rawContext] = sent.messages.at(-1).content.split('\n');
+  const context = JSON.parse(rawContext);
+  assert.deepEqual(context.retrieved.map(row => row.id), [practice.id, template.id]);
+  assert.deepEqual(context.learnerMemory, learnerMemory);
+  assert.doesNotMatch(JSON.stringify(sent), /模考答案/u);
+});
+
 test('Accept can request SSE, upstream JSON still works, and the old JSON call keeps its contract', async t => {
   const calls = [];
   const { chat } = await tutor(t, { fetchImpl: async (_, request) => {

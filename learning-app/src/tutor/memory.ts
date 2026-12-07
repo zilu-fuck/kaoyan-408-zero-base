@@ -2,9 +2,9 @@ import type { Progress, StudyIndex } from '../types/index.ts';
 import { safeTutorHref } from './links.ts';
 
 const statuses = ['struggling', 'improving', 'mastered'] as const;
-export const learnerSubjects = ['math', 'english', 'general'] as const;
+export const learnerSubjects = ['math', 'english', 'cs', 'general'] as const;
 export const learnerStatusLabels = { struggling: '仍吃力', improving: '好转中', mastered: '已听懂' } as const;
-export const learnerSubjectLabels = { math: '数学', english: '英语', general: '通用' } as const;
+export const learnerSubjectLabels = { math: '数学', english: '英语', cs: '计算机 408', general: '通用' } as const;
 export const memoryLimits = { entries: 40, topic: 90, note: 260, summary: 8, summaryNote: 120, backupBytes: 128 * 1024 } as const;
 
 export type LearnerMemoryStatus = typeof statuses[number];

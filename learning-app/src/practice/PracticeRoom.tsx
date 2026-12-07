@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadPack, usePack } from '../data'
 import { SourceHtml } from '../reader'
 import { MathVisualSlots } from '../visuals/math/registry'
-import { mistakeReasons, recordMistake } from '../progress'
+import { compatibleAttemptPack, mistakeReasons, recordMistake } from '../progress'
 import { canEdit, newAttempt, saveMark, submitAttempt } from '../exam/grading'
 import { QuestionView } from '../exam/QuestionView'
 import { SelfAssessment } from '../exam/SelfAssessment'
@@ -19,7 +19,7 @@ const path = (owner: string, qid?: string) => '#/practice/' + owner + (qid ? '/'
 function PracticeHome({ index, progress }: PageProps) {
   return <div className="stack">
     <header className="page-heading"><h1>闯关刷题室</h1><p>选一道题独立做，再按需要看提示和解析。</p></header>
-    {(['math', 'english'] as const).map((subject) => {
+    {(['math', 'english', 'cs'] as const).map((subject) => {
       const levels = index.collections.filter((entry) => entry.subject === subject && !entry.code)
       const visible = levels.filter((entry) => inScope(entry.scope, progress.settings))
       const extra = levels.filter((entry) => !visible.includes(entry))
@@ -27,7 +27,8 @@ function PracticeHome({ index, progress }: PageProps) {
         <p className="muted">{entry.questions.filter((q) => inScope(q.scope, progress.settings)).length || entry.questions.length} 题</p>
         <h3>{entry.title}</h3><a className="button" href={path(entry.id)}>打开练习</a>
       </article>
-      return <section key={subject} className="stack"><h2>{subject === 'math' ? '数学' : '英语'}</h2>
+      if (!levels.length) return null
+      return <section key={subject} id={'practice-' + subject} className="stack"><h2>{{ math: '数学', english: '英语', cs: '408' }[subject]}</h2>
         <div className="paper-grid">{visible.map(tile)}</div>
         {!!extra.length && <details className="card"><summary>其他卷种的关卡</summary><div className="paper-grid">{extra.map(tile)}</div></details>}
       </section>
@@ -49,7 +50,7 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
   const { progress, update, collection, pack, question, index, visible } = props
   const { openTutor } = useTutor()
   const qid = question.id
-  const history = runs(progress, collection.id, qid).filter((attempt) => attempt.packId === index.packId)
+  const history = runs(progress, collection.id, qid).filter((attempt) => compatibleAttemptPack(index, collection, attempt))
   const attempt = history[0]
   const [stage, setStage] = useState(Math.max(0, ...(attempt?.hints[qid] ?? [])))
   const [step, setStep] = useState(1)
@@ -75,14 +76,17 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
   const position = visible.findIndex((entry) => entry.id === qid)
   const mark = attempt?.scores[qid]
   const isEnglish = collection.subject === 'english'
-  const labels = isEnglish ? ['原文定位', '选择理由／拆解', '揭晓答案', '逐项排错与精翻'] : ['提示卡', '逐步演算', '揭晓答案', '避坑与图解']
+  const isCs = collection.subject === 'cs'
+  const labels = isEnglish ? ['原文定位', '选择理由／拆解', '揭晓答案', '逐项排错与精翻']
+    : isCs ? ['提示卡', '逐步拆解', '揭晓答案', '避坑与完整解析']
+      : ['提示卡', '逐步演算', '揭晓答案', '避坑与图解']
   const selectedLocation = stage >= 2 ? staged?.location : stage === 1 ? hintEntry?.location : undefined
   const questionLink = collection.questions.find(({ id }) => id === qid)
   const userAnswer = attempt?.answers[qid]
   const tutorPage = useMemo<TutorPageContext>(() => ({
     activeQuestion: {
       id: qid, owner: collection.id, label: question.label, subject: collection.subject,
-      knowledge: question.knowledge ?? questionLink?.knowledge, prompt: question.prompt,
+      knowledge: question.knowledge ?? questionLink?.knowledge, domain: question.domain ?? questionLink?.domain, prompt: question.prompt,
       options: question.options?.length ? question.options : passage?.options, userAnswer,
       passage: selectedLocation?.html || passage?.html, remediate: questionLink?.remediate,
       answer: full?.answer, steps: stepsList, work: staged?.work, hint,
@@ -101,7 +105,7 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
     const now = Date.now()
     const initial = fresh(now)
     return update((draft) => {
-      const latest = runs(draft, collection.id, qid).find((candidate) => candidate.packId === index.packId)
+      const latest = runs(draft, collection.id, qid).find((candidate) => compatibleAttemptPack(index, collection, candidate))
       const current = latest ?? initial
       if (!canEdit(current, now)) return
       change(current)
@@ -129,7 +133,7 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
       const info = pack.questions.find((entry) => entry.id === qid)
       if (!info) throw new Error('缺少本题的核对资料')
       await update((draft) => {
-        const latest = runs(draft, collection.id, qid).find((candidate) => candidate.packId === index.packId) ?? initial
+        const latest = runs(draft, collection.id, qid).find((candidate) => compatibleAttemptPack(index, collection, candidate)) ?? initial
         if (!canEdit(latest, now)) return
         const scored = submitAttempt(latest, [info], now)
         draft.attempts[scored.id] = scored
@@ -181,6 +185,7 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
       {!saved && <button className="button-primary" type="button" disabled={busy} onClick={() => void check()}>{busy ? '正在核对…' : '核对并保存作答'}</button>}
       {saved && <button className="button-primary" type="button" onClick={() => void retry()}>重新独立做题</button>}
       {mark && <output className="chip" role="status">{mark.status === 'correct' ? '作答正确' : mark.status === 'incorrect' ? '这题需要再练' : mark.status === 'blank' ? '已记录空答' : mark.status === 'scored' ? '已保存自评' : '待自评'}</output>}
+      {isCs && mark?.status === 'scored' && mark.max2 !== null && <span className="chip">{(mark.score2 ?? 0) / 2} / {mark.max2 / 2} 分</span>}
       {!!history.length && <span className="muted">第 {history.length} 次尝试</span>}
     </div>
     {error && <p role="alert">{error}</p>}
@@ -192,7 +197,10 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
       </div>
       {loadingPhase && <p role="status">正在读取本步讲解…</p>}
       {phaseError && <div role="alert"><p>{phaseError}</p><button type="button" onClick={() => { hints.retry(); steps.retry(); reviews.retry() }}>重读讲解</button></div>}
-      {stage === 1 && (hint ? <SourceHtml html={hint} /> : isEnglish ? <p>先回原文。圈出题干里的关键词，找表达相同意思的那句。</p> : <p>先写下已知条件和要找的量，再列出可能用到的公式。</p>)}
+      {stage === 1 && (hint ? <SourceHtml html={hint} />
+        : isEnglish ? <p>先回原文。圈出题干里的关键词，找表达相同意思的那句。</p>
+          : isCs ? <p>先画出题目给的初始状态，再写下一次操作改了什么。</p>
+            : <p>先写下已知条件和要找的量，再列出可能用到的公式。</p>)}
       {stage === 2 && <div className="practice-steps">
         {staged?.location?.html && <SourceHtml html={staged.location.html} />}
         {stepsList?.length
@@ -210,7 +218,7 @@ function PracticeQuestion(props: PageProps & { collection: Collection; pack: Pro
         {full.review && <details open><summary>完整解析</summary><SourceHtml html={full.review} /></details>}
         {full.source && <a href={'#/lectures/source/' + full.source.doc + '?line=' + full.source.line}>查看原文位置</a>}
       </>}
-      {stage >= 2 && !loadingPhase && !phaseError && <div className="tutor-inline-actions">
+      {(stage >= 2 || isCs) && !loadingPhase && !phaseError && <div className="tutor-inline-actions">
         <button type="button" className="tutor-page-button" onClick={() => openTutor(TUTOR_PROMPTS.steps)}>
           这题卡壳？问老师拆解
         </button>

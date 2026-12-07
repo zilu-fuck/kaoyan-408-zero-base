@@ -1,4 +1,4 @@
-import type { EnglishCode, MathCode, Option, Scope, Subject } from '../types/index.ts';
+import type { CsDomain, EnglishCode, MathCode, Option, Scope, Subject } from '../types/index.ts';
 import type { LearnerMemoryTarget, summarizeLearnerMemory } from './memory.ts';
 import type { TutorQuizCard } from './quiz.ts';
 import type { TutorRetrievedChunk } from './retrieval.ts';
@@ -38,6 +38,7 @@ export interface TutorQuestion {
   owner: string;
   label: string;
   subject?: Subject;
+  domain?: CsDomain;
   knowledge?: string;
   prompt?: string;
   userAnswer?: string;
@@ -100,11 +101,24 @@ export interface TutorContext {
 
 export type TutorPageContext = Pick<TutorContext, 'activeLesson' | 'activeQuestion' | 'examAttemptId'>;
 
+export function tutorSubjectFromId(id?: string): Subject | undefined {
+  if (id?.startsWith('cs.')) return 'cs';
+  if (id?.startsWith('en.')) return 'english';
+  if (id?.startsWith('math.')) return 'math';
+}
+
+export function tutorContextSubject(context: TutorContext): Subject | undefined {
+  return context.activeQuestion?.subject ?? tutorSubjectFromId(context.activeLesson?.id)
+    ?? tutorSubjectFromId(context.activeQuestion?.id) ?? tutorSubjectFromId(context.route.match(/(?:^|\/)((?:cs|math|en)\.[^/?]+)/u)?.[1])
+    ?? (/计算机|\b408\b/u.test(context.pageTitle) ? 'cs' : /英语|英文/u.test(context.pageTitle) || context.route.startsWith('#/workshop') ? 'english' : undefined);
+}
+
 export const TUTOR_PROMPTS = {
   explain: '用大白话再讲一遍',
   weaknesses: '帮我梳理错题与薄弱点',
   steps: '我卡在这一步，一步步带我',
   foundation: '补一下需要的高中基础',
+  csFoundation: '补一下需要的前置知识',
   warmup: '出一道更简单的热身题',
   exam: '帮我复盘这次失分',
 } as const;

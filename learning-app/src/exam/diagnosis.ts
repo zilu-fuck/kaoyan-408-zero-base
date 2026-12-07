@@ -1,4 +1,4 @@
-import type { Attempt, Collection, StudyIndex } from '../types/index.ts'
+import type { Attempt, Collection, CsDomain, StudyIndex } from '../types/index.ts'
 import { totalScore2 } from './grading.ts'
 
 export interface DiagnosisRoute {
@@ -14,6 +14,68 @@ export interface Diagnosis {
   sourceLine?: number
   plan?: string
   routes: DiagnosisRoute[]
+  subjects?: CsSubjectScore[]
+  foundationPriority?: boolean
+}
+
+interface CsSubjectScore {
+  domain: CsDomain
+  name: string
+  score2: number
+  max2: number
+  questionIds: string[]
+  advice?: string
+}
+
+const csNames: Record<CsDomain, string> = {
+  PRE: '前置基础', DS: '数据结构', CO: '计算机组成原理', OS: '操作系统', CN: '计算机网络',
+}
+
+function csSubjects(attempt: Attempt, collection: Collection, domains: CsDomain[]): CsSubjectScore[] {
+  return domains.map((domain) => {
+    const questions = collection.questions.filter((question) => question.domain === domain)
+    const ids = questions.map(({ id }) => id)
+    return { domain, name: csNames[domain], score2: points(attempt, ids), max2: questions.reduce((total, question) => total + (question.max2 ?? 0), 0), questionIds: ids }
+  })
+}
+
+const csBands = [
+  { below: 40, band: '0–39 分', plan: '先补前置急救包 PRE01–PRE09。每天学两小节，每节关书重做例题。再按分科表补失分最多的一科。' },
+  { below: 65, band: '40–64 分', plan: '选失分最多的两栏，先做讲义例题，再做对应关卡的基础题。每做 3 题，把每题的第一步写出来。' },
+  { below: 85, band: '65–84 分', plan: '按分科回看错题对应的小节，每科选 3 道同类型的新题。能说清为什么用这个方法，再做限时成套题。' },
+  { below: Infinity, band: '85–100 分', plan: '用 180 分钟完整做一套 408 模拟卷。把选对但靠猜的题也记下，按对应小节复习后换题验证。' },
+]
+
+function csDiagnostic(attempt: Attempt, collection: Collection, losses: Record<string, string>, guesses: string[]): Diagnosis {
+  const subjects = csSubjects(attempt, collection, ['PRE', 'DS', 'CO', 'OS', 'CN'])
+  const total = totalScore2(attempt) / 2
+  const { band, plan } = csBands.find(({ below }) => total < below)!
+  const foundationPriority = subjects[0].score2 < 50
+  if (foundationPriority) subjects[0].advice = '低于 25 分。先读 PRE01–PRE09，再做第 0 关。'
+  if (subjects[1].score2 < 30) subjects[1].advice = '低于 15 分。跟画队列、搜索树、图和稳定排序的过程，再练第 1 关。'
+  if (subjects[2].score2 < 20) subjects[2].advice = '低于 10 分。分别写出时间账、字节地址和缓存块号，再练第 2 关。'
+  if (subjects[3].score2 < 20) subjects[3].advice = '低于 10 分。画进程状态、信号量和页的头尾，再练第 3 关。'
+  if (subjects[4].score2 === 10) subjects[4].advice = '只对 1 道。回看错题对应的小节，再做第 4 关的同类题。'
+  if (subjects[4].score2 === 0) subjects[4].advice = '两道都错。分两次补，先算时延，再画 TCP 字节号。'
+  const routes: DiagnosisRoute[] = []
+  if (foundationPriority || total < 40) routes.push({
+    lessonId: 'cs.pre.pre01',
+    text: '从 PRE01 顺读到 PRE09，卡住就停下来跟写例题。前置题复做到 25 分后，再安排四门专业课。',
+    questionIds: subjects[0].questionIds.filter((id) => attempt.scores[id]?.status !== 'correct' || guesses.includes(id)),
+  })
+  const sortByLoss = (a: CsSubjectScore, b: CsSubjectScore) => (b.max2 - b.score2) - (a.max2 - a.score2)
+  const priorities = subjects.slice(total < 40 ? 1 : 0).sort(sortByLoss)
+  const suggestedSubjects = priorities.slice(0, total < 40 ? 1 : 2).filter(({ max2, score2 }) => max2 > score2)
+  const relatedRoutes = mockDiagnostic(attempt, collection, losses, guesses).routes
+  for (const subject of priorities) {
+    routes.push(...relatedRoutes.filter(({ questionIds }) => subject.questionIds.includes(questionIds[0])))
+  }
+  return {
+    band, plan: total < 65 && suggestedSubjects.length
+      ? plan + ' 这次失分最多的是' + suggestedSubjects.map(({ name }) => name).join('、') + '。'
+      : plan,
+    sourceLine: 260, routes, subjects, foundationPriority,
+  }
 }
 
 const ranges = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, index) => first + index)
@@ -92,13 +154,13 @@ function englishDiagnostic(attempt: Attempt): Diagnosis {
   return { band, sourceLine, routes }
 }
 
-function mockDiagnostic(attempt: Attempt, collection: Collection, losses: Record<string, string>): Diagnosis {
+function mockDiagnostic(attempt: Attempt, collection: Collection, losses: Record<string, string>, guesses: string[] = []): Diagnosis {
   const grouped = new Map<string, DiagnosisRoute>()
   for (const question of collection.questions) {
     const score = attempt.scores[question.id]
     if (!score || score.score2 === null) continue
     const lost = (score.max2 ?? 0) - score.score2
-    if (lost <= 0 || !question.remediate[0]) continue
+    if ((lost <= 0 && !guesses.includes(question.id)) || !question.remediate[0]) continue
     const lessonId = question.remediate[0]
     const route = grouped.get(lessonId) ?? { lessonId, text: '回看这节课的例题，再独立做一道同类题。', questionIds: [], lost2: 0 }
     route.questionIds.push(question.id)
@@ -109,10 +171,14 @@ function mockDiagnostic(attempt: Attempt, collection: Collection, losses: Record
   return { routes: [...grouped.values()].sort((a, b) => (b.lost2 ?? 0) - (a.lost2 ?? 0)) }
 }
 
-export function diagnose(attempt: Attempt, collection: Collection, index: StudyIndex, losses: Record<string, string> = {}) {
+export function diagnose(attempt: Attempt, collection: Collection, index: StudyIndex, losses: Record<string, string> = {}, guesses: string[] = []) {
   const result = collection.code === 'math-diag' ? mathDiagnostic(attempt)
     : collection.code === 'en-diag' ? englishDiagnostic(attempt)
-      : mockDiagnostic(attempt, collection, losses)
+      : collection.code === 'cs-diag' ? csDiagnostic(attempt, collection, losses, guesses)
+        : mockDiagnostic(attempt, collection, losses)
+  if (collection.subject === 'cs' && collection.code !== 'cs-diag') {
+    result.subjects = csSubjects(attempt, collection, ['DS', 'CO', 'OS', 'CN'])
+  }
   for (const route of result.routes) {
     const level = index.collections.find((candidate) => !candidate.code && candidate.subject === collection.subject
       && candidate.questions.some((entry) => entry.remediate.includes(route.lessonId)))

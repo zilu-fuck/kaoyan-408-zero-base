@@ -57,7 +57,7 @@ function sectionExcerpt(blocks, max, terms) {
 }
 
 const lessonHref = (doc, id, line) => '#/lectures/' + doc + '/' + id + (line ? '/l' + line : '');
-const practiceLevel = /^(?:math|en)\.l[0-3]$/u;
+const practiceLevel = /^(?:(?:math|en)\.l[0-3]|cs\.l[0-4])$/u;
 
 export function compileSearchIndex(sources, model, lessons, collections, workshop) {
   const entries = [];
@@ -90,22 +90,37 @@ export function compileSearchIndex(sources, model, lessons, collections, worksho
     }, content.map(({ blocks }) => blocks.join(' ')).join(' '));
   }
 
-  const formulas = sources.get('math.formulas');
-  const formulaLessons = lessons.filter(lesson => lesson.doc === formulas.id);
-  for (const table of formulas.root.children.filter(node => node.type === 'table')) {
-    const useColumn = table.children[0].children.findIndex(cell => textOf(cell) === '何时用');
-    for (const row of table.children.slice(1)) {
-      const line = row.position.start.line;
-      const lesson = formulaLessons.findLast(item => item.line <= line);
-      const cells = row.children.map(cell => searchTextOf(cell).replace(/\s+/gu, ' ').trim());
-      const when = (cells[useColumn] ?? '').replace(/\$(?:\\.|[^$\\])+\$/gu, '').replace(/\s+/gu, ' ').trim();
-      const title = when.match(/^[^，；。]+/u)?.[0].trim() || lesson.title;
-      const excerpt = cells.join(' · ');
-      add({ id: formulas.id + '.row-' + line, kind: 'formula', scope: lesson.scope,
-        title: clipText(title, 55), subtitle: '公式墙 · ' + lesson.title,
-        href: lessonHref(formulas.id, lesson.id, line), excerpt: clipText(excerpt, 310),
-      }, excerpt);
+  function formulaRows(doc, referenceName) {
+    const source = sources.get(doc);
+    const sections = lessons.filter(lesson => lesson.doc === doc);
+    for (const table of source.root.children.filter(node => node.type === 'table')) {
+      const useColumn = table.children[0].children.findIndex(cell => textOf(cell) === '何时用');
+      for (const row of table.children.slice(1)) {
+        const line = row.position.start.line;
+        const lesson = sections.findLast(item => item.line <= line);
+        const cells = row.children.map(cell => searchTextOf(cell).replace(/\s+/gu, ' ').trim());
+        const when = (cells[useColumn] ?? '').replace(/\$(?:\\.|[^$\\])+\$/gu, '').replace(/\s+/gu, ' ').trim();
+        const title = when.match(/^[^，；。]+/u)?.[0].trim() || lesson.title;
+        const excerpt = cells.join(' · ');
+        add({ id: doc + '.row-' + line, kind: 'formula', scope: lesson.scope,
+          title: clipText(title, 55), subtitle: referenceName + ' · ' + lesson.title,
+          href: lessonHref(doc, lesson.id, line), excerpt: clipText(excerpt, 310),
+        }, excerpt);
+      }
     }
+  }
+  formulaRows('math.formulas', '公式墙');
+  formulaRows('cs.ref', '408 公式与算法模板');
+
+  const manual = sources.get('cs.ref');
+  const templateLessons = lessons.filter(lesson => lesson.doc === manual.id);
+  for (const code of manual.root.children.filter(node => node.type === 'code' && node.lang === 'c')) {
+    const line = code.position.start.line;
+    const lesson = templateLessons.findLast(item => item.line <= line);
+    const excerpt = clipText(code.value, 340);
+    add({ id: manual.id + '.template-' + line, kind: 'template', scope: lesson.scope, title: lesson.title,
+      subtitle: '408 算法模板 · C 语言', href: lessonHref(manual.id, lesson.id, line), excerpt,
+    }, code.value);
   }
 
   const vocabLessons = lessons.filter(lesson => lesson.doc === 'en.vocab');
@@ -133,7 +148,7 @@ export function compileSearchIndex(sources, model, lessons, collections, worksho
     }, excerpt);
   }
 
-  // Only read the compiler's prompt fragments from the eight practice levels.
+  // Only read the compiler's prompt fragments from the practice levels.
   // Never read a review bundle, a solution field or even a timed paper prompt.
   for (const { overview, compiled } of collections.values()) {
     if (overview.code !== undefined || !practiceLevel.test(overview.id)) continue;
@@ -149,7 +164,7 @@ export function compileSearchIndex(sources, model, lessons, collections, worksho
   const index = { version: 1, entries };
   if (new Set(entries.map(item => item.id)).size !== entries.length) throw new Error('检索条目编号重复');
   const bytes = Buffer.byteLength(JSON.stringify(index) + '\n');
-  if (bytes > 450_000) throw new Error('教材检索索引超过 450 KB，实际为 ' + bytes + ' bytes');
+  if (bytes > 650_000) throw new Error('教材检索索引超过 650 KB，实际为 ' + bytes + ' bytes');
   const counts = {};
   for (const item of entries) counts[item.kind] = (counts[item.kind] ?? 0) + 1;
   return { index, bytes, counts };

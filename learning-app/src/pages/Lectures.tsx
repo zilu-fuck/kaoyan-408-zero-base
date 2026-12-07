@@ -8,12 +8,13 @@ import type { ChartData, DocumentLink, LessonLink, PageProps, Scope } from '../t
 import { labHref, mathVisuals, MathVisualSlots } from '../visuals/math/registry';
 import type { MathVisualId } from '../visuals/math/registry';
 import { EssayFigure } from '../visuals/essays';
+import { CsVisualSlots } from '../visuals/cs/registry';
 import { useTutor, useTutorPageContext } from '../tutor/context';
 import { TUTOR_PROMPTS } from '../tutor/types';
 import type { TutorPageContext } from '../tutor/types';
 
 type LessonBlock = { line: number; html: string; step: LessonStep | 'extra' };
-type LectureFigure = { id: string; chart?: ChartData; line: number; isMath?: boolean };
+type LectureFigure = { id: string; chart?: ChartData; line: number; isMath?: boolean; isCs?: boolean };
 type Lesson = Pick<LessonLink, 'id' | 'title' | 'line' | 'scope'> & Record<LessonStep, string> & {
   extra?: string;
   sections?: LessonBlock[];
@@ -146,6 +147,12 @@ function LessonMenu({ page, documentId, lessonId, close }: { page: PageProps; do
         </details>}
       </section>;
     })}
+    <section className="outline-subject">
+      <h2>计算机 408 讲义</h2>
+      <a className="menu-shortcut" href={sourceHref('cs.ref')} onClick={close}
+        aria-current={documentId === 'cs.ref' && !lessonId ? 'page' : undefined}>查公式与算法模板</a>
+      {lectureDocs.filter(doc => doc.scope === 'cs').map(book)}
+    </section>
     <details className="outline-source">
       <summary>查原稿</summary>
       <ul>{index.documents.filter(doc => doc.role !== 'guide').map(doc => <li key={doc.id}>
@@ -224,6 +231,8 @@ function LessonContent({ data, lesson, page, line, lab, questionId }: {
 
   function figureAt({ figure }: { figure: LectureFigure }) {
     const preset = figure.id === lab ? questionId : undefined;
+    if (figure.isCs) return <CsVisualSlots key={figure.id} visualId={figure.id} lessonId={lesson.id}
+      documentId={data.id} line={figure.line} />;
     if (figure.isMath) return <MathVisualSlots key={figure.id} visualId={figure.id} lessonId={lesson.id}
       documentId={data.id} line={figure.line} phase={preset ? 'review' : 'lesson'} questionId={preset}
       onReviewPreset={recordLabPreset} />;

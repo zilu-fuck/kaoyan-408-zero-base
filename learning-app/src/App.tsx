@@ -71,7 +71,10 @@ function StudyRoom({ index }: { index: StudyIndex }) {
   if (pageId === 'lectures' && rawLine && /^l?\d+$/iu.test(rawLine)) segments.push(rawLine);
   const dark = progress.settings.theme === 'dark';
   const paper = pageId === 'exam' ? findTimedCollection(index, segments[0]) : undefined;
-  const examLocked = Boolean(paper && timedAttemptForRoute(progress, paper, index.packId, segments[1])?.status === 'in-progress');
+  const liveCsPaper = Object.values(progress.attempts).some(attempt => attempt.owner.startsWith('cs.') &&
+    attempt.packId === index.packId && attempt.deadlineAt !== null && attempt.status === 'in-progress');
+  const examLocked = liveCsPaper ||
+    Boolean(paper && timedAttemptForRoute(progress, paper, index.packId, segments[1], index.previousPackId)?.status === 'in-progress');
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';

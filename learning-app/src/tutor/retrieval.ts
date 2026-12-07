@@ -1,9 +1,10 @@
 import type { Scope } from '../types/index.ts';
+import { csTutorConcepts } from './cs-concepts.ts';
 import type { TutorContext } from './types.ts';
 
 export interface TutorRetrievedChunk {
   id: string;
-  kind: 'lesson' | 'formula' | 'word' | 'root' | 'sense' | 'sentence' | 'practice';
+  kind: 'lesson' | 'formula' | 'template' | 'word' | 'root' | 'sense' | 'sentence' | 'practice';
   scope: Scope;
   title: string;
   subtitle: string;
@@ -53,6 +54,7 @@ const concepts: { terms: readonly string[]; lessons: readonly string[] }[] = [
   { terms: ['长难句', '切豆腐', '拆句', '切句', '拆主干', '先找谓语', 'long sentences'], lessons: ['en.sentences.s01'] },
   { terms: ['词根词缀', '词根', '前缀', '后缀', 'prefix', 'suffix'], lessons: ['en.vocab.s02'] },
   { terms: ['熟词僻义', '熟词生义', '一词多义', '词义猜测', 'polysemy'], lessons: ['en.vocab.s03', 'en.reading.s05'] },
+  ...csTutorConcepts,
 ];
 
 function normalize(text: string) {
@@ -69,6 +71,19 @@ function containsTerm(text: string, term: string) {
     position = text.indexOf(term, position + 1);
   }
   return false;
+}
+
+export function bestCsTutorConcept(query: string) {
+  const text = normalize(query);
+  let best: { lessonId: string; length: number } | undefined;
+  for (const concept of csTutorConcepts) {
+    for (const term of concept.terms) {
+      if (term.length > (best?.length ?? 0) && containsTerm(text, term)) {
+        best = { lessonId: concept.lessons[0], length: term.length };
+      }
+    }
+  }
+  return best;
 }
 
 // The compiler keeps a small set of exact phrases, including some that occur
@@ -225,7 +240,10 @@ export function retrieveTutorChunks(query: string, index: TutorSearchIndex,
   const features = queryFeatures(text);
   if (!features.length) return [];
   const { documents, averageLength } = prepare(index);
+  const csConcept = bestCsTutorConcept(text);
+  const isCsQuery = Boolean(csConcept) || /408|计算机|数据结构|操作系统|组成原理|计网/u.test(text);
   const candidates = documents.flatMap(row => {
+    if (row.chunk.kind === 'practice' && !/^#\/practice\/(?:math\.l[0-3]|en\.l[0-3]|cs\.l[0-4])\//u.test(row.chunk.href)) return [];
     const scope = scopeWeight(row.chunk.scope, context.track, text);
     return scope ? [{ row, scope, score: 0 }] : [];
   });
@@ -246,7 +264,8 @@ export function retrieveTutorChunks(query: string, index: TutorSearchIndex,
 
   const scored = candidates.map(({ row, score, scope }) => ({
     chunk: row.chunk,
-    score: score * scope * (row.chunk.kind === 'lesson' ? 1.2 : row.chunk.kind === 'practice' ? 0.72 : 1),
+    score: score * scope * (row.chunk.kind === 'lesson' ? 1.2 : row.chunk.kind === 'practice' ? 0.72 : 1)
+      * (row.chunk.id === csConcept?.lessonId ? 1.5 : isCsQuery && row.chunk.scope === 'cs' ? 1.15 : 1),
   })).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
   return scored.filter(item => item.score >= scored[0].score * 0.2).slice(0, 3).map(item => item.chunk);
 }

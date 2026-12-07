@@ -1,11 +1,13 @@
 import { compareFill } from '../exam/math-answer.ts';
 import type { StudyIndex } from '../types/index.ts';
 import { safeTutorHref } from './links.ts';
+import { csQuizBanks } from './cs-quiz.ts';
+import { tutorContextSubject } from './types.ts';
 import type { TutorContext } from './types.ts';
 
 const letters = ['A', 'B', 'C', 'D'] as const;
 type QuizLetter = typeof letters[number];
-type QuizSubject = 'math' | 'english' | 'general';
+type QuizSubject = 'math' | 'english' | 'cs' | 'general';
 type QuizOption = { id: QuizLetter; text: string };
 type QuizQuestion = { prompt: string; hint: string; explanation: string } & (
   { kind: 'choice'; options: QuizOption[]; answer: QuizLetter } |
@@ -59,7 +61,7 @@ export function validateTutorQuizCard(value: unknown): TutorQuizCard | undefined
   const { kind, difficulty, subject, options } = value;
   if (kind !== 'choice' && kind !== 'fill') return;
   if (difficulty !== 'warmup' && difficulty !== 'standard') return;
-  if (subject !== 'math' && subject !== 'english' && subject !== 'general') return;
+  if (subject !== 'math' && subject !== 'english' && subject !== 'cs' && subject !== 'general') return;
   const topic = field(value.topic, 100);
   const prompt = field(value.prompt, 1100);
   const hint = field(value.hint, 650);
@@ -135,13 +137,14 @@ export function gradeTutorQuizAnswer(quiz: TutorQuizCard, input: string) {
   return compareFill(input, quiz.answer, 'scalar') === 'equal';
 }
 
-interface QuizBank {
+export interface QuizBank {
   topic: string;
-  subject: 'math' | 'english';
+  subject: 'math' | 'english' | 'cs';
   aliases: RegExp;
   lessonId: string;
   relatedLessons: RegExp;
-  questions: readonly [QuizQuestion, QuizQuestion, QuizQuestion, QuizQuestion, QuizQuestion];
+  questions: readonly [QuizQuestion, QuizQuestion, QuizQuestion] |
+    readonly [QuizQuestion, QuizQuestion, QuizQuestion, QuizQuestion, QuizQuestion];
 }
 
 function fill(prompt: string, answer: string, hint: string, explanation: string): QuizQuestion {
@@ -153,10 +156,12 @@ function choice(prompt: string, options: readonly [string, string, string, strin
 }
 
 const tex = String.raw;
+export type CsQuizFactory = [fill: typeof fill, choice: typeof choice];
 
 // Each group begins with two small prerequisite checks, then the initial warmup
 // and two applications. All questions are written for tutoring, independent of mocks.
 const banks: QuizBank[] = [
+  ...csQuizBanks(fill, choice),
   {
     topic: '二倍角与三角变形', subject: 'math', aliases: /二倍角|倍角|诱导公式|三角变形|单位圆|sin\s*2|cos\s*2/iu,
     lessonId: 'math.hs.s04', relatedLessons: /^math\.hs\.s04$/u,
@@ -293,6 +298,7 @@ const banks: QuizBank[] = [
 
 const defaultMath = banks.find(bank => bank.lessonId === 'math.calc-up.s02');
 const defaultEnglish = banks.find(bank => bank.lessonId === 'en.sentences.s01');
+const defaultCs = banks.find(bank => bank.lessonId === 'cs.pre.pre04');
 
 function namedBank(text?: string) {
   if (!text) return;
@@ -319,6 +325,10 @@ function lessonBank(id?: string) {
 function pickQuestion(bank: QuizBank, options: OfflineQuizOptions) {
   const previous = options.easierThan ?? options.harderThan;
   const position = previous ? bank.questions.findIndex(question => question.prompt === previous.prompt) : -1;
+  if (bank.questions.length === 3) {
+    if (options.easierThan) return previous?.difficulty === 'standard' || position === 0 ? 1 : 0;
+    return options.harderThan || /进阶|标准|难一点|难一些/u.test(options.question ?? '') ? 2 : 1;
+  }
   if (options.easierThan) {
     if (position === 0) return 1;
     if (position >= 3 || (position < 0 && previous?.difficulty === 'standard')) return 2;
@@ -347,12 +357,12 @@ export function buildOfflineQuiz(context: TutorContext, index: Pick<StudyIndex, 
   const hitLessonId = (entry: typeof hits[number]) => hrefLessonId(entry.href) ?? entry.id;
   const matchedHit = hits.find(entry => lessonBank(hitLessonId(entry)) || namedBank(entry.title));
   const retrievedBank = matchedHit && (lessonBank(hitLessonId(matchedHit)) ?? namedBank(matchedHit.title));
+  const contextSubject = tutorContextSubject(context);
+  const subject = !target?.subject || target.subject === 'general' ? contextSubject ?? 'math' : target.subject;
   const learnerTopic = memory.find(entry => entry.status !== 'mastered' &&
+    (subject !== 'cs' || entry.subject === 'cs') &&
     (lessonBank(entry.lessonId ?? hrefLessonId(entry.href)) || namedBank(entry.topic)));
   const learnerId = learnerTopic?.lessonId ?? hrefLessonId(learnerTopic?.href);
-  const subject = target?.subject === 'english' || (target?.subject !== 'math' && (
-    activeId?.startsWith('en.') || activeQuestion?.subject === 'english' || /(?:\/en\.|英语|英文)/u.test(`${context.route} ${context.pageTitle}`)
-  )) ? 'english' : 'math';
 
   const eligible = (bank?: QuizBank) => bank && (bank.lessonId !== 'math.prob.s01' || context.track.math === '301') ? bank : undefined;
   let contextualBank: QuizBank | undefined;
@@ -361,7 +371,7 @@ export function buildOfflineQuiz(context: TutorContext, index: Pick<StudyIndex, 
   } else if (!target.subject || target.subject === 'general' || target.subject === retrievedBank?.subject) {
     contextualBank = retrievedBank;
   }
-  const bank = explicitBank ?? contextualBank ?? (subject === 'english' ? defaultEnglish : defaultMath);
+  const bank = explicitBank ?? contextualBank ?? (subject === 'cs' ? defaultCs : subject === 'english' ? defaultEnglish : defaultMath);
   if (!bank) return;
 
   const relatedHitId = hits.map(hitLessonId).find(id => id && bank.relatedLessons.test(id));
@@ -370,9 +380,11 @@ export function buildOfflineQuiz(context: TutorContext, index: Pick<StudyIndex, 
   const knownLesson = index.lessons.find(lesson => lesson.id === preferredId) ?? index.lessons.find(lesson => lesson.id === bank.lessonId);
   const lessonHref = knownLesson ? `#/lectures/${knownLesson.doc}/${knownLesson.id}` : undefined;
   const position = pickQuestion(bank, options);
+  const question = bank.questions[position];
+  if (!question) return;
   return {
-    ...bank.questions[position],
-    difficulty: position < 3 ? 'warmup' : 'standard',
+    ...question,
+    difficulty: position < (bank.questions.length === 3 ? 2 : 3) ? 'warmup' : 'standard',
     topic: target?.topic ?? bank.topic,
     subject: bank.subject,
     ...(lessonHref ? { lessonHref } : {}),

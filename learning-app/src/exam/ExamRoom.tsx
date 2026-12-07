@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { usePack } from '../data'
 import { SourceHtml } from '../reader'
-import { recordMistake } from '../progress'
+import { compatibleAttemptPack, recordMistake } from '../progress'
 import { findTimedCollection, timedAttemptForRoute, timedAttempts } from '../tutor/exam-lock'
 import type { Attempt, Collection, PageProps, PromptPack, ReviewPack } from '../types'
 import { canEdit, freezeAttempt, makeClock, newAttempt, submitAttempt } from './grading'
@@ -22,10 +22,12 @@ function clockText(remaining: number) {
 
 function ExamList({ index, progress }: PageProps) {
   const timed = index.collections.filter((collection) => collection.code)
-  const featured = timed.filter((collection) => collection.code?.endsWith('diag') || collection.code === progress.settings.math || collection.code === progress.settings.english)
-  const other = timed.filter((collection) => !featured.includes(collection))
+  const cs = timed.filter((collection) => collection.subject === 'cs')
+  const otherSubjects = timed.filter((collection) => collection.subject !== 'cs')
+  const featured = otherSubjects.filter((collection) => collection.code?.endsWith('diag') || collection.code === progress.settings.math || collection.code === progress.settings.english)
+  const other = otherSubjects.filter((collection) => !featured.includes(collection))
   function card(collection: Collection) {
-    const active = Object.values(progress.attempts).find((attempt) => attempt.owner === collection.id && attempt.status === 'in-progress' && attempt.deadlineAt !== null)
+    const active = timedAttemptForRoute(progress, collection, index.packId, undefined, index.previousPackId)
     return <article key={collection.id} className="card paper-card">
       <p className="muted">{collection.minutes} 分钟 · {(collection.max2 ?? 0) / 2} 分 · {collection.questions.length} 题</p>
       <h2>{collection.title}</h2>
@@ -35,6 +37,7 @@ function ExamList({ index, progress }: PageProps) {
   return <div className="stack">
     <header className="page-heading"><h1>全真计时模考室</h1><p>用一次摸底找到起点，或按所选科目做一套完整卷。</p></header>
     <div className="paper-grid">{featured.map(card)}</div>
+    {cs.length > 0 && <section className="stack"><h2>408</h2><div className="paper-grid">{cs.map(card)}</div></section>}
     {other.length > 0 && <details className="card"><summary>查看其他卷种</summary><div className="paper-grid">{other.map(card)}</div></details>}
   </div>
 }
@@ -49,14 +52,18 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
   const confirmation = useRef<HTMLElement>(null)
   const requestedAttemptId = segments[1]
   const attempts = useMemo(() => timedAttempts(progress, collection), [progress, collection])
-  const attempt = useMemo(() => timedAttemptForRoute(progress, collection, index.packId, requestedAttemptId),
-    [progress, collection, index.packId, requestedAttemptId])
+  const attempt = useMemo(() => timedAttemptForRoute(progress, collection, index.packId, requestedAttemptId, index.previousPackId),
+    [progress, collection, index.packId, index.previousPackId, requestedAttemptId])
   const questionId = segments[2]
-  const getContent = !attempt || attempt.packId === index.packId
+  const getContent = !attempt || compatibleAttemptPack(index, collection, attempt)
   const prompt = usePack<PromptPack>(getContent ? 'prompt/' + collection.id : undefined)
   const afterFreeze = Boolean(attempt && (attempt.status !== 'in-progress' || attempt.frozenAt !== undefined))
   const review = usePack<ReviewPack>(afterFreeze && getContent ? 'review/' + collection.id : undefined)
   const clock = useMemo(() => attempt?.deadlineAt ? makeClock(attempt.deadlineAt) : null, [attempt?.deadlineAt, attempt?.id])
+
+  useEffect(() => {
+    if (attempt && !requestedAttemptId) location.replace(url(collection, attempt, attempt.questionIds[0]))
+  }, [attempt, collection, requestedAttemptId])
 
   useEffect(() => {
     if (!confirm) return
@@ -128,7 +135,7 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
     setStarting(true)
     let selected = initial
     await update((draft) => {
-      selected = Object.values(draft.attempts).find((previous) => previous.owner === initial.owner && previous.packId === index.packId && previous.deadlineAt !== null && previous.status === 'in-progress') ?? initial
+      selected = timedAttemptForRoute(draft, collection, index.packId, undefined, index.previousPackId) ?? initial
       draft.attempts[selected.id] = selected
     })
     setStarting(false)

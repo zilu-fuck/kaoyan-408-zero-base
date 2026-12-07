@@ -1,4 +1,5 @@
-import type { Collection, Progress, StudyIndex } from '../types';
+import { compatibleAttemptPack } from '../progress/model.ts';
+import type { Collection, Progress, StudyIndex } from '../types/index.ts';
 
 export function findTimedCollection(index: StudyIndex, paper?: string) {
   if (!paper) return undefined;
@@ -11,9 +12,10 @@ export function timedAttempts(progress: Progress, collection: Collection) {
     .sort((first, second) => second.startedAt - first.startedAt);
 }
 
-export function timedAttemptForRoute(progress: Progress, collection: Collection, activePackId: string, requestedAttemptId?: string) {
+export function timedAttemptForRoute(progress: Progress, collection: Collection, activePackId: string, requestedAttemptId?: string, previousPackId?: string) {
   const attempts = timedAttempts(progress, collection);
   return requestedAttemptId
     ? attempts.find(attempt => attempt.id === requestedAttemptId)
-    : attempts.find(attempt => attempt.status === 'in-progress' && attempt.packId === activePackId);
+    : attempts.find(attempt => attempt.status === 'in-progress' &&
+        compatibleAttemptPack({ packId: activePackId, previousPackId }, collection, attempt));
 }

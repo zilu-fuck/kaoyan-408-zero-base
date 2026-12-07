@@ -4,16 +4,23 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { compileContent } from '../scripts/compile-content.mjs';
-import { appRoot, hash, loadSources, manifest } from '../scripts/content/source.mjs';
+import { assertCsExamPrompt } from '../scripts/content/cs-questions.mjs';
+import { sourceModel } from '../scripts/content/markdown.mjs';
+import { appRoot, hash, loadSources, manifest, sourceSetHash } from '../scripts/content/source.mjs';
 
 const original = loadSources();
 const content = compileContent(original);
 const { pack, stats } = content;
 
-test('32 source documents, exact aggregate hash and byte-for-byte tile reconstruction', () => {
-  assert.equal(pack.documents.length, 32);
-  assert.equal(pack.packId, 'b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218');
-  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 857754);
+test('49 source documents, both pinned aggregate hashes and byte-for-byte tile reconstruction', () => {
+  assert.equal(pack.documents.length, 49);
+  assert.equal(pack.packId, 'e8ff271d42da395a4721aac7361aecbb923961ba08c4cc880ed796347638fd5e');
+  const legacy = pack.documents.filter(doc => !doc.id.startsWith('cs.'));
+  assert.equal(legacy.length, 32);
+  assert.equal(sourceSetHash(legacy), 'b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218');
+  assert.equal(sourceSetHash(legacy), content.index.previousPackId);
+  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 857754);
+  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1360120);
   assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 5);
   const fragments = new Map(pack.fragments.map(record => [record.id, record]));
   for (const doc of pack.documents) {
@@ -33,13 +40,19 @@ test('32 source documents, exact aggregate hash and byte-for-byte tile reconstru
   }
 });
 
-test('H1–H5 32/179/402/436/8, 815 table rows, 72 quote lines, 5 text fences and 4,053 exact KaTeX formulas', () => {
-  assert.deepEqual(stats.heads, [32, 179, 402, 436, 8]);
-  assert.equal(stats.tableRows, 815);
-  assert.equal(stats.quoteLines, 72);
-  assert.equal(stats.textFences, 5);
-  assert.equal(content.formulas.length, 4053);
-  assert.equal(stats.displayFormulas, 3);
+test('legacy heading, table and quote counts; all 5,146 original formulas render in HTML + MathML', () => {
+  assert.deepEqual(stats.legacy.heads, [32, 179, 402, 436, 8]);
+  assert.equal(stats.legacy.tableRows, 815);
+  assert.equal(stats.legacy.quoteLines, 72);
+  assert.equal(stats.legacy.textFences, 5);
+  assert.equal(stats.legacy.formulas, 4053);
+  assert.equal(stats.legacy.displayFormulas, 3);
+  assert.equal(stats.cs.cFences, 19);
+  assert.equal(stats.cs.textFences, 41);
+  assert.equal(stats.cs.formulas, 1093);
+  assert.equal(stats.cs.displayFormulas, 3);
+  assert.equal(content.formulas.length, 5146);
+  assert.equal(stats.displayFormulas, 6);
   const rawByDocument = new Map(pack.documents.map(doc => [doc.id, doc.raw]));
   for (const formula of content.formulas) {
     const width = formula.display ? 2 : 1;
@@ -51,11 +64,12 @@ test('H1–H5 32/179/402/436/8, 815 table rows, 72 quote lines, 5 text fences an
   }
 });
 
-test('pack satisfies Draft 2020-12 and preserves 122 four-step lessons with resolved cross-links', () => {
+test('pack satisfies Draft 2020-12 and preserves 200 four-step lessons with resolved cross-links', () => {
   const schema = JSON.parse(readFileSync(resolve(appRoot, 'content/schema/pack.schema.json'), 'utf8'));
   const validate = new Ajv2020({ allErrors: true }).compile(schema);
   assert.ok(validate(pack), JSON.stringify(validate.errors));
-  assert.equal(stats.lessonCount, 122);
+  assert.equal(stats.lessonCount, 200);
+  assert.equal(stats.csLessonCount, 78);
   assert.equal(content.index.months.length, 12);
   const calc = content.index.lessons.filter(item => item.doc === 'math.calc-down' && item.scope === 'math');
   assert.equal(calc.length, 4);
@@ -68,13 +82,15 @@ test('pack satisfies Draft 2020-12 and preserves 122 four-step lessons with reso
   }
 });
 
-test('372 questions (154 math + 218 English), 196 choices, 12 fills, six totals 100/100/150/150/100/100', () => {
+test('596 questions (154 math + 218 English + 224 CS), 381 choices, 12 fills and nine paper totals', () => {
   const byKind = pack.records.filter(record => record.kind === 'question');
-  assert.equal(byKind.length, 372);
-  assert.deepEqual(stats.questionCounts, { math: 154, english: 218 });
-  assert.equal(stats.choices, 196);
+  assert.equal(byKind.length, 596);
+  assert.deepEqual(stats.questionCounts, { math: 154, english: 218, cs: 224 });
+  assert.equal(stats.choiceCounts.math + stats.choiceCounts.english, 196);
+  assert.equal(stats.choiceCounts.cs, 185);
+  assert.equal(stats.choices, 381);
   assert.equal(stats.fills, 12);
-  assert.deepEqual(stats.paperScores, [100, 100, 150, 150, 100, 100]);
+  assert.deepEqual(stats.paperScores, [100, 100, 150, 150, 100, 100, 100, 150, 150]);
   const english = content.collections.get('en.diag');
   assert.equal(english.prompt.questions.length, 26);
   assert.equal(english.prompt.questions.at(-1).id, 'en.diag.mini-writing');
@@ -139,10 +155,95 @@ test('all exam prompt projections are spoiler-free; 14 math slots and 7 essay vi
   assert.ok(reading.prompt.passages.some(passage => passage.paragraphs.some(item => item.id === hint.location.paragraph)));
   assert.ok(reading.hints.questions.every(item => !item.location || Object.keys(item.location).join() === 'paragraph'));
   const figures = pack.records.filter(record => record.kind === 'figure');
-  assert.equal(figures.length, 21);
+  assert.equal(figures.length, 33);
+  assert.equal(figures.filter(record => record.scope !== 'cs').length, 21);
   assert.equal(content.readers.get('en.writing').lessons.flatMap(lesson => lesson.figures).length, 4);
   assert.ok(content.collections.get('math.mock.302').review.questions[19].visuals.includes('double-integral-slices'));
   assert.match(content.readers.get('guide.route').html, /href="\.\/data\/source\/verify_math_pack\.py"/);
+});
+
+test('408 has 78 linked lessons, 110 practice prompts, and 39 written rubrics with exact totals', () => {
+  const cs = [...content.collections.values()].filter(entry => entry.overview.subject === 'cs');
+  const timed = cs.filter(entry => entry.overview.code);
+  const practice = cs.filter(entry => !entry.overview.code);
+  assert.deepEqual(practice.map(entry => entry.overview.questions.length), [20, 25, 25, 20, 20]);
+  assert.deepEqual(timed.map(entry => [entry.overview.code, entry.overview.minutes, entry.overview.max2 / 2, entry.compiled.length]), [
+    ['cs-diag', 45, 100, 20], ['408-1', 180, 150, 47], ['408-2', 180, 150, 47],
+  ]);
+  const lessons = new Map(content.index.lessons.filter(lesson => lesson.scope === 'cs').map(lesson => [lesson.id, lesson]));
+  assert.equal(lessons.size, 78);
+  assert.deepEqual(new Set(timed.flatMap(entry => entry.compiled.flatMap(question => question.remediate))), new Set(lessons.keys()));
+  for (const [id, lesson] of lessons) {
+    const data = content.readers.get(lesson.doc).lessons.find(item => item.id === id);
+    assert.ok(data.brief && data.examWeight && data.steps && data.example, id);
+  }
+  const written = cs.flatMap(entry => entry.compiled).filter(question => question.grade.method === 'rubric');
+  assert.equal(written.length, 39);
+  for (const item of written) {
+    assert.equal(item.grade.criteria.reduce((total, rubric) => total + rubric.max2, 0), item.max2, item.id);
+  }
+  for (const question of cs.flatMap(entry => entry.review.questions)) {
+    for (const id of question.remediate) {
+      const { doc } = lessons.get(id);
+      assert.ok(question.review.includes('href="#/lectures/' + doc + '/' + id + '"'), id);
+    }
+  }
+  assert.deepEqual(content.collections.get('cs.l0').review.questions[15].grade.criteria.at(-1).allowed2, [0, 2, 4]);
+});
+
+test('408 timed prompts contain only question material, with the mock 2 Q41 type declaration intact', () => {
+  const papers = ['cs.diag', 'cs.mock.1', 'cs.mock.2'].map(id => content.collections.get(id));
+  for (const entry of papers) {
+    const prompt = JSON.stringify(entry.prompt);
+    assert.doesNotMatch(prompt, /【(?:考点与难度|思路触发器|采分点|答案|提示卡)】|<h[2-6]>(?:快速对答案|逐题解析|得分诊断)<\/h[2-6]>|参考实现|count_equal_branches\([^)]*\)\s*\{|shortest_span\([^)]*\)\s*\{/u);
+    assert.equal(entry.hints, undefined);
+    assert.equal(entry.steps, undefined);
+  }
+  assert.match(papers[2].prompt.questions[40].prompt,
+    /<code class="language-c">typedef struct Node \{ int value; struct Node \*left, \*right; \} Node;<\/code>/u);
+  assert.match(papers[1].review.questions[40].work, /<code class="language-c">.*shortest_span/su);
+  assert.match(papers[2].review.questions[40].work, /<code class="language-c">.*count_equal_branches/su);
+  assert.match(papers[0].review.appendix, /得分诊断/);
+
+  const source = manifest.documents.find(doc => doc.id === 'cs.mock.1');
+  for (const raw of [
+    '## 快速对答案\n\n| 题号 | 答案 |\n| --- | --- |\n| 1 | B |',
+    '【采分点】 写出代码。',
+    ['~~~c', 'int main(void) { return 0; }', '~~~'].join('\n'),
+  ]) {
+    const document = sourceModel({ ...source, raw }, new Map());
+    assert.throws(() => assertCsExamPrompt(document, 0, raw.length), /408 考场题面包含/u);
+  }
+});
+
+test('exact 12 CS lab IDs resolve to 17 lesson mounts and two review-only mounts', () => {
+  const figures = pack.records.filter(record => record.kind === 'figure' && record.scope === 'cs');
+  const expected = {
+    'cs-pointers': ['cs.pre.pre04'],
+    'cs-twos-complement': ['cs.pre.pre08'],
+    'cs-circular-queue': ['cs.ds.ds02'],
+    'cs-tree-mst-traversal': ['cs.ds.ds04', 'cs.ds.ds08'],
+    'cs-hash-probing': ['cs.ds.ds13'],
+    'cs-ieee754-float': ['cs.co.co03'],
+    'cs-pipeline-hazards': ['cs.co.co12'],
+    'cs-vm-cache-translation': ['cs.cross.x02', 'cs.co.co07', 'cs.os.os11'],
+    'cs-cpu-scheduling-pv': ['cs.os.os04', 'cs.os.os06'],
+    'cs-page-replacement': ['cs.os.os12'],
+    'cs-cidr-routing': ['cs.net.net07'],
+    'cs-tcp-congestion': ['cs.net.net09', 'cs.net.net10'],
+  };
+  assert.deepEqual(Object.fromEntries(figures.map(figure => [figure.id.slice(7), figure.refs.lessons])), expected);
+  for (const [id, lessonIds] of Object.entries(expected)) {
+    for (const lessonId of lessonIds) {
+      const lesson = content.index.lessons.find(item => item.id === lessonId);
+      const reader = content.readers.get(lesson.doc).lessons.find(item => item.id === lessonId);
+      assert.ok(reader.figures.some(figure => figure.id === id && figure.line === lesson.line && figure.isCs));
+    }
+  }
+  const mock = content.collections.get('cs.mock.1');
+  assert.deepEqual(mock.review.questions[0].visuals, ['cs-hash-probing']);
+  assert.deepEqual(mock.review.questions[43].visuals, ['cs-vm-cache-translation']);
+  assert.doesNotMatch(JSON.stringify(mock.prompt), /cs-(?:hash-probing|vm-cache-translation)/);
 });
 
 function mutate(document, edit) {
@@ -195,9 +296,10 @@ test('mutation 6 of 6: alter a chart percentage → compilation fails', () => {
   validateMutation(changed, /百分比|chart/i);
 });
 
-test('verification manifest independently pins each of the two original Python files', () => {
+test('verification manifest independently pins all three original Python files', () => {
   assert.deepEqual(manifest.validators.map(item => item.sha256), [
     'c330f279f6fd2946ccef5d72f0603f7dfa6d9f6ebeae8358f06d5ea1382f3c41',
     'a23f47ebc3c1e5ce7a3bb714a7c77d3ea6e2a59b514d71b133190f588415b8c3',
+    '90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2',
   ]);
 });

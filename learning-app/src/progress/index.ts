@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { Progress, StudyIndex, UpdateProgress } from '../types/index.ts'
 import { BACKUP_KEY, decodeProgress, emptyProgress, STORAGE_KEY, validateProgress } from './model.ts'
 
-export { MAX_IMPORT_BYTES, mistakeReasons, recordMistake } from './model.ts'
+export { compatibleAttemptPack, MAX_IMPORT_BYTES, mistakeReasons, recordMistake } from './model.ts'
 type Change = Parameters<UpdateProgress>[0]
 type Snapshot = { progress: Progress; storageError: string | null }
 const storageUnavailable = '浏览器未能保存这次更改。请先导出当前草稿，再检查浏览器存储空间。'

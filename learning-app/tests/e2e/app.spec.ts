@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import type { Attempt, Collection, Progress } from '../../src/types/index.ts';
+import type { Attempt, Collection, Progress, PromptPack, ReviewPack } from '../../src/types/index.ts';
 import { expect, test, checkLayout, checkThemeContrast, navigate, openLab, screenshot } from './fixtures';
-import { earnMaxRubric, getCollection, getProgress, importFile, jump, papers, questionCard, saveRubric, showScore, startOpenPaper, startPaper, storageKey, submit } from './exam-helpers';
+import { earnMaxRubric, getCollection, getProgress, importFile, jump, papers, questionCard, readDist, saveRubric, showScore, startOpenPaper, startPaper, storageKey, studyIndex, submit } from './exam-helpers';
 import { registerMathCases } from './math-cases';
 
 registerMathCases();
@@ -184,7 +184,7 @@ async function checkBarChart(page: Page, values: number[]) {
 }
 
 const secretKeys = /^(grade|answer|answers|keyAnswers|answerKey|explanations|translation|translations|zh|hint|steps|work|review|appendix|location|solution|solutions)$/i;
-const secretCopy = /参考答案|完整解析与范文|全文精翻|逐段精翻|答案速查|全卷速查|解题图示/;
+const secretCopy = /参考答案|完整解析|全文精翻|逐段精翻|答案速查|全卷速查|全卷解析|解题图示/;
 
 function collectSpoilers(value: unknown, path: string, issues: string[]) {
   if (typeof value === 'string') {
@@ -202,7 +202,7 @@ function collectSpoilers(value: unknown, path: string, issues: string[]) {
 }
 
 async function assertNoSpoilers(page: Page) {
-  await expect(page.locator('.answer-review, .exam-report, .translation-text, .reading-note, [data-math-lab]')).toHaveCount(0);
+  await expect(page.locator('.answer-review, .exam-report, .translation-text, .reading-note, [data-math-lab], [data-cs-lab]')).toHaveCount(0);
   const main = page.locator('main');
   expect(await main.evaluate(element => element.innerHTML)).not.toMatch(secretCopy);
   expect(await main.ariaSnapshot()).not.toMatch(secretCopy);
@@ -222,6 +222,7 @@ for (const paper of papers) {
     await assertNoSpoilers(page);
     await startOpenPaper(page);
     await expect(page.getByRole('timer')).toBeVisible();
+    await expect(page.getByRole('button', { name: '问老师', exact: true })).toBeDisabled();
     const sheet = page.locator('.answer-sheet');
     await sheet.locator('summary').click();
     await expect(sheet.getByRole('link').first()).toBeVisible();
@@ -276,8 +277,9 @@ for (const paper of papers) {
     const revealed = page.waitForResponse(response => new URL(response.url()).pathname === '/data/review/' + paper.owner + '.json');
     await submit(page);
     expect((await revealed).ok()).toBe(true);
+    await expect(page.getByRole('button', { name: '问老师', exact: true })).toBeEnabled();
     await expect(page.getByRole('heading', { name: '参考答案', exact: true })).toBeVisible();
-    const full = page.getByText('完整解析与范文', { exact: true });
+    const full = page.getByText(paper.owner.startsWith('cs.') ? '完整解析' : '完整解析与范文', { exact: true });
     await expect(full).toBeVisible();
     await full.click();
     await expect(full.locator('xpath=parent::details')).toHaveAttribute('open', '');
@@ -292,6 +294,103 @@ for (const paper of papers) {
     }
   });
 }
+
+test('408 闯关草稿、分步核对、自评、错题筛选', async ({ page }) => {
+  await navigate(page);
+  await expect(page.getByRole('link', { name: '408 摸底', exact: true })).toHaveAttribute('href', '#/exam/cs-diag');
+  await expect(page.getByRole('link', { name: '408 讲义', exact: true })).toHaveAttribute('href', '#/lectures/cs.pre');
+  await navigate(page, '#/practice');
+  await expect(page.locator('#practice-cs .paper-card')).toHaveCount(5);
+
+  const practice = await readDist<PromptPack>('prompt/cs.l0');
+  const choose = practice.questions.find(question => question.input === 'letter')!;
+  const written = practice.questions.find(question => question.input === 'text')!;
+  const reviews = await readDist<ReviewPack>('review/cs.l0');
+  const wrong = reviews.questions.find(({ id }) => id === choose.id)?.grade.key === 'A' ? 'B' : 'A';
+  await navigate(page, '#/practice/cs.l0/' + choose.id);
+  await questionCard(page).locator('input[value="' + wrong + '"]').check();
+  await page.getByRole('button', { name: '核对并保存作答' }).click();
+  await expect(page.getByRole('status')).toHaveText('这题需要再练');
+
+  await navigate(page, '#/practice/cs.l0/' + written.id);
+  const editor = page.getByLabel('作答草稿（可写步骤或代码）');
+  const code = 'int n = 2;\n    n += 3;';
+  await editor.fill(code);
+  await expect.poll(async () => Object.values((await getProgress(page)).attempts).some(attempt => attempt.answers[written.id] === code)).toBe(true);
+  await page.reload();
+  await expect(editor).toHaveValue(code);
+  await page.getByRole('button', { name: '提示卡', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '参考答案' })).toHaveCount(0);
+  await page.getByRole('button', { name: '逐步拆解', exact: true }).click();
+  await expect(page.getByRole('button', { name: '这题卡壳？问老师拆解' })).toBeEnabled();
+  await page.getByRole('button', { name: '核对并保存作答' }).click();
+  await page.getByRole('button', { name: '打开参考作答' }).click();
+  await expect(page.locator('.saved-answer p')).toHaveText(code);
+  await earnMaxRubric(page);
+  await saveRubric(page);
+  await expect(page.getByRole('status')).toHaveText('已保存自评');
+
+  await navigate(page, '#/mistakes');
+  await page.getByLabel('学科').selectOption('cs');
+  await expect(page.locator('.mistake-card')).toHaveCount(1);
+  await expect(page.locator('.mistake-card')).toContainText(choose.label);
+  await page.getByLabel('学科').selectOption('math');
+  await expect(page.getByRole('heading', { name: '当前筛选没有错题' })).toBeVisible();
+});
+
+test('408 摸底前置优先、模拟卷代码自评和分科得分率', async ({ page }) => {
+  await startPaper(page, 'cs-diag');
+  await submit(page);
+  await showScore(page, 0, 100);
+  await expect(page.getByRole('heading', { name: '补课路线 · 0–39 分' })).toBeVisible();
+  await expect(page.getByText('前置基础低于 25 分，优先补 PRE01–PRE09。')).toBeVisible();
+  await expect(page.locator('.cs-score-breakdown dl > div')).toHaveCount(5);
+  await expect(page.locator('.diagnosis-list li').first().locator('a[href="#/lectures/cs.pre.pre01"]')).toBeVisible();
+
+  await startPaper(page, '408-1');
+  await jump(page, 'cs.mock.1.q41');
+  const code = 'while (right < n) {\n    ++right;\n}';
+  await page.getByLabel('作答草稿（可写步骤或代码）').fill(code);
+  await submit(page);
+  await expect(page.locator('.saved-answer p')).toHaveText(code);
+  await earnMaxRubric(page);
+  await saveRubric(page);
+  await showScore(page, 13, 150);
+  await expect(page.getByRole('heading', { name: '分科得分率' })).toBeVisible();
+  await expect(page.locator('.cs-score-breakdown dl > div')).toHaveCount(4);
+  await expect(page.getByText('13 / 45 分 · 29%', { exact: true })).toBeVisible();
+  await jump(page, 'cs.mock.1.q1');
+  await expect(page.locator('[data-cs-lab="cs-hash-probing"]')).toBeVisible();
+});
+
+test('旧教材的未交数学答卷在 408 教材中仍可继续计时和交卷', async ({ page }) => {
+  const index = await studyIndex();
+  const collection = await getCollection('math-diag');
+  const previousPackId = index.previousPackId!;
+  expect(previousPackId).toBeTruthy();
+  const attemptId = 'c35d4e18-d1db-4aa6-98d1-668870d9e604';
+  await page.addInitScript(({ collection, previousPackId, attemptId, storageKey }) => {
+    if (localStorage.getItem(storageKey)) return;
+    const now = Date.now();
+    const attempt: Attempt = {
+      id: attemptId, packId: previousPackId, owner: collection.id,
+      startedAt: now - 60_000, deadlineAt: now + 44 * 60_000,
+      status: 'in-progress', questionIds: collection.questions.map(({ id }) => id),
+      answers: {}, flagged: [], hints: {}, scores: {},
+    };
+    const progress: Progress = {
+      schemaVersion: 1, packId: previousPackId, revision: 1,
+      settings: { math: '301', english: '201', theme: 'light', startedOn: '2026-12-07', timeZone: 'Asia/Shanghai' },
+      lessons: {}, months: {}, reviews: {}, sentences: {}, mistakes: {}, attempts: { [attemptId]: attempt },
+    };
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  }, { collection, previousPackId, attemptId, storageKey });
+  await navigate(page, '#/exam/math-diag');
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect(page.getByRole('button', { name: '问老师', exact: true })).toBeDisabled();
+  await submit(page);
+  expect((await getProgress(page)).attempts[attemptId]).toMatchObject({ status: 'complete', packId: previousPackId });
+});
 
 async function advanceNearDeadline(page: Page, deadline: number, remaining: number) {
   const now = await page.evaluate(() => Date.now());

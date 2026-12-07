@@ -133,14 +133,15 @@ const annotation = /<annotation encoding="application\/x-tex">([^<]*)<\/annotati
 const displayWrapper = /^<div class="math-scroll"[^>]*>([\s\S]*)<\/div>$/u;
 const sourceAnnotation = html => html.match(annotation)?.[1].replaceAll('&#39;', '&#x27;').replaceAll('\r\n', '\n');
 
-test('compiled corpus renders 4,053 formulas and replaces every mathematical slash', t => {
+test('compiled corpus renders 5,146 formulas and replaces every mathematical slash', t => {
   const pack = JSON.parse(readFileSync(new URL('../generated/pack.json', import.meta.url), 'utf8'));
   const documents = new Map(pack.documents.map(document => [document.id, document.raw]));
   const fragments = new Map(pack.fragments.map(fragment => [fragment.id, fragment]));
   const formulas = pack.records.filter(record => record.kind === 'formula');
-  assert.equal(formulas.length, 4053);
-  let upgraded = 0;
-  let changedFormulas = 0;
+  assert.equal(formulas.length, 5146);
+  assert.equal(formulas.filter(formula => formula.scope === 'cs').length, 1093);
+  const legacy = { upgraded: 0, changedFormulas: 0 };
+  const cs = { upgraded: 0, changedFormulas: 0 };
 
   for (const formula of formulas) {
     const fragment = fragments.get(formula.fields.expression[0]);
@@ -164,13 +165,13 @@ test('compiled corpus renders 4,053 formulas and replaces every mathematical sla
     if (slashCount > 0) {
       const added = countFractions(html) - countFractions(original);
       assert.equal(added, slashCount, label + ' has an incorrect stacked fraction count');
-      upgraded += added;
-      changedFormulas++;
+      const counts = formula.scope === 'cs' ? cs : legacy;
+      counts.upgraded += added;
+      counts.changedFormulas++;
     }
   }
 
-  assert.equal(upgraded, 857);
-  assert.equal(changedFormulas, 580);
-  t.diagnostic('4053/4053 KaTeX formulas, 0 render errors, 0 remaining mathematical slashes. '
-    + upgraded + ' slash fractions in ' + changedFormulas + ' formulas became stacked fractions.');
+  assert.deepEqual(legacy, { upgraded: 857, changedFormulas: 580 });
+  t.diagnostic('5146/5146 KaTeX formulas, 0 render errors, 0 remaining mathematical slashes. '
+    + (legacy.upgraded + cs.upgraded) + ' slash fractions in ' + (legacy.changedFormulas + cs.changedFormulas) + ' formulas became stacked fractions.');
 });

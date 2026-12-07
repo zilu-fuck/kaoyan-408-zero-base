@@ -55,15 +55,19 @@ function renderMath(value, displayMode, source, offset, mathCache) {
   }
 }
 
-function safeLink(url, source, offset) {
-  if (/^https?:\/\//i.test(url) || /^mailto:/i.test(url)) return url;
-  if (/^[a-z][\w+.-]*:|^[\\/]/i.test(url)) return null;
+function localLink(url, source, offset, csLectureLinks) {
+  if (/^[a-z][\w+.-]*:|^[\\/]/i.test(url)) return;
   const [encoded, fragment] = url.split('#', 2);
-  if (!encoded) return '#/lectures/source/' + source.id + (fragment ? '?anchor=' + encodeURIComponent(fragment) : '');
-  const path = posix.normalize(posix.join(posix.dirname(source.path), decodeURIComponent(encoded)));
-  const id = documentByPath.get(path);
-  if (id) return '#/lectures/source/' + id + (fragment ? '?anchor=' + encodeURIComponent(fragment) : '');
-  if (scriptPaths.has(path)) return './data/source/' + posix.basename(path);
+  const path = encoded ? posix.normalize(posix.join(posix.dirname(source.path), decodeURIComponent(encoded))) : source.path;
+  const doc = documentByPath.get(path);
+  if (doc) {
+    const targets = csLectureLinks.get(doc);
+    const lesson = fragment && targets?.get(decodeURIComponent(fragment));
+    requireAt(!fragment || !targets || Boolean(lesson), source, offset, '408 讲义锚点无效 ' + url);
+    if (lesson) return { lesson, href: '#/lectures/' + doc + '/' + lesson.id };
+    return { href: '#/lectures/source/' + doc + (fragment ? '?anchor=' + encodeURIComponent(fragment) : '') };
+  }
+  if (scriptPaths.has(path)) return { href: './data/source/' + posix.basename(path) };
   requireAt(false, source, offset, '无法解析相对链接 ' + url);
 }
 
@@ -95,7 +99,10 @@ function renderNode(node, source, base, mathCache, anchors = false) {
     case 'break': return '<br>';
     case 'thematicBreak': return '<hr' + linked + '>';
     case 'blockquote': return '<blockquote' + linked + '>' + children() + '</blockquote>';
-    case 'code': return '<pre' + linked + '><code>' + escape(node.value) + '</code></pre>';
+    case 'code': {
+      const language = source.scope === 'cs' && ['c', 'text'].includes(node.lang) ? ' class="language-' + node.lang + '"' : '';
+      return '<pre' + linked + '><code' + language + '>' + escape(node.value) + '</code></pre>';
+    }
     case 'list': {
       const tag = node.ordered ? 'ol' : 'ul';
       const start = node.ordered && node.start !== 1 ? ' start="' + node.start + '"' : '';
@@ -118,7 +125,7 @@ function renderNode(node, source, base, mathCache, anchors = false) {
     }
     case 'tableCell': return children();
     case 'link': {
-      const href = safeLink(node.url, source, offset);
+      const href = /^(?:https?:\/\/|mailto:)/i.test(node.url) ? node.url : source.localLink(node.url, offset)?.href;
       if (!href) return children();
       const external = /^https?:\/\//i.test(href);
       return '<a href="' + escape(href) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>'
@@ -140,12 +147,15 @@ function buildLines(raw) {
   return lines;
 }
 
-export function sourceModel(document, mathCache) {
+export function sourceModel(document, mathCache, csLectureLinks = new Map()) {
   const { raw } = document;
   const lines = buildLines(raw);
   const root = parser.parse(raw);
   const source = {
     ...document, lines, root,
+    localLink(url, offset) {
+      return localLink(url, source, offset, csLectureLinks);
+    },
     lineAt(offset) {
       let first = 0;
       let last = lines.length;

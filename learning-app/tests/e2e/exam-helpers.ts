@@ -12,6 +12,9 @@ export const papers = [
   { code: '204', owner: 'en.mock.204', minutes: 180 },
   { code: 'math-diag', owner: 'math.diag', minutes: 45 },
   { code: 'en-diag', owner: 'en.diag', minutes: 45 },
+  { code: 'cs-diag', owner: 'cs.diag', minutes: 45 },
+  { code: '408-1', owner: 'cs.mock.1', minutes: 180 },
+  { code: '408-2', owner: 'cs.mock.2', minutes: 180 },
 ] as const;
 
 export async function readDist<T>(id: string): Promise<T> {

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadPack } from '../data';
+import { compatibleAttemptPack } from '../progress/model';
 import type { Progress, PromptPack, ReviewPack, StudyIndex } from '../types';
 import { safeTutorHref } from './links';
 import { deleteLearnerMemory, importLearnerMemory, mergeLearnerMemory, readLearnerMemory, summarizeLearnerMemory,
@@ -11,7 +12,7 @@ import type { TutorQuizCard } from './quiz';
 import { retrieveTutorChunks } from './retrieval';
 import type { TutorRetrievedChunk, TutorSearchIndex } from './retrieval';
 import { readTutorResponse } from './stream';
-import { TUTOR_PROMPTS } from './types';
+import { TUTOR_PROMPTS, tutorContextSubject, tutorSubjectFromId } from './types';
 import type { TutorContext, TutorEffort, TutorLesson, TutorLink, TutorMode, TutorPageContext, TutorReference, TutorReply } from './types';
 
 const storageKey = 'kaoyan-tutor-v1';
@@ -134,7 +135,7 @@ async function fillQuestion(context: TutorContext, index: StudyIndex, progress: 
   const collection = index.collections.find(entry => entry.id === question.owner && entry.questions.some(link => link.id === question.id));
   if (!collection) return context;
   const attempts = Object.values(progress.attempts).filter(attempt => attempt.owner === collection.id &&
-    attempt.packId === index.packId && attempt.status !== 'in-progress' && attempt.questionIds.includes(question.id));
+    compatibleAttemptPack(index, collection, attempt) && attempt.status !== 'in-progress' && attempt.questionIds.includes(question.id));
   const finished = context.examAttemptId ? attempts.find(attempt => attempt.id === context.examAttemptId) :
     attempts.sort((first, second) => second.startedAt - first.startedAt)[0];
   if (collection.code && !finished) return context;
@@ -151,6 +152,7 @@ async function fillQuestion(context: TutorContext, index: StudyIndex, progress: 
   return { ...context, activeQuestion: {
     ...question,
     subject: question.subject ?? collection.subject,
+    domain: question.domain ?? source?.domain,
     prompt: source?.prompt,
     knowledge: question.knowledge ?? source?.knowledge,
     options: source?.options ?? passage?.options,
@@ -188,7 +190,9 @@ function remoteContext(context: TutorContext) {
   };
 }
 
-const pagePrompts: readonly string[] = [TUTOR_PROMPTS.explain, TUTOR_PROMPTS.steps, TUTOR_PROMPTS.foundation, TUTOR_PROMPTS.warmup];
+const pagePrompts: readonly string[] = [
+  TUTOR_PROMPTS.explain, TUTOR_PROMPTS.steps, TUTOR_PROMPTS.foundation, TUTOR_PROMPTS.csFoundation, TUTOR_PROMPTS.warmup,
+];
 
 function pageTopic(context: TutorContext, index: StudyIndex) {
   const question = context.activeQuestion;
@@ -196,7 +200,7 @@ function pageTopic(context: TutorContext, index: StudyIndex) {
     ?.questions.find(entry => entry.id === question?.id)?.remediate[0];
   const lesson = context.activeLesson ?? index.lessons.find(entry => entry.id === questionLesson);
   if (lesson) return {
-    topic: lesson.title, subject: lesson.doc.startsWith('en.') ? 'english' : 'math',
+    topic: lesson.title, subject: tutorSubjectFromId(lesson.id) ?? 'general',
     lessonId: lesson.id, href: `#/lectures/${lesson.doc}/${lesson.id}`,
   } satisfies LearnerMemoryTarget;
   if (question?.knowledge) return { topic: question.knowledge, subject: question.subject ?? 'general' } satisfies LearnerMemoryTarget;
@@ -221,9 +225,9 @@ function memoryTopic(text: string, index: StudyIndex, context: TutorContext, mem
     lessonId: matchingNote.lessonId ?? lesson?.id });
   if (page && pagePrompts.includes(text)) return page;
   if (primary) return validateMemoryTarget({ topic: primary.title, href: primary.href, lessonId: lesson?.id,
-    subject: primary.scope === 'all' ? page?.subject ?? 'general' :
+    subject: primary.scope === 'all' ? page?.subject ?? 'general' : primary.scope === 'cs' ? 'cs' :
       ['math', '301', '302'].includes(primary.scope) ? 'math' : 'english' });
-  return page ?? (!pagePrompts.includes(text) ? validateMemoryTarget({ topic: text, subject: 'general' }) : undefined);
+  return page ?? (!pagePrompts.includes(text) ? validateMemoryTarget({ topic: text, subject: tutorContextSubject(context) ?? 'general' }) : undefined);
 }
 
 async function retrieve(text: string, context: TutorContext, index: StudyIndex, preferred: LearnerMemoryTarget | undefined, signal: AbortSignal) {
