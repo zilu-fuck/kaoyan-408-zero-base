@@ -152,6 +152,78 @@
       "scope": "301",
       "lectures": [{"documentId":"math.prob","line":191,"lessonId":"math.prob.s03"},{"documentId":"math.prob","line":543,"lessonId":"math.prob.s06"}],
       "questions": []
+    },
+    {
+      "id": "taylor-approx",
+      "title": "泰勒逼近与幂级数收敛",
+      "summary": "逐项加高泰勒多项式的次数，用探针比误差，再看幂级数在哪两道墙之间贴近原曲线。",
+      "formula": "sin x≈x−x³/6＋x⁵/120；1＋x＋x²＋…＝1/(1−x)，收敛半径 R＝1。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":357,"lessonId":"math.calc-up.s05"},{"documentId":"math.calc-down","line":672,"lessonId":"math.calc-down.s07"}],
+      "questions": []
+    },
+    {
+      "id": "mean-value-theorem",
+      "title": "中值定理与零点介值",
+      "summary": "让平行尺贴上曲线，抬起横尺碰到山顶，再看电梯从地下到地上经过哪一点。",
+      "formula": "拉格朗日与罗尔例子的 ξ＝1.5；F(x)＝x³＋x−1 的零点 c≈0.682。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":672,"lessonId":"math.calc-up.s08"},{"documentId":"math.calc-up","line":188,"lessonId":"math.calc-up.s03"}],
+      "questions": []
+    },
+    {
+      "id": "arc-and-inverse-trig",
+      "title": "勾股折线弧长与反三角读图",
+      "summary": "把折线切细，放大一小段读勾股三角形。挑出单调的正弦或余弦段，再交换横纵坐标。",
+      "formula": "Δs＝√((Δx)²＋(Δy)²)，弧长约 2.9579；沿 y＝x 翻折得到反三角函数。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":1109,"lessonId":"math.calc-up.s12"},{"documentId":"math.hs","line":487,"lessonId":"math.hs.s05"}],
+      "questions": []
+    },
+    {
+      "id": "ode-slope-field",
+      "title": "微分方程斜率场与特征根",
+      "summary": "放一艘纸船沿着短箭头走，再换三种特征根，比较曲线怎样回到平衡位置。",
+      "formula": "y′＝1−y 的解为 y＝1＋Ce⁻ˣ；特征根分为不等实根、相等重根、共轭复根。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-up","line":1214,"lessonId":"math.calc-up.s13"},{"documentId":"math.calc-up","line":1343,"lessonId":"math.calc-up.s14"}],
+      "questions": []
+    },
+    {
+      "id": "gradient-and-green",
+      "title": "梯度爬坡与格林环流",
+      "summary": "转动方向箭头，找坡最陡的方向。再让一格格的小环流沿边走一圈，看共用边上的反向箭头怎样抵消。",
+      "formula": "在 P(1,1)，梯度是 (2,4)，方向变化率是 2 cos θ＋4 sin θ。格林公式把内部旋转相加，得到外圈环流。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.calc-down","line":11,"lessonId":"math.calc-down.s01"},{"documentId":"math.calc-down","line":108,"lessonId":"math.calc-down.s02"},{"documentId":"math.calc-down","line":996,"lessonId":"math.calc-down.s10"}],
+      "questions": []
+    },
+    {
+      "id": "fourier-waves",
+      "title": "傅里叶级数：用正弦拼方波",
+      "summary": "往正弦波上叠加越来越细的小波，让绿色曲线贴近方波。观察每次加进去的波有多高。",
+      "formula": "Sₘ(x)＝(4/π)∑sin((2k−1)x)/(2k−1)，其中 k 从 1 到 M。每个跳点的和都为 0。",
+      "scope": "301",
+      "lectures": [{"documentId":"math.calc-down","line":771,"lessonId":"math.calc-down.s08"}],
+      "questions": []
+    },
+    {
+      "id": "linear-geometry",
+      "title": "线代几何：面积缩放、共线压扁与正定等高线",
+      "summary": "看单位方块怎样变形，两支箭头怎样压成一条线，再换两个系数观察等高线是碗形、水槽还是马鞍。",
+      "formula": "面积乘以 |det A|。两支箭头共线时面积为 0。λ₁x²＋λ₂y² 的等高线由两个系数的符号决定。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.linear","line":5,"lessonId":"math.linear.s01"},{"documentId":"math.linear","line":300,"lessonId":"math.linear.s04"},{"documentId":"math.linear","line":553,"lessonId":"math.linear.s07"}],
+      "questions": []
+    },
+    {
+      "id": "prob-expectation-mle",
+      "title": "离散分布、期望重心与最大似然找峰",
+      "summary": "调一调概率柱子，移动跷跷板上的砝码，再沿着似然曲线找出 7 正 3 反对应的山顶。",
+      "formula": "期望是 E(X)＝∑xᵢpᵢ，方差是 D(X)＝∑(xᵢ−E(X))²pᵢ。L(p)＝p⁷(1−p)³ 在 p＝0.7 取最大值。",
+      "scope": "301",
+      "lectures": [{"documentId":"math.prob","line":112,"lessonId":"math.prob.s02"},{"documentId":"math.prob","line":427,"lessonId":"math.prob.s05"},{"documentId":"math.prob","line":741,"lessonId":"math.prob.s08"}],
+      "questions": []
     }
   ],
   "essays": [

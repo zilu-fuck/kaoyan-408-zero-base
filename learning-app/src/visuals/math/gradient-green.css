@@ -1,0 +1,72 @@
+.lab-gradient-contour {
+  fill: color-mix(in srgb, var(--lab-primary) 5%, transparent);
+  stroke: color-mix(in srgb, var(--lab-primary) 48%, var(--paper));
+  stroke-width: 1.35;
+}
+.lab-gradient-anchor-contour {
+  fill: color-mix(in srgb, var(--lab-primary) 5%, transparent);
+  stroke: var(--lab-primary);
+  stroke-width: 1.8;
+}
+.lab-svg :is(.lab-gradient-elevation, .lab-gradient-map-label) {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+}
+.lab-svg .lab-gradient-elevation { fill: var(--lab-primary); }
+.lab-gradient-projection {
+  fill: none;
+  stroke: var(--lab-secondary);
+  stroke-width: 1.65;
+  stroke-dasharray: 4 4;
+}
+.lab-gradient-anchor { fill: var(--lab-ink); stroke: var(--paper); stroke-width: 1.5; }
+.lab-gradient-direction-outline {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-gradient-gauge, .lab-green-region {
+  fill: color-mix(in srgb, var(--lab-primary) 6%, var(--paper));
+  stroke: var(--lab-grid);
+}
+.lab-gradient-gauge-ticks {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.lab-gradient-peak-halo { fill: color-mix(in srgb, var(--lab-primary) 28%, transparent); }
+.lab-svg .lab-slope-up { fill: var(--lab-primary); }
+.lab-svg .lab-slope-down { fill: var(--lab-secondary); }
+
+.lab-green-cell { fill: none; stroke: var(--lab-grid); stroke-width: 1.2; }
+.lab-green-small-arrow, .lab-green-cross, .lab-green-loop, .lab-green-loop-halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-green-small-arrow { stroke: var(--lab-primary); stroke-width: 2.5; }
+.lab-green-paired .lab-green-small-arrow { stroke: var(--lab-secondary); stroke-width: 3.2; }
+.lab-green-shared-edge {
+  fill: none;
+  stroke: var(--lab-secondary);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+}
+.lab-green-cross { stroke: var(--lab-secondary); stroke-width: 2.25; }
+.lab-green-loop { stroke: var(--lab-primary); stroke-width: 3.8; }
+.lab-green-loop-halo {
+  stroke: color-mix(in srgb, var(--lab-primary) 22%, transparent);
+  stroke-width: 13;
+}
+.lab-green-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (max-width: 24rem) {
+  .lab-green-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

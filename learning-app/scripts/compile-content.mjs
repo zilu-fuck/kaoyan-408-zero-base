@@ -28,7 +28,7 @@ function ensure(actual, expected, label) {
 }
 
 function compileVisuals(sources, model, readers, collections, { math, essays }, cs) {
-  ensure(math.length, 17, '数学图解挂载槽数量');
+  ensure(math.length, 25, '数学图解挂载槽数量');
   ensure(essays.length, 7, '英语作文配图数量');
   ensure(cs.length, 13, '408 实验室挂载槽数量');
   const questions = new Map([...collections.values()].flatMap(entry => entry.compiled.map(question => [question.id, question])));
@@ -196,7 +196,7 @@ function collectMetrics(sources, collections, workshop, formulas, figureCount, l
   ensure(questionCounts, { math: 154, english: 218, cs: 224 }, '各学科题量');
   ensure(choiceCounts.cs, 185, '408 单选题数量');
   ensure([legacyChoices, fills, passages, bilingual, models, ...paperModels, figureCount, lessons.length - csLessonCount],
-    [196,12,22,101,10,4,4,37,122], '选择、填空、阅读材料、英中段对、范文、配图、课节数量');
+    [196,12,22,101,10,4,4,45,122], '选择、填空、阅读材料、英中段对、范文、配图、课节数量');
   ensure(stats, { '201': [45,195,34], '204': [45,195,30] }, '英模答案键、逐项排错及英中段对数量');
   ensure(scores, [100,100,150,150,100,100,100,150,150], '九套试卷总分');
   return { ...counts, legacy, cs, csLessonCount, questionCounts, choiceCounts, choices: legacyChoices + choiceCounts.cs,

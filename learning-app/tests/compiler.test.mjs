@@ -125,7 +125,7 @@ test('200 words in eight themes, 20 roots, 30 senses, 40 sentences; English keys
   assert.deepEqual([stats.models, ...stats.paperModels], [10, 4, 4]);
 });
 
-test('all exam prompt projections are spoiler-free; 17 math slots and 7 essay visuals resolve to eligible surfaces', () => {
+test('all exam prompt projections are spoiler-free; 25 math slots and 7 essay visuals resolve to eligible surfaces', () => {
   const leakKeys = new Set(['grade', 'answer', 'review', 'hint', 'criteria', 'pitfall', 'remediate', 'visuals', 'keyAnswers', 'zh', 'explanations']);
   function checkKeys(value) {
     if (!value || typeof value !== 'object') return;
@@ -156,22 +156,41 @@ test('all exam prompt projections are spoiler-free; 17 math slots and 7 essay vi
   assert.ok(reading.prompt.passages.some(passage => passage.paragraphs.some(item => item.id === hint.location.paragraph)));
   assert.ok(reading.hints.questions.every(item => !item.location || Object.keys(item.location).join() === 'paragraph'));
   const figures = pack.records.filter(record => record.kind === 'figure');
-  assert.equal(figures.length, 37);
-  assert.equal(figures.filter(record => record.scope !== 'cs').length, 24);
+  assert.equal(figures.length, 45);
+  assert.equal(figures.filter(record => ['math', '301'].includes(record.scope)).length, 25);
+  assert.equal(figures.filter(record => record.scope !== 'cs').length, 32);
   const lectureVisuals = {
     'math.hs.s03': [['curve-geometry', 173]],
     'math.hs.s04': [['unit-circle', 299]],
+    'math.hs.s05': [['arc-and-inverse-trig', 487]],
     'math.hs.s06': [['sequence-series', 550]],
     'math.hs.s10': [['secant-tangent', 937]],
     'math.calc-up.s02': [['one-sided-limits', 105], ['one-sided-limits', 155]],
+    'math.calc-up.s03': [['mean-value-theorem', 188]],
     'math.calc-up.s04': [['method-flows', 251]],
+    'math.calc-up.s05': [['taylor-approx', 357]],
     'math.calc-up.s07': [['curve-geometry', 567]],
+    'math.calc-up.s08': [['mean-value-theorem', 672]],
     'math.calc-up.s09': [['method-flows', 767]],
     'math.calc-up.s10': [['riemann-area', 860]],
     'math.calc-up.s11': [['rotation-washer', 969]],
+    'math.calc-up.s12': [['arc-and-inverse-trig', 1109]],
+    'math.calc-up.s13': [['ode-slope-field', 1214]],
+    'math.calc-up.s14': [['ode-slope-field', 1343]],
+    'math.calc-down.s01': [['gradient-and-green', 11]],
+    'math.calc-down.s02': [['gradient-and-green', 108]],
     'math.calc-down.s06': [['sequence-series', 579]],
+    'math.calc-down.s07': [['taylor-approx', 672]],
+    'math.calc-down.s08': [['fourier-waves', 771]],
+    'math.calc-down.s10': [['gradient-and-green', 996]],
+    'math.linear.s01': [['linear-geometry', 5]],
+    'math.linear.s04': [['linear-geometry', 300]],
+    'math.linear.s07': [['linear-geometry', 553]],
+    'math.prob.s02': [['prob-expectation-mle', 112]],
     'math.prob.s03': [['prob-chart-anim', 191]],
+    'math.prob.s05': [['prob-expectation-mle', 427]],
     'math.prob.s06': [['prob-chart-anim', 543]],
+    'math.prob.s08': [['prob-expectation-mle', 741]],
     'cs.pre.pre04': [['cs-pointers', 280]],
     'cs.pre.pre08': [['cs-twos-complement', 710]],
   };
@@ -180,10 +199,21 @@ test('all exam prompt projections are spoiler-free; 17 math slots and 7 essay vi
     const lesson = content.readers.get(doc).lessons.find(lesson => lesson.id === id);
     assert.deepEqual(lesson.figures.map(figure => [figure.id, figure.line]), placements, id);
   }
-  for (const id of ['sequence-series', 'curve-geometry', 'prob-chart-anim']) {
+  for (const id of ['sequence-series', 'curve-geometry', 'prob-chart-anim',
+    'taylor-approx', 'mean-value-theorem', 'arc-and-inverse-trig', 'ode-slope-field']) {
     const figure = figures.find(record => record.id === 'figure.' + id);
     assert.equal(figure.refs.lessons.length, 2);
     assert.deepEqual(figure.refs.questions, []);
+  }
+  for (const [id, scope, lessons] of [
+    ['gradient-and-green', 'math', ['math.calc-down.s01', 'math.calc-down.s02', 'math.calc-down.s10']],
+    ['fourier-waves', '301', ['math.calc-down.s08']],
+    ['linear-geometry', 'math', ['math.linear.s01', 'math.linear.s04', 'math.linear.s07']],
+    ['prob-expectation-mle', '301', ['math.prob.s02', 'math.prob.s05', 'math.prob.s08']],
+  ]) {
+    const figure = figures.find(record => record.id === 'figure.' + id);
+    assert.equal(figure.scope, scope);
+    assert.deepEqual(figure.refs, { lessons, questions: [] });
   }
   assert.equal(content.readers.get('en.writing').lessons.flatMap(lesson => lesson.figures).length, 4);
   assert.ok(content.collections.get('math.mock.302').review.questions[19].visuals.includes('double-integral-slices'));

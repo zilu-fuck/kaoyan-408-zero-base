@@ -18,6 +18,14 @@ import { TriangleExtrema } from './TriangleExtrema'
 import { SequenceSeries } from './SequenceSeries'
 import { CurveGeometry } from './CurveGeometry'
 import { ProbChartAnim } from './ProbChartAnim'
+import { TaylorApprox } from './TaylorApprox'
+import { MeanValueTheorem } from './MeanValueTheorem'
+import { ArcAndInverseTrig } from './ArcAndInverseTrig'
+import { OdeSlopeField } from './OdeSlopeField'
+import { GradientAndGreen } from './GradientAndGreen'
+import { FourierWaves } from './FourierWaves'
+import { LinearGeometry } from './LinearGeometry'
+import { ProbExpectationMle } from './ProbExpectationMle'
 
 export type MathVisualId =
   | 'unit-circle' | 'one-sided-limits' | 'secant-tangent' | 'riemann-area'
@@ -25,6 +33,8 @@ export type MathVisualId =
   | 'matrix-row-column' | 'eigenvector' | 'bayes-tree' | 'joint-density'
   | 'method-flows' | 'triangle-extrema'
   | 'sequence-series' | 'curve-geometry' | 'prob-chart-anim'
+  | 'taylor-approx' | 'mean-value-theorem' | 'arc-and-inverse-trig' | 'ode-slope-field'
+  | 'gradient-and-green' | 'fourier-waves' | 'linear-geometry' | 'prob-expectation-mle'
 
 export interface SourceAnchor {
   documentId: string
@@ -71,6 +81,14 @@ export const mathLabComponents: Readonly<Record<MathVisualId, ComponentType<Math
   'sequence-series': SequenceSeries,
   'curve-geometry': CurveGeometry,
   'prob-chart-anim': ProbChartAnim,
+  'taylor-approx': TaylorApprox,
+  'mean-value-theorem': MeanValueTheorem,
+  'arc-and-inverse-trig': ArcAndInverseTrig,
+  'ode-slope-field': OdeSlopeField,
+  'gradient-and-green': GradientAndGreen,
+  'fourier-waves': FourierWaves,
+  'linear-geometry': LinearGeometry,
+  'prob-expectation-mle': ProbExpectationMle,
 }
 
 export function labHref(visualId: MathVisualId, questionId?: string) {

@@ -24,6 +24,22 @@
   transform-origin: center bottom;
   transition: transform 360ms ease-out;
 }
+.math-lab[data-lab-playing='true'] .lab-taylor-polynomial { transition: d 320ms ease-out; }
+.math-lab[data-lab-playing='true'] .lab-taylor-fit { transition: x 320ms ease-out, width 320ms ease-out; }
+.math-lab[data-lab-playing='true'] .lab-fourier-sum { transition: d 360ms ease-out; }
+.lab-fourier-contribution {
+  fill: none;
+  stroke: var(--lab-secondary);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  opacity: .72;
+}
+.lab-quadratic-svg .lab-tick {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .lab-demo-svg :is(.lab-demo-fade, .lab-demo-slide, .lab-demo-hist-bar) { transition: none; }
