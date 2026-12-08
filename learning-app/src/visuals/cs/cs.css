@@ -64,6 +64,9 @@
   font-family: var(--sans, inherit);
 }
 .cs-svg text { fill: var(--ink); font-size: 17px; font-variant-numeric: tabular-nums; }
+.cs-svg :is(g, circle, line, path, polygon, polyline, rect, text) {
+  transition: transform 280ms ease, fill 220ms ease, opacity 220ms ease, stroke 220ms ease;
+}
 .cs-svg .cs-small { fill: var(--muted); font-size: 15px; }
 .cs-svg .cs-label { font-weight: 700; }
 .cs-svg .cs-title { font-size: 21px; font-weight: 750; }
@@ -89,6 +92,11 @@
 .cs-svg :is(text.is-active, .is-active > text) { fill: var(--accent); }
 .cs-svg :is(text.is-secondary, .is-secondary > text) { fill: var(--rust); }
 .cs-svg :is(text.is-warn, .is-warn > text) { fill: var(--cs-warn); }
+.cs-svg .cs-sort-bar { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.cs-svg .cs-sort-bar.is-active { fill: var(--accent-soft); stroke: var(--accent); }
+.cs-svg .cs-sort-bar:is(.is-secondary, .is-compared) { fill: var(--rust-soft); stroke: var(--rust); stroke-width: 2.25; }
+.cs-svg .cs-sort-hole { fill: var(--rust-soft); stroke: var(--rust); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.cs-svg .cs-sort-shelf { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 5; }
 
 .cs-legend { margin: 0; color: var(--muted); font-size: .86rem; gap: .3rem .9rem; }
 .cs-legend b { color: var(--ink); }

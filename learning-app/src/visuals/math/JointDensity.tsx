@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { jointDensitySlice, jointEventProbability } from './analysis-core';
 import { fractionTex, fractionText } from './exact';
-import { createPlot, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useSvgDrag } from './LabShell';
+import { createPlot, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useLabSweep, useSvgDrag } from './LabShell';
 import type { MathLabContext } from './registry';
 
 const plot = createPlot(-.32, 1.31, -.14, 1.28, 420, 376, 34);
@@ -15,6 +15,7 @@ export function JointDensity(context: MathLabContext) {
   const selection = useLabMode(context, 'math.mock.301.q22');
   const [x, setX] = useState(selection.mode === 'review' ? .65 : .5);
   const [overlay, setOverlay] = useState(false);
+  const demo = useLabSweep({ value: x, onChange: setX, start: -.25, end: 1.25, step: .01, unitsPerSecond: .37 });
   const pattern = useId();
   const readout = jointDensitySlice(x);
   const input = fractionText(readout.x);
@@ -44,7 +45,7 @@ export function JointDensity(context: MathLabContext) {
     : `x = ${input}，这里没有支持区竖条，边缘密度为 0，题中的条件期望只在 0 < x < 1 时计算。`;
   const eventSummary = `在 x = ${fractionText(event.split)} 分段，左段概率 ${fractionText(event.left)}，右段概率 ${fractionText(event.right)}，合计 ${fractionText(event.total)}。`;
   const meanY = readout.conditionalMean ? plot.y(readout.conditionalMean.n / readout.conditionalMean.d) : null;
-  return <LabShell context={context} selection={selection} prompt="同一根竖条上，平均位置在哪？叠上事件后，竖条的上边会在哪里换线？"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="同一根竖条上，平均位置在哪？叠上事件后，竖条的上边会在哪里换线？"
     formula={formula} summary={sliceSummary + (overlay ? eventSummary : '')} controls={<>
       <LabRange label="固定 x" min={-.25} max={1.25} step={.01} value={x} onChange={setX} />
       <div className="lab-actions" role="group" aria-label="竖条位置预设">

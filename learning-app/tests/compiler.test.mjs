@@ -14,14 +14,14 @@ const { pack, stats } = content;
 
 test('49 source documents, both pinned aggregate hashes and byte-for-byte tile reconstruction', () => {
   assert.equal(pack.documents.length, 49);
-  assert.equal(pack.packId, '3241d64fc228245666f25992170651dbec57daf682db87f94d7e1a251c54098f');
+  assert.equal(pack.packId, '7f5d14d7bd828a86cca1ee19da2e43f0d499dd29c73982357192c6bfffb5ef8c');
   const legacy = pack.documents.filter(doc => !doc.id.startsWith('cs.'));
   assert.equal(legacy.length, 32);
-  assert.equal(sourceSetHash(legacy), 'eb76d5c9a2720e77e96e7996df6b9e0f9f57718bc47e60248ba755eaf96395a3');
+  assert.equal(sourceSetHash(legacy), 'f1e12e9c07954a00a9db36fadcb1fa17b7e431c580d9c1d058b96f7006fa8aa4');
   assert.equal(sourceSetHash(legacy), content.index.previousPackId);
-  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 912587);
-  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1429713);
-  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 7);
+  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 987109);
+  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1643672);
+  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 12);
   const fragments = new Map(pack.fragments.map(record => [record.id, record]));
   for (const doc of pack.documents) {
     const reconstructed = [];
@@ -40,19 +40,19 @@ test('49 source documents, both pinned aggregate hashes and byte-for-byte tile r
   }
 });
 
-test('legacy heading, table and quote counts; all 5,967 source formulas render in HTML + MathML', () => {
+test('heading, table and quote counts; all 7,686 source formulas render in HTML + MathML', () => {
   assert.deepEqual(stats.legacy.heads, [32, 179, 402, 436, 8]);
   assert.equal(stats.legacy.tableRows, 823);
   assert.equal(stats.legacy.quoteLines, 72);
-  assert.equal(stats.legacy.textFences, 5);
-  assert.equal(stats.legacy.formulas, 4863);
-  assert.equal(stats.legacy.displayFormulas, 150);
+  assert.equal(stats.legacy.textFences, 4);
+  assert.equal(stats.legacy.formulas, 6207);
+  assert.equal(stats.legacy.displayFormulas, 388);
   assert.equal(stats.cs.cFences, 19);
-  assert.equal(stats.cs.textFences, 43);
-  assert.equal(stats.cs.formulas, 1104);
-  assert.equal(stats.cs.displayFormulas, 4);
-  assert.equal(content.formulas.length, 5967);
-  assert.equal(stats.displayFormulas, 154);
+  assert.equal(stats.cs.textFences, 154);
+  assert.equal(stats.cs.formulas, 1479);
+  assert.equal(stats.cs.displayFormulas, 14);
+  assert.equal(content.formulas.length, 7686);
+  assert.equal(stats.displayFormulas, 402);
   const rawByDocument = new Map(pack.documents.map(doc => [doc.id, doc.raw]));
   for (const formula of content.formulas) {
     const width = formula.display ? 2 : 1;
@@ -70,6 +70,7 @@ test('pack satisfies Draft 2020-12 and preserves 200 four-step lessons with reso
   assert.ok(validate(pack), JSON.stringify(validate.errors));
   assert.equal(stats.lessonCount, 200);
   assert.equal(stats.csLessonCount, 78);
+  assert.equal(content.index.lessons.filter(item => item.doc.startsWith('math.')).length, 57);
   assert.equal(content.index.months.length, 12);
   const calc = content.index.lessons.filter(item => item.doc === 'math.calc-down' && item.scope === 'math');
   assert.equal(calc.length, 4);
@@ -124,7 +125,7 @@ test('200 words in eight themes, 20 roots, 30 senses, 40 sentences; English keys
   assert.deepEqual([stats.models, ...stats.paperModels], [10, 4, 4]);
 });
 
-test('all exam prompt projections are spoiler-free; 14 math slots and 7 essay visuals resolve to eligible surfaces', () => {
+test('all exam prompt projections are spoiler-free; 17 math slots and 7 essay visuals resolve to eligible surfaces', () => {
   const leakKeys = new Set(['grade', 'answer', 'review', 'hint', 'criteria', 'pitfall', 'remediate', 'visuals', 'keyAnswers', 'zh', 'explanations']);
   function checkKeys(value) {
     if (!value || typeof value !== 'object') return;
@@ -155,23 +156,34 @@ test('all exam prompt projections are spoiler-free; 14 math slots and 7 essay vi
   assert.ok(reading.prompt.passages.some(passage => passage.paragraphs.some(item => item.id === hint.location.paragraph)));
   assert.ok(reading.hints.questions.every(item => !item.location || Object.keys(item.location).join() === 'paragraph'));
   const figures = pack.records.filter(record => record.kind === 'figure');
-  assert.equal(figures.length, 33);
-  assert.equal(figures.filter(record => record.scope !== 'cs').length, 21);
-  const pilotVisuals = {
+  assert.equal(figures.length, 37);
+  assert.equal(figures.filter(record => record.scope !== 'cs').length, 24);
+  const lectureVisuals = {
+    'math.hs.s03': [['curve-geometry', 173]],
     'math.hs.s04': [['unit-circle', 299]],
+    'math.hs.s06': [['sequence-series', 550]],
     'math.hs.s10': [['secant-tangent', 937]],
     'math.calc-up.s02': [['one-sided-limits', 105], ['one-sided-limits', 155]],
     'math.calc-up.s04': [['method-flows', 251]],
+    'math.calc-up.s07': [['curve-geometry', 567]],
     'math.calc-up.s09': [['method-flows', 767]],
     'math.calc-up.s10': [['riemann-area', 860]],
     'math.calc-up.s11': [['rotation-washer', 969]],
+    'math.calc-down.s06': [['sequence-series', 579]],
+    'math.prob.s03': [['prob-chart-anim', 191]],
+    'math.prob.s06': [['prob-chart-anim', 543]],
     'cs.pre.pre04': [['cs-pointers', 280]],
     'cs.pre.pre08': [['cs-twos-complement', 710]],
   };
-  for (const [id, placements] of Object.entries(pilotVisuals)) {
+  for (const [id, placements] of Object.entries(lectureVisuals)) {
     const doc = content.index.lessons.find(lesson => lesson.id === id).doc;
     const lesson = content.readers.get(doc).lessons.find(lesson => lesson.id === id);
     assert.deepEqual(lesson.figures.map(figure => [figure.id, figure.line]), placements, id);
+  }
+  for (const id of ['sequence-series', 'curve-geometry', 'prob-chart-anim']) {
+    const figure = figures.find(record => record.id === 'figure.' + id);
+    assert.equal(figure.refs.lessons.length, 2);
+    assert.deepEqual(figure.refs.questions, []);
   }
   assert.equal(content.readers.get('en.writing').lessons.flatMap(lesson => lesson.figures).length, 4);
   assert.ok(content.collections.get('math.mock.302').review.questions[19].visuals.includes('double-integral-slices'));
@@ -232,7 +244,7 @@ test('408 timed prompts contain only question material, with the mock 2 Q41 type
   }
 });
 
-test('exact 12 CS lab IDs resolve to 17 lesson mounts and two review-only mounts', () => {
+test('exact 13 CS lab IDs resolve to 19 lesson mounts and two review-only mounts', () => {
   const figures = pack.records.filter(record => record.kind === 'figure' && record.scope === 'cs');
   const expected = {
     'cs-pointers': ['cs.pre.pre04'],
@@ -247,6 +259,7 @@ test('exact 12 CS lab IDs resolve to 17 lesson mounts and two review-only mounts
     'cs-page-replacement': ['cs.os.os12'],
     'cs-cidr-routing': ['cs.net.net07'],
     'cs-tcp-congestion': ['cs.net.net09', 'cs.net.net10'],
+    'cs-sorting-bars': ['cs.ds.ds14', 'cs.ds.ds15'],
   };
   assert.deepEqual(Object.fromEntries(figures.map(figure => [figure.id.slice(7), figure.refs.lessons])), expected);
   for (const [id, lessonIds] of Object.entries(expected)) {

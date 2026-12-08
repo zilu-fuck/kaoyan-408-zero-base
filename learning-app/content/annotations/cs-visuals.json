@@ -34,7 +34,7 @@
         {
           "documentId": "cs.ds",
           "lessonId": "cs.ds.ds02",
-          "line": 42
+          "line": 127
         }
       ],
       "questions": []
@@ -47,12 +47,12 @@
         {
           "documentId": "cs.ds",
           "lessonId": "cs.ds.ds04",
-          "line": 90
+          "line": 341
         },
         {
           "documentId": "cs.ds",
           "lessonId": "cs.ds.ds08",
-          "line": 205
+          "line": 754
         }
       ],
       "questions": []
@@ -65,7 +65,7 @@
         {
           "documentId": "cs.ds",
           "lessonId": "cs.ds.ds13",
-          "line": 341
+          "line": 1272
         }
       ],
       "questions": [
@@ -90,7 +90,7 @@
         {
           "documentId": "cs.co",
           "lessonId": "cs.co.co03",
-          "line": 48
+          "line": 227
         }
       ],
       "questions": []
@@ -103,7 +103,7 @@
         {
           "documentId": "cs.co",
           "lessonId": "cs.co.co12",
-          "line": 292
+          "line": 1125
         }
       ],
       "questions": []
@@ -116,17 +116,17 @@
         {
           "documentId": "cs.cross",
           "lessonId": "cs.cross.x02",
-          "line": 54
+          "line": 165
         },
         {
           "documentId": "cs.co",
           "lessonId": "cs.co.co07",
-          "line": 154
+          "line": 637
         },
         {
           "documentId": "cs.os",
           "lessonId": "cs.os.os11",
-          "line": 303
+          "line": 792
         }
       ],
       "questions": [
@@ -151,12 +151,12 @@
         {
           "documentId": "cs.os",
           "lessonId": "cs.os.os04",
-          "line": 87
+          "line": 228
         },
         {
           "documentId": "cs.os",
           "lessonId": "cs.os.os06",
-          "line": 144
+          "line": 390
         }
       ],
       "questions": []
@@ -169,7 +169,7 @@
         {
           "documentId": "cs.os",
           "lessonId": "cs.os.os12",
-          "line": 324
+          "line": 882
         }
       ],
       "questions": []
@@ -182,7 +182,7 @@
         {
           "documentId": "cs.net",
           "lessonId": "cs.net.net07",
-          "line": 152
+          "line": 529
         }
       ],
       "questions": []
@@ -195,12 +195,30 @@
         {
           "documentId": "cs.net",
           "lessonId": "cs.net.net09",
-          "line": 193
+          "line": 723
         },
         {
           "documentId": "cs.net",
           "lessonId": "cs.net.net10",
-          "line": 227
+          "line": 810
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "cs-sorting-bars",
+      "title": "排序算法柱状图",
+      "summary": "跟着指针和坑位做一趟快排分区，再看插入排序怎样逐格移位。",
+      "lectures": [
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds14",
+          "line": 1371
+        },
+        {
+          "documentId": "cs.ds",
+          "lessonId": "cs.ds.ds15",
+          "line": 1479
         }
       ],
       "questions": []

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDemoPlayback } from '../useDemoPlayback'
 import { LabShell, LabSvg, useLabMode } from './LabShell'
 import { flowLimit, flowParts, flowSubstitution, linearSystemCase } from './algebra-core'
 import { fractionTex, fractionText } from './exact'
@@ -170,6 +171,13 @@ export function MethodFlows(context: MathLabContext) {
     setPath(previous => [...previous, next])
   }
   const reset = (mode = selection.mode, questionId = selection.questionId) => setPath(initialPath(context, mode, questionId))
+  const next = current.options?.[0]
+  const demo = useDemoPlayback({
+    intervalMs: 1050,
+    finished: !next,
+    onStep: () => { if (next) choose(next.to) },
+    onRestart: () => setPath([path[0]]),
+  })
   const controls = <>
     <div className="cluster" role="group" aria-label="选择流程图">
       {flows.map(({ id, label, questionId }) => <button type="button" key={id} aria-pressed={path[0] === id} onClick={() => {
@@ -190,7 +198,7 @@ export function MethodFlows(context: MathLabContext) {
       </>}
     </div>}
   </>
-  return <LabShell context={context} selection={selection} prompt="我看到了什么条件？顺着它选下一步。"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="我看到了什么条件？顺着它选下一步。"
     formula={current.formula} summary={path.map(id => nodes[id].title).join(' → ') + (terminal ? '。' + terminal.result + '。' : '。请选择下一步。')}
     controls={controls} onReset={() => reset()} onPresetChange={reset}>
     <FlowGraph path={path} choose={choose} />

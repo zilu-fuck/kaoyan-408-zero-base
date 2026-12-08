@@ -119,15 +119,15 @@ test('地址翻译 · 两路组相联同时保留两块、命中后更新 LRU', 
   assert.equal(core.parseVmAddress('0xZZ'), null)
 })
 
-test('408 注册表 · 12 个挂载 ID 唯一绑定 12 个独立 SVG 实验室', async () => {
+test('408 注册表 · 13 个挂载 ID 唯一绑定 13 个独立 SVG 实验室', async () => {
   const dir = new URL('../src/visuals/cs/', import.meta.url)
   const registry = await readFile(new URL('registry.ts', dir), 'utf8')
   const annotations = JSON.parse(await readFile(new URL('../content/annotations/cs-visuals.json', import.meta.url), 'utf8'))
   const map = registry.match(/export const csLabComponents:[^\n]+\{\r?\n([\s\S]*?)\r?\n\}/)[1]
   const bindings = [...map.matchAll(/^\s+'(cs-[\w-]+)': (\w+),$/gm)].map(([, id, component]) => [id, component])
-  assert.equal(bindings.length, 12)
+  assert.equal(bindings.length, 13)
   assert.deepEqual(bindings.map(([id]) => id).sort(), annotations.cs.map(({ id }) => id).sort())
-  assert.equal(new Set(bindings.map(([, component]) => component)).size, 12)
+  assert.equal(new Set(bindings.map(([, component]) => component)).size, 13)
   assert.doesNotMatch(registry, /CsVisualPreview/)
   for (const [, component] of bindings) {
     assert.ok(registry.includes(`import { ${component} } from './${component}'`))

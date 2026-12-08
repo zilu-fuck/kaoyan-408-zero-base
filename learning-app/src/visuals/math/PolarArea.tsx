@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LabAxes, LabRange, LabShell, LabSvg, createPlot, snapValue, useLabMode, useSvgDrag } from './LabShell'
+import { LabAxes, LabRange, LabShell, LabSvg, createPlot, snapValue, useLabMode, useLabSweep, useSvgDrag } from './LabShell'
 import type { LabPlot } from './LabShell'
 import { fractionTex, fractionText, piTex, piText, polarExample, polarSample } from './math-core'
 import type { MathLabContext } from './registry'
@@ -39,6 +39,9 @@ export function PolarArea(context: MathLabContext) {
   const [radius, setRadius] = useState(context.phase === 'review' ? 1 : .6)
   const review = selection.mode === 'review'
   const example = polarExample(review)
+  const demo = useLabSweep({
+    value: angle, onChange: setAngle, start: 0, end: example.angleDegrees, step: 1, unitsPerSecond: example.angleDegrees / 5,
+  })
   const sample = polarSample(angle, radius)
   const plot = review
     ? createPlot(-.22, 2.45, -.22, 2.45, 360, 360, 24)
@@ -63,7 +66,7 @@ export function PolarArea(context: MathLabContext) {
   })
   const summary = `角度 ${angle}° = ${piText(sample.anglePi)}，半径 ${fractionText(sample.arcCoefficient)}。径向部分 r² = ${fractionText(sample.integrand)}，弧长 r dθ，面积元 r dr dθ。${review ? '第一象限四分之一圆盘' : '单位圆盘'}的积分为 ${piText(example.integralPi)}。`
 
-  return <LabShell context={context} selection={selection} summary={summary}
+  return <LabShell context={context} selection={selection} demo={demo} summary={summary}
     prompt="先转射线看角度范围，再沿射线拉半径。离圆心更远时，小扇面的哪条边变长？"
     formula={[
       `\\theta=${piTex(sample.anglePi)},\\quad r=${fractionTex(sample.arcCoefficient)}`,

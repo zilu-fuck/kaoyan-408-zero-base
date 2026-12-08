@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { LabAxes, LabRange, LabShell, LabSvg, createPlot, useLabMode, useSvgDrag } from './LabShell'
+import { LabAxes, LabRange, LabShell, LabSvg, createPlot, useLabMode, useLabSweep, useSvgDrag } from './LabShell'
 import { eigenAction, eigenPresets } from './algebra-core'
 import type { Matrix2, Vector2 } from './algebra-core'
 import type { MathLabContext } from './registry'
@@ -55,9 +55,15 @@ export function Eigenvector(context: MathLabContext) {
   const [degrees, setDegrees] = useState(32)
   const [snap, setSnap] = useState<Vector2>()
   const [steps, setSteps] = useState(1)
+  const [progress, setProgress] = useState(1)
+  const demo = useLabSweep({ value: progress, onChange: setProgress, start: 0, end: 1, step: .01, unitsPerSecond: .4 })
   const power = scenario === 'q16' ? steps : 1
   const direction = snap ?? unitAt(degrees)
   const { unit, transformed, eigenvalue, multiplier, angle, power: powerMatrix } = eigenAction(matrix, direction, power)
+  const animatedVector: Vector2 = [
+    (1 - progress) * unit[0] + progress * transformed[0],
+    (1 - progress) * unit[1] + progress * transformed[1],
+  ]
   const marker = useId()
   const aimPlot = createPlot(-1.22, 1.22, -1.22, 1.22, 200, 200, 18)
   // Choose readable integer ticks, and state each scale on the plot.
@@ -68,8 +74,14 @@ export function Eigenvector(context: MathLabContext) {
   const imageOffset = 215
   const topOffset = 22
   function snapTo(v: Vector2) {
+    setProgress(1)
     setSnap(v)
     setDegrees(Math.round(angleOf(v)))
+  }
+  function aim(degrees: number) {
+    setProgress(1)
+    setSnap(undefined)
+    setDegrees(degrees)
   }
   const drag = useSvgDrag((point) => {
     const origin = aimPlot.math({ x: point.x - aimOffset, y: point.y - topOffset })
@@ -77,9 +89,9 @@ export function Eigenvector(context: MathLabContext) {
     const degrees = Math.round(angleOf([origin.x, origin.y]))
     const close = directions.find(v => Math.abs((degrees - angleOf(v) + 540) % 360 - 180) <= 3)
     if (close) snapTo(close)
-    else { setSnap(undefined); setDegrees(degrees % 360) }
+    else aim(degrees % 360)
   })
-  const reset = () => { setSnap(undefined); setDegrees(32); setSteps(1) }
+  const reset = () => { aim(32); setSteps(1) }
   const operator = power === 1 ? 'A' : 'A^{' + power + '}'
   const angleDegrees = angle === null ? null : angle / radians
   const theta = snap ? Math.atan2(snap[1], snap[0]) : degrees * radians
@@ -100,15 +112,15 @@ export function Eigenvector(context: MathLabContext) {
     ? multiplier + '，这是特征方向。'
     : '约 ' + multiplier.toFixed(2) + '，这是输出长度与单位输入长度的比。')
   const controls = <>
-    <LabRange label="方向角（度）" min={0} max={360} step={1} value={degrees}
-      onChange={value => { setSnap(undefined); setDegrees(value) }} />
+    <LabRange label="方向角（度）" min={0} max={360} step={1} value={degrees} onChange={aim} />
     <div className="cluster" role="group" aria-label="吸附特征方向">
       {directions.map(v => <button key={directionLabel(v)} type="button" aria-pressed={snap === v}
         onClick={() => snapTo(v)}>{directionLabel(v)}</button>)}
     </div>
-    {scenario === 'q16' && <LabRange label="连续作用次数 k" min={1} max={5} step={1} value={steps} onChange={setSteps} />}
+    {scenario === 'q16' && <LabRange label="连续作用次数 k" min={1} max={5} step={1} value={steps}
+      onChange={value => { setProgress(1); setSteps(value) }} />}
   </>
-  return <LabShell context={context} selection={selection} prompt="转动左边的箭头。在哪些方向，右边的箭头只变长度？"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="转动左边的箭头。在哪些方向，右边的箭头只变长度？"
     formula={formula} summary={summary} controls={controls} onReset={reset} onPresetChange={reset}>
     <LabSvg title="旋转输入向量观察矩阵的作用" description="左图单位圆上的实线箭头为输入。右图虚线指示输入方向，实线箭头为输出。输出坐标轴可换比例。"
       width={420} height={248} {...drag.svg}>
@@ -134,11 +146,11 @@ export function Eigenvector(context: MathLabContext) {
         <LabAxes plot={imagePlot} xTicks={[-3 * tick, -tick, tick, 3 * tick]} yTicks={[-tick, tick]} />
         <VectorArrow plot={imagePlot} vector={[imageMax * .91 * Math.cos(theta), imageMax * .91 * Math.sin(theta)]}
           className="lab-guide" marker={marker + '-input'} />
-        <AngleGuide plot={imagePlot} input={unit} result={transformed} />
-        <VectorArrow plot={imagePlot} vector={transformed} className="lab-accent" marker={marker + '-output'} />
+        <AngleGuide plot={imagePlot} input={unit} result={animatedVector} />
+        <VectorArrow plot={imagePlot} vector={animatedVector} className="lab-accent" marker={marker + '-output'} />
       </g>
       <text className="lab-note" x="105" y="238" textAnchor="middle">圆半径 1</text>
-      <text className="lab-note" x="315" y="238" textAnchor="middle">{angleText}</text>
+      <text className="lab-note" x="315" y="238" textAnchor="middle">{progress === 1 ? angleText : `移动到输出 ${Math.round(progress * 100)}%`}</text>
     </LabSvg>
   </LabShell>
 }

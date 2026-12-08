@@ -16,6 +16,9 @@ const phaseNames = {
 }
 
 const handshake = tcpHandshakeDemo()
+const congestionDemo: readonly TcpCongestionEvent[] = [
+  'ack', 'ack', 'ack', 'ack', 'triple-ack', 'ack', 'ack', 'timeout', 'ack',
+]
 
 function HandshakeDiagram({ step }: { step: number }) {
   const markerId = useId()
@@ -31,12 +34,12 @@ function HandshakeDiagram({ step }: { step: number }) {
     <text x={410} y={37} textAnchor="middle" className="cs-title">服务端</text>
     <path d={`M80 49V${height-17}M410 49V${height-17}`} className="cs-grid" />
     {step === 0 && <text x={245} y={99} textAnchor="middle" className="cs-label">点击「下一步」开始握手</text>}
-    {handshake.slice(0, step).map((message, index) => {
+    {handshake.map((message, index) => {
       const client = message.from === 'client'
       const y = 83 + 31 * index
       const tone = message.lost ? 'is-warn' : index === step - 1 ? 'is-active' : ''
       const ack = message.ack === undefined ? '' : ` · ack=${message.ack}`
-      return <g key={index}>
+      return <g key={index} opacity={index < step ? 1 : 0} aria-hidden={index >= step || undefined}>
         <path d={`M${client ? 80 : 410} ${y}H${message.lost ? 370 : client ? 409 : 81}`}
           className={`cs-line ${tone}`} markerEnd={message.lost ? undefined : `url(#${markerId})`}
           strokeDasharray={message.lost ? '6 4' : undefined} />
@@ -83,11 +86,13 @@ function TcpWindowChart({ trace }: { trace: readonly TcpWindow[] }) {
       {points.map(point => <g key={point.round}>
         <path d={`M${x(point.round)} 196v5`} className="cs-axis" />
         <text x={x(point.round)} y={218} textAnchor="middle" className="cs-small cs-mono">{point.round}</text>
-        <circle cx={x(point.round)} cy={y(point.cwnd)} r={point === current ? 6 : 4} className="cs-box is-active">
+        <circle cx={x(point.round)} cy={y(point.cwnd)} r="4" className="cs-box is-active">
           <title>第 {point.round} 轮，cwnd = {point.cwnd}，ssthresh = {point.ssthresh}</title>
         </circle>
         <text x={x(point.round)} y={y(point.cwnd) - 11} textAnchor="middle" className="cs-label cs-mono">{point.cwnd}</text>
       </g>)}
+      <circle className="cs-box is-active" r="6" aria-hidden="true"
+        style={{ transform: `translate(${x(current.round)}px, ${y(current.cwnd)}px)` }} />
       <text x={505} y={234} textAnchor="end" className="cs-label">RTT 轮次</text>
     </CsSvg>
     <div className="cs-legend"><span>● 实线 · 拥塞窗口 cwnd</span><span>┄ 虚线 · 门限 ssthresh</span></div>
@@ -129,12 +134,21 @@ export function CsTcpCongestion(context: CsLabContext) {
   const { window: current, event } = frames[frames.length - 1]
   const canFastRetransmit = current.cwnd >= 4 && current.phase !== 'recovery'
   const congestion = mode === 'congestion'
+  const nextEvent = congestionDemo[current.round]
 
   function advance(event: TcpCongestionEvent) {
     setFrames(history => {
       const window = advanceTcpWindow(history[history.length - 1].window, event)
       return [...history.slice(-9), { window, event }]
     })
+  }
+
+  function stepDemo() {
+    if (!congestion) {
+      setStep(value => Math.min(value + 1, handshake.length))
+    } else if (nextEvent) {
+      advance(nextEvent === 'triple-ack' && !canFastRetransmit ? 'ack' : nextEvent)
+    }
   }
 
   const congestionEffect = event === 'triple-ack' ? '。立即重传缺段，覆盖缺口的新 ACK 到达后窗口回到门限。'
@@ -147,8 +161,8 @@ export function CsTcpCongestion(context: CsLabContext) {
     prompt={congestion ? '同样是丢包，三次重复 ACK 和超时会怎样改变发送窗口？' : '中间缺了一段，后到的字节能把确认号往前推吗？'}
     formula={congestion ? tcpWindowFormula(frames) : tcpMessageFormula(message)}
     summary={congestion ? congestionSummary : handshakeSummary}
-    onStep={congestion ? undefined : () => setStep(value => Math.min(value + 1, handshake.length))}
-    stepDisabled={step === handshake.length}
+    onStep={stepDemo}
+    stepDisabled={congestion ? nextEvent === undefined : step === handshake.length}
     onReset={congestion ? () => setFrames([{ window: initialTcpWindow() }]) : () => setStep(0)}>
     <CsTabs label="TCP 实验" value={mode} options={modes} onChange={setMode}>
       {congestion ? <>

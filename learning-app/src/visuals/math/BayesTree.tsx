@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDemoPlayback } from '../useDemoPlayback'
 import { LabShell, LabSvg, useLabMode } from './LabShell'
 import { bayesTree, fractionTex, fractionText } from './math-core'
 import type { MathLabContext } from './registry'
@@ -16,6 +17,12 @@ function TreeNode({ x, y, label, count, variant }: { x: number; y: number; label
 export function BayesTree(context: MathLabContext) {
   const selection = useLabMode(context)
   const [onlyMarked, setOnlyMarked] = useState(false)
+  const demo = useDemoPlayback({
+    intervalMs: 1200,
+    finished: onlyMarked,
+    onStep: () => setOnlyMarked(true),
+    onRestart: () => setOnlyMarked(false),
+  })
   const review = selection.mode === 'review'
   const tree = bayesTree(review, onlyMarked)
   const first = review ? '坏件' : '来自甲盒'
@@ -24,7 +31,7 @@ export function BayesTree(context: MathLabContext) {
   const unmarked = review ? '未标红' : '白球'
   const summary = `${first} ${grouped(tree.first)}，其中 ${tree.firstMarked} ${marked}。${second} ${grouped(tree.second)}，其中 ${tree.secondMarked} ${marked}。分母 ${grouped(tree.denominator)}：${tree.firstMarked}/${tree.denominator} = ${fractionText(tree.chance)}。`
 
-  return <LabShell context={context} selection={selection} summary={summary}
+  return <LabShell context={context} selection={selection} demo={demo} summary={summary}
     prompt={review ? '已经知道零件被标红时，树上哪些枝还在计算范围里？' : '已经摸出红球时，树上哪些枝还能告诉我们它来自哪个盒子？'}
     formula={onlyMarked
       ? `P(\\text{${first}}\\mid\\text{${marked}})=\\frac{${tree.firstMarked}}{${tree.firstMarked}+${tree.secondMarked}}=\\frac{${tree.firstMarked}}{${tree.denominator}}=${fractionTex(tree.chance)}`

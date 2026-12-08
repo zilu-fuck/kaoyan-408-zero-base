@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
+import { useDemoPlayback } from '../useDemoPlayback';
 import { lessonLimitValue, limitProbeInput, limitProbeValue, oneSidedLimits, spliceLimits } from './analysis-core';
 import type { LimitBreak } from './analysis-core';
 import { decimalFraction, fractionTex, fractionText } from './exact';
-import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useSvgDrag } from './LabShell';
+import { advanceSweep, createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useSvgDrag } from './LabShell';
 import type { MathLabContext } from './registry';
 
 const kinds = { continuous: '连续，两段接上了', removable: '可去间断', jump: '跳跃间断', infinite: '无穷间断（第二类）' };
@@ -16,6 +17,16 @@ export function OneSidedLimits(context: MathLabContext) {
   const [rightDistance, setRightDistance] = useState(.65);
   const [pointAtZero, setPointAtZero] = useState(4);
   const [a, setA] = useState(1);
+  const demo = useDemoPlayback({
+    intervalMs: 130,
+    reducedMotionIntervalMs: 390,
+    finished: leftDistance === .05 && rightDistance === .05,
+    onStep: elapsedMs => {
+      setLeftDistance(advanceSweep(leftDistance, .05, .05, .38, elapsedMs));
+      setRightDistance(advanceSweep(rightDistance, .05, .05, .38, elapsedMs));
+    },
+    onRestart: () => { setLeftDistance(.6); setRightDistance(.65); },
+  });
   const clip = useId();
   const at = review ? 2 : selected;
   const plot = review ? createPlot(.75, 3.15, -.5, 13.4) : createPlot(-1.25, 3.15, -.45, 6);
@@ -79,7 +90,7 @@ export function OneSidedLimits(context: MathLabContext) {
 
   const openPoint = (x: number, y: number) => <circle className="lab-open-point" cx={plot.x(x)} cy={plot.y(y)} r={5} />;
   const actualPoint = (x: number, y: number) => <circle className="lab-point" cx={plot.x(x)} cy={plot.y(y)} r={5} />;
-  return <LabShell context={context} selection={selection} prompt="左右探针越靠越近时，哪一个实点只要挪一下就能接上？"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="左右探针越靠越近时，哪一个实点只要挪一下就能接上？"
     formula={formula} summary={`${summary} 左探针 ${fractionText(left.x)} 对应 ${fractionText(left.y)}，右探针 ${fractionText(right.x)} 对应 ${fractionText(right.y)}。`}
     controls={controls} onReset={reset} onPresetChange={reset}>
     <LabSvg title={review ? '第 1 关 Q4 的连续性拼接' : '讲义分段函数的左右极限'}
@@ -110,8 +121,8 @@ export function OneSidedLimits(context: MathLabContext) {
       </>}
       <line className="lab-guide" x1={left.px} y1={plot.y(0)} x2={left.px} y2={left.py} />
       <line className="lab-guide" x1={right.px} y1={plot.y(0)} x2={right.px} y2={right.py} />
-      <circle className="lab-point" cx={left.px} cy={left.py} r={6} />
-      <rect className="lab-open-point" x={right.px - 5} y={right.py - 5} width={10} height={10} />
+      <g className="lab-limit-probe" transform={`translate(${left.px} ${left.py})`}><circle className="lab-point" r={6} /></g>
+      <g className="lab-limit-probe" transform={`translate(${right.px} ${right.py})`}><rect className="lab-open-point" x={-5} y={-5} width={10} height={10} /></g>
       {!review && selected === 0 && <circle className="lab-handle lab-hit" data-probe="point" cx={plot.x(0)} cy={plot.y(pointAtZero)} r={8} {...drag.handle('point')} />}
       <circle className="lab-handle lab-hit" data-probe="left" cx={left.px} cy={left.py} r={9} clipPath={`url(#${clip}-left)`} {...drag.handle('left')} />
       <circle className="lab-handle lab-hit" data-probe="right" cx={right.px} cy={right.py} r={9} clipPath={`url(#${clip}-right)`} {...drag.handle('right')} />

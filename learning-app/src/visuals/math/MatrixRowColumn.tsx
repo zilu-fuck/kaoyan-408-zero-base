@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDemoPlayback } from '../useDemoPlayback'
 import { LabShell, LabSvg, useLabMode } from './LabShell'
 import { matrixCell, matrixOperands, multiplyMatrices } from './algebra-core'
 import type { Index2, Matrix2 } from './algebra-core'
@@ -57,6 +58,12 @@ export function MatrixRowColumn(context: MathLabContext) {
   const left = lecture ? lectureMatrix : matrixOperands[order === 'AB' ? 'A' : 'B']
   const right = lecture ? lectureInverse : matrixOperands[order === 'AB' ? 'B' : 'A']
   const [row, col] = cell
+  const demo = useDemoPlayback({
+    intervalMs: 850,
+    finished: row === 1 && col === 1,
+    onStep: () => setCell(col === 0 ? [row, 1] : [1, 0]),
+    onRestart: () => setCell([0, 0]),
+  })
   const info = matrixCell(left, right, row, col)
   const values = multiplyMatrices(left, right)
   const resultLabel = lecture ? 'AA⁻¹' : order
@@ -82,7 +89,7 @@ export function MatrixRowColumn(context: MathLabContext) {
         aria-label={cellLabel(r, c)} aria-pressed={row === r && col === c} onClick={() => setCell([r, c])}>{r + 1}, {c + 1}</button>))}
     </div>
   </>
-  return <LabShell context={context} selection={selection}
+  return <LabShell context={context} selection={selection} demo={demo}
     prompt={lecture ? '点结果中的一格。左边取哪一行，右边取哪一列？' : '点同一格，再调换两张表的顺序。乘出来的数变了吗？'}
     formula={formula} summary={summary} controls={controls} onReset={reset} onPresetChange={reset}>
     <LabSvg title="两张矩阵与计算结果" description="虚线框标出参加运算的行和列，实线框标出结果格。"

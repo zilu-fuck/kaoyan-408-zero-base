@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LabAxes, LabRange, LabShell, LabSvg, createPlot, curvePath, snapValue, useLabMode, useSvgDrag } from './LabShell'
+import { LabAxes, LabRange, LabShell, LabSvg, createPlot, curvePath, snapValue, useLabMode, useLabSweep, useSvgDrag } from './LabShell'
 import { fractionTex, fractionText, piTex, piText, washerSection, washerTotals } from './math-core'
 import type { MathLabContext } from './registry'
 
@@ -16,6 +16,7 @@ function circlePath(cx: number, cy: number, r: number) {
 export function RotationWasher(context: MathLabContext) {
   const selection = useLabMode(context)
   const [value, setValue] = useState(1)
+  const demo = useLabSweep({ value, onChange: setValue, start: 0, end: 2, step: .01, unitsPerSecond: .5 })
   const { x, y } = plot
   const drag = useSvgDrag(point => setValue(snapValue(plot.math(point).x, 0, 2, .01)))
   const section = washerSection(value)
@@ -25,7 +26,7 @@ export function RotationWasher(context: MathLabContext) {
   const innerRadius = (section.inner.n / section.inner.d) * 27
   const summary = `x = ${value}：外半径 ${fractionText(section.outer)}，内半径 ${fractionText(section.inner)}，截面积 ${piText(section.areaPi)}。区域面积 ${fractionText(totals.area)}，体积 ${piText(totals.volumePi)}。`
 
-  return <LabShell context={context} selection={selection} summary={summary}
+  return <LabShell context={context} selection={selection} demo={demo} summary={summary}
     prompt="绕横轴转一圈，竖条的上端和下端各画出哪个圆？"
     formula={[
       `R=2x=${fractionTex(section.outer)},\\quad r=x^2=${fractionTex(section.inner)}`,

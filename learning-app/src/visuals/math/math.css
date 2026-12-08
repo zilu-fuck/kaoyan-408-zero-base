@@ -32,11 +32,12 @@
 .lab-toolbar { justify-content: space-between; }
 .math-lab :is(button, select, a, input[type='number']) { min-height: 44px; }
 .math-lab button { min-width: 44px; }
-.lab-switch button[aria-pressed='true'] {
+.lab-switch button:is([aria-pressed='true'], [aria-selected='true']), .lab-demo[aria-pressed='true'] {
   background: var(--lab-primary);
   border-color: var(--lab-primary);
   color: var(--on-accent);
 }
+.lab-demo { border-color: var(--lab-primary); }
 .lab-reset { background: transparent; }
 .lab-preset-select { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .lab-preset-label { margin: 0; color: var(--lab-primary); font-weight: 650; }
@@ -51,6 +52,7 @@
 .lab-range input[type='range'] { width: 100%; min-height: 44px; min-width: 0; margin: 0; accent-color: var(--lab-primary); }
 .lab-range input[type='number'] { width: 100%; }
 .lab-diagram { min-width: 0; }
+.lab-tab-panel { min-width: 0; margin-block-start: .55rem; }
 .lab-svg {
   display: block;
   width: 100%;
@@ -109,6 +111,11 @@
 .bayes-filtered :is(path.bayes-unmarked, .bayes-unmarked rect) { opacity: .24; }
 .bayes-filtered .bayes-unmarked text { fill: var(--muted); }
 .lab-svg-action, .lab-matrix-choice { cursor: pointer; }
+.lab-svg :is(circle, path, polygon, rect, text) { transition: fill 220ms ease, stroke 220ms ease, opacity 220ms ease; }
+.math-lab[data-lab-playing='true'] .lab-limit-probe { transition: transform 120ms ease; }
+.lab-svg .lab-riemann-strip {
+  transition: width 220ms ease, y 220ms ease, height 220ms ease, fill 220ms ease;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .math-lab *, .math-lab *::before, .math-lab *::after { animation: none !important; transition: none !important; }

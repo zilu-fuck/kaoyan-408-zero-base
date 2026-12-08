@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
+import { useDemoPlayback } from '../useDemoPlayback';
 import { ellipsePoint, lagrangeCandidates, lagrangeContour, lagrangeLecture } from './analysis-core';
 import { decimalFraction, fractionTex, fractionText } from './exact';
-import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, useLabMode } from './LabShell';
+import { advanceSweep, createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, useLabMode } from './LabShell';
 import type { MathLabContext } from './registry';
 
 const width = 480;
@@ -59,6 +60,19 @@ export function LagrangeTangency(context: MathLabContext) {
   const { c, normalized, tangencies } = lagrangeContour(level);
   const currentLevel = levelLabel(normalized);
   const lesson = lagrangeLecture(lessonLevel);
+  const demo = useDemoPlayback({
+    intervalMs: review ? 48 : 110,
+    reducedMotionIntervalMs: 300,
+    finished: review ? Math.abs(level) === 1 : lesson.tangent,
+    onStep: elapsedMs => {
+      if (review) setLevel(advanceSweep(level, level < 0 ? -1 : 1, .01, .24, elapsedMs));
+      else setLessonLevel(advanceSweep(lessonLevel, lesson.minimum, .1, .9, elapsedMs));
+    },
+    onRestart: () => {
+      if (review) setLevel(0);
+      else setLessonLevel(0);
+    },
+  });
 
   function reset() {
     setLevel(.5);
@@ -102,7 +116,7 @@ export function LagrangeTangency(context: MathLabContext) {
     : `直线 x+y=2。圆形等高线的 c = ${fractionText(decimalFraction(lessonLevel))}。${lesson.tangent ? '在 (1, 1) 相切，梯度同向共线，最小值是 2。' : '改变圆形等高线的大小，观察它何时贴到直线。'}`;
 
   const contourStart = Math.abs(c) / plot.yMax;
-  return <LabShell context={context} selection={selection} prompt={review ? '哪两条等高线恰好贴住椭圆？一共能找出几个接触点？' : '以原点为圆心逐渐扩张，圆第一次碰到直线时会在哪里？'}
+  return <LabShell context={context} selection={selection} demo={demo} prompt={review ? '哪两条等高线恰好贴住椭圆？一共能找出几个接触点？' : '以原点为圆心逐渐扩张，圆第一次碰到直线时会在哪里？'}
     formula={formula} summary={summary} controls={controls} onReset={reset} onPresetChange={reset}>
     <LabSvg title={review ? '椭圆和 xy 的等高线' : '直线和平方和的等高线'}
       description={review ? '实线表示椭圆，虚线是等高线。调整高度或点选带圈的极值点，查看相切时的梯度箭头。' : '实线是约束直线，虚线是圆形等高线。半径达到根号 2 时两者相切。'}

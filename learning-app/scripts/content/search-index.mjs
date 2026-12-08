@@ -1,4 +1,5 @@
 import { formulaKeys, tutorIndexTerms } from '../../src/tutor/retrieval.ts';
+import { hasLegacyLessonLines } from '../../src/reader/lesson-lines.ts';
 import { searchTextBlocks, searchTextOf, textOf } from './markdown.mjs';
 
 const mathOrText = /\$(?:\\.|[^$\\])+\$|[^$]+|\$/gu;
@@ -60,11 +61,16 @@ function sectionExcerpt(blocks, max, terms) {
   return selected.sort((a, b) => a.index - b.index).map(part => part.clipped).join(' ');
 }
 
-const lessonHref = (doc, id, line) => '#/lectures/' + doc + '/' + id + (line ? '/l' + line : '');
 const practiceLevel = /^(?:(?:math|en)\.l[0-3]|cs\.l[0-4])$/u;
 
-export function compileSearchIndex(sources, model, lessons, collections, workshop) {
+export function compileSearchIndex(sources, model, lessons, collections, workshop, packId) {
   const entries = [];
+  function lessonHref(doc, id, line) {
+    const section = '#/lectures/' + doc + '/' + id;
+    if (!line) return section;
+    return section + '/l' + line + (hasLegacyLessonLines(doc) ? '?pack=' + packId : '');
+  }
+
   function add({ id, kind, scope, title, subtitle, href, excerpt }, searchable = excerpt, aliases) {
     if (!excerpt) throw new Error('检索条目缺少原文摘录 ' + id);
     const terms = tutorIndexTerms(id, title + ' ' + searchable, aliases);

@@ -38,7 +38,7 @@ export interface OfflineQuizOptions {
   harderThan?: TutorQuizCard;
 }
 
-const lessonHrefPattern = /^#\/lectures\/[^/?]+\/([^/?]+)(?:(?:\/l|\?line=l?)\d+)?$/u;
+const lessonHrefPattern = /^#\/lectures\/[^/?]+\/([^/?]+)(?:\/l\d+(?:\?pack=[a-f\d]{64})?|\?line=l?\d+)?$/u;
 const quizFields = new Set(['kind', 'difficulty', 'topic', 'subject', 'prompt', 'options', 'answer', 'hint', 'explanation', 'lessonHref']);
 const quizOpen = /^[\t ]*(`{3,})[\t ]*quiz-json\b[^\r\n]*(?:\r?\n|$)/gimu;
 

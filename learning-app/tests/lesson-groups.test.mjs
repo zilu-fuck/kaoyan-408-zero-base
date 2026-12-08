@@ -47,12 +47,13 @@ test('pointer lesson leaves C code with its problem and reveals the two calls se
   assert.equal(groups.at(-1).blocks[0].line, 381);
 });
 
-test('an unrewritten 408 lesson keeps the ordered list whole and its unmarked example together', () => {
+test('the rewritten circular queue lesson reveals its four operations, exercise and pitfalls intact', () => {
   const entry = load('cs.ds').find(item => item.id === 'cs.ds.ds02');
   const groups = groupLessonBlocks(entry.sections);
-  const steps = groups.filter(group => group.kind === 'steps');
-  assert.ok(steps.flatMap(group => group.blocks).some(block => /^<ol\b/u.test(block.html)));
-  assert.deepEqual(groups.filter(group => group.kind !== 'steps').map(group => group.kind), ['example']);
+  assert.deepEqual(groups.map(group => group.kind),
+    ['steps', 'steps', 'steps', 'steps', 'question', 'solution', 'solution', 'solution', 'pitfalls']);
+  assert.equal(groups[2].label, '第3步 在圆桌上放两张指路牌');
+  assert.equal(groups[6].label, '绕圆桌数座位');
   assert.deepEqual(groups.flatMap(group => group.blocks), entry.sections.filter(block => ['steps', 'example'].includes(block.step)));
 });
 
@@ -85,9 +86,41 @@ test('legacy coordinates go to the same part of the rewritten lesson and preserv
   assert.equal(remapLessonLine(lesson('math.hs.s02'), 108), 108);
   assert.equal(remapLessonLine(lesson('math.calc-up.s01'), 23), 37);
   assert.equal(remapLessonLine(lesson('cs.pre.pre04'), 132), 315);
-  assert.equal(remapLessonLine({ id: 'cs.ds.ds02', line: 33 }, 50), 50);
+  assert.equal(remapLessonLine({ id: 'en.grammar.s02', line: 33 }, 50), 50);
+  assert.equal(remapLessonLine(lesson('math.hs.s02'), 50, legacy.beforeRewrite.fullPackId), 50);
   assert.ok(isLegacyLineVersion());
   assert.ok(isLegacyLineVersion(legacy.fullPackId));
   assert.ok(isLegacyLineVersion(legacy.mathEnglishPackId));
+  assert.ok(isLegacyLineVersion(legacy.beforeRewrite.fullPackId));
+  assert.ok(isLegacyLineVersion(legacy.beforeRewrite.mathEnglishPackId));
   assert.equal(isLegacyLineVersion(read('index').packId), false);
+});
+
+test('bookmarks for all 101 newly rewritten sections keep the teaching step and exact reference rows', () => {
+  const activePack = read('index').packId;
+  const priorPack = legacy.beforeRewrite.fullPackId;
+  const steps = ['brief', 'examWeight', 'steps', 'example'];
+  let total = 0;
+  for (const [id, data] of Object.entries(legacy.beforeRewrite.documents)) {
+    const current = load(id);
+    assert.equal(current.length, data.sections.length, id);
+    for (const [i, entry] of current.entries()) {
+      const [heading, ...markers] = data.sections[i];
+      assert.equal(remapLessonLine(entry, heading, priorPack), entry.line, entry.id);
+      for (const [j, marker] of markers.entries()) {
+        const currentBlock = entry.sections.find(block => block.step === steps[j]);
+        assert.equal(remapLessonLine(entry, marker, priorPack), currentBlock.line, entry.id);
+      }
+      const lastLine = (data.sections[i + 1]?.[0] ?? data.lastLine + 1) - 1;
+      for (const [line, target] of Object.entries(data.anchors ?? {})) {
+        const oldLine = Number(line);
+        if (oldLine < heading || oldLine > lastLine) continue;
+        assert.equal(remapLessonLine(entry, oldLine, priorPack), target, entry.id);
+        assert.equal(remapLessonLine(entry, target, activePack), target, entry.id);
+        assert.ok([entry.brief, entry.examWeight, entry.steps, entry.example].some(html => html.includes('id="l' + target + '"')), entry.id);
+      }
+      total++;
+    }
+  }
+  assert.equal(total, 101);
 });

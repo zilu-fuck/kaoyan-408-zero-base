@@ -224,9 +224,11 @@ test('the pinned previous pack keeps math and English attempts resumable, while 
   assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: index.previousPackId }), false);
 });
 
-test('pre-pilot saves keep timed attempts and source-line positions with their original provenance', () => {
+test('historical saves keep timed attempts and source-line positions with their original provenance', () => {
   for (const [packId, owners] of [[prePilot.fullPackId, ['cs.diag', 'math.diag', 'en.diag']],
-    [prePilot.mathEnglishPackId, ['math.diag', 'en.diag']]]) {
+    [prePilot.mathEnglishPackId, ['math.diag', 'en.diag']],
+    [prePilot.beforeRewrite.fullPackId, ['cs.diag', 'math.diag', 'en.diag']],
+    [prePilot.beforeRewrite.mathEnglishPackId, ['math.diag', 'en.diag']]]) {
     const progress = emptyProgress(packId, startedAt, 'Asia/Shanghai');
     progress.lessons['math.hs.s02'] = { position: 50 };
     progress.lessons['math.calc-up.s01'] = { position: 70, positionPackId: index.packId };
@@ -238,6 +240,7 @@ test('pre-pilot saves keep timed attempts and source-line positions with their o
     assert.deepEqual(decodeProgress(JSON.stringify(progress), index), progress);
   }
   assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: prePilot.mathEnglishPackId }), false);
+  assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: prePilot.beforeRewrite.mathEnglishPackId }), false);
 });
 
 function gradedMark(max2, score2, choice = false) {

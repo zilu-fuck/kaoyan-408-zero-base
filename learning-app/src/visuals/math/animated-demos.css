@@ -1,0 +1,30 @@
+.lab-svg.lab-demo-svg {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.lab-demo-accent-fill { fill: color-mix(in srgb, var(--lab-primary) 24%, var(--paper)); }
+.lab-demo-rust-fill { fill: color-mix(in srgb, var(--lab-secondary) 25%, var(--paper)); }
+.lab-demo-accent-solid { fill: var(--lab-primary); }
+.lab-demo-rust-solid { fill: var(--lab-secondary); }
+.lab-demo-track { fill: var(--line); }
+.lab-demo-unfilled { fill: none; }
+.lab-demo-midpoint { fill: var(--muted); }
+.lab-demo-moving-point { fill: var(--lab-secondary); stroke: var(--paper); stroke-width: 1.6; pointer-events: none; }
+.lab-demo-cart { fill: var(--lab-alt-fill); stroke: var(--lab-secondary); stroke-width: 1.6; }
+.lab-demo-wheel { fill: var(--lab-secondary); stroke: var(--paper); stroke-width: 1; }
+.lab-demo-tangent { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-width: 2.8; }
+.lab-demo-tangent.is-up { stroke: var(--lab-primary); }
+.lab-demo-tangent.is-down { stroke: var(--lab-secondary); }
+.lab-svg .lab-demo-cancelled { fill: var(--muted); text-decoration: line-through; }
+.lab-demo-svg .lab-demo-fade { transition: opacity 260ms ease; }
+.lab-demo-svg .lab-demo-slide { transition: transform 420ms ease; }
+.lab-demo-svg .lab-demo-hist-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 360ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-demo-svg :is(.lab-demo-fade, .lab-demo-slide, .lab-demo-hist-bar) { transition: none; }
+}

@@ -23,16 +23,16 @@ const scenarios = [
 
 const cpuTones: Record<string, string> = { 甲: 'is-active', 乙: 'is-secondary', 丙: 'is-warn' }
 
-function CpuTimeline({ result }: { result: ReturnType<typeof scheduleCpu> }) {
+function CpuTimeline({ result, visibleSlices }: { result: ReturnType<typeof scheduleCpu>; visibleSlices: number }) {
   const end = result.timeline.at(-1)?.end ?? 1
   const x = (time: number) => 26 + time / end * 488
   return <>
-    <CsSvg title="CPU 调度甘特图" description="从左往右是进程占用 CPU 的时间，横线标有每次切换的时刻。"
+    <CsSvg title="CPU 调度甘特图" description="从左往右是进程占用 CPU 的时间。演示时依次为已执行的时间段着色。"
       width={540} height={120}>
       <text x={26} y={23} className="cs-label">CPU 时间轴</text>
-      {result.timeline.map(slice => <g key={slice.start}>
+      {result.timeline.map((slice, index) => <g key={slice.start}>
         <rect x={x(slice.start)} y={36} width={x(slice.end) - x(slice.start)} height={42} rx={4}
-          className={`cs-box ${slice.id === null ? 'is-muted' : cpuTones[slice.id]}`} />
+          className={`cs-box ${index >= visibleSlices || slice.id === null ? 'is-muted' : cpuTones[slice.id]}`} />
         <text x={(x(slice.start) + x(slice.end)) / 2} y={62} textAnchor="middle" className="cs-label">{slice.id ?? '空闲'}</text>
       </g>)}
       <path d={`M${x(0)} 82H${x(end)}`} className="cs-axis" />
@@ -119,9 +119,11 @@ export function CsCpuSchedulingPv(context: CsLabContext) {
   const startsWithPv = context.lessonId?.endsWith('.os06') ?? false
   const [mode, setMode] = useState<'scheduling' | 'pv'>(startsWithPv ? 'pv' : 'scheduling')
   const [policy, setPolicy] = useState<CpuPolicy>('FCFS')
+  const [scheduleStep, setScheduleStep] = useState(0)
   const [pv, setPv] = useState(() => createPvDemo(startsWithPv ? 'readers' : 'buffer'))
   const result = scheduleCpu(cpuDemoJobs, policy)
   const scheduling = mode === 'scheduling'
+  const currentSlice = result.timeline[scheduleStep - 1]
   const lastAction = pv.last?.action
   const signal = lastAction && 'signal' in lastAction ? lastAction.signal : undefined
   const formula = scheduling
@@ -131,20 +133,24 @@ export function CsCpuSchedulingPv(context: CsLabContext) {
       : pv.scenario === 'readers'
         ? String.raw`\mathrm{count}=${pv.readers.length}`
         : String.raw`\mathrm{mutex}=${pv.signals.mutex.value},\quad\mathrm{empty}=${pv.signals.empty.value},\quad\mathrm{full}=${pv.signals.full.value}`
+  const scheduleSummary = `${policy} · 平均周转 ${result.averageTurnaround.toFixed(2)} · 平均带权周转 ${result.averageWeightedTurnaround.toFixed(2)}`
+  const sliceSummary = currentSlice
+    ? `。从 ${currentSlice.start} 到 ${currentSlice.end}，${currentSlice.id ? `进程${currentSlice.id}占用 CPU` : 'CPU 空闲'}。`
+    : ''
 
   return <CsLabShell context={context}
     prompt={scheduling ? '同一批进程，换个排队办法，谁会先完成？' : '如果先拿互斥锁，再等空位，会把谁挡在锁外？'}
     formula={formula}
-    summary={scheduling ? `${policy} · 平均周转 ${result.averageTurnaround.toFixed(2)} · 平均带权周转 ${result.averageWeightedTurnaround.toFixed(2)}` : pvSummary(pv)}
-    onStep={scheduling ? undefined : () => setPv(stepPvDemo)}
-    stepDisabled={pv.done}
-    onReset={scheduling ? () => setPolicy('FCFS') : () => setPv(createPvDemo(pv.scenario))}>
+    summary={scheduling ? scheduleSummary + sliceSummary : pvSummary(pv)}
+    onStep={scheduling ? () => setScheduleStep(value => Math.min(value + 1, result.timeline.length)) : () => setPv(stepPvDemo)}
+    stepDisabled={scheduling ? scheduleStep === result.timeline.length : pv.done}
+    onReset={scheduling ? () => { setScheduleStep(0); setPolicy('FCFS') } : () => setPv(createPvDemo(pv.scenario))}>
     <CsTabs label="操作系统实验" value={mode} options={modes} onChange={setMode}>
       {scheduling ? <>
         <div className="cs-controls">
-          <CsChoice label="调度算法" value={policy} options={policies} onChange={setPolicy} />
+          <CsChoice label="调度算法" value={policy} options={policies} onChange={value => { setPolicy(value); setScheduleStep(0) }} />
         </div>
-        <CpuTimeline result={result} />
+        <CpuTimeline result={result} visibleSlices={scheduleStep} />
         <p>{policy === 'RR' ? '同一时刻先让新进程入队，再把用完时间片的进程放回队尾。' : policy === 'SJF'
           ? 'CPU 空出来时，从已到达的进程里挑服务时间最短的。选中后一次运行完成。'
           : 'CPU 空出来时，从已到达的进程里挑最早入队的。选中后一次运行完成。'}</p>

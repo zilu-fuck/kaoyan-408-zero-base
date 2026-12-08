@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDemoPlayback } from '../useDemoPlayback'
 import { LabAxes, LabShell, LabSvg, createPlot, useLabMode } from './LabShell'
 import { triangleContains, triangleEdgeExtrema, triangleExtrema, triangleStationary, triangleVertices } from './algebra-core'
 import type { TriangleEdge, Vector2 } from './algebra-core'
@@ -42,6 +43,16 @@ export function TriangleExtrema(context: MathLabContext) {
   }
 
   const reset = () => { setStationary(false); setChecked([]); setEdge(undefined) }
+  const next = edgeIds.find(id => !checked.includes(id))
+  const demo = useDemoPlayback({
+    intervalMs: 950,
+    finished: done,
+    onStep: () => {
+      if (!stationary) setStationary(true)
+      else if (next) chooseEdge(next)
+    },
+    onRestart: reset,
+  })
   const checkText = '驻点 ' + pointText(triangleStationary) + (stationaryEligible ? ' 在区域内' : ' 落在三角形区域外')
   const status = stationary ? checkText + '。已检查 ' + checked.length + ' 条边。' : '从图上找点，检验它是否满足 x+y≤1。'
   const values = maximum && minimum
@@ -76,7 +87,7 @@ export function TriangleExtrema(context: MathLabContext) {
     </div>
   </>
 
-  return <LabShell context={context} selection={selection}
+  return <LabShell context={context} selection={selection} demo={demo}
     prompt={selection.mode === 'review' ? '先检查驻点，再查三条边。全区域最大值只在一个点取得吗？' : '算出的驻点是一个候选。它落在允许活动的三角形里吗？'}
     formula={formula} summary={status + ' ' + values} controls={controls} onReset={reset} onPresetChange={reset}>
     <LabSvg title="三角形定义域与驻点、边界最值" description="浅填充处是三角形区域，区域外的空心点是内部驻点候选。粗虚线是当前检查边，菱形标出最大值点，方块标出最小值点。"

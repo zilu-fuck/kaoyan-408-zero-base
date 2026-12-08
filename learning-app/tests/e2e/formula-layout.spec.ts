@@ -130,8 +130,8 @@ for (const width of [360, 768, 1440]) {
 
 test('超宽行内式独占一行，放宽页面后回到原来的段落', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 850 });
-  await navigate(page, '#/lectures/source/math.calc-down');
-  const anchor = page.locator('.raw-doc p#l213[data-line="213"]');
+  await navigate(page, '#/lectures/source/math.mock.302');
+  const anchor = page.locator('.raw-doc p').filter({ hasText: '并写出全部取值点' });
   const wide = anchor.getByRole('region', { name: '可横向滚动的公式' });
   await expect(wide).toHaveCount(1);
   await checkFormulaLayout(anchor, { wideRows: 1 });
@@ -141,8 +141,8 @@ test('超宽行内式独占一行，放宽页面后回到原来的段落', async
 
   await page.setViewportSize({ width: 1440, height: 1050 });
   await expect(wide).toHaveCount(0);
-  await expect(anchor.locator('.katex')).toHaveCount(14);
-  await expect(anchor).toContainText('这是奇函数');
+  await expect(anchor.locator('.katex')).toHaveCount(5);
+  await expect(anchor).toContainText('答案按');
   await checkLayout(page);
 });
 

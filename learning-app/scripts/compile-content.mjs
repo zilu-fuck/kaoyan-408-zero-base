@@ -28,9 +28,9 @@ function ensure(actual, expected, label) {
 }
 
 function compileVisuals(sources, model, readers, collections, { math, essays }, cs) {
-  ensure(math.length, 14, '数学图解挂载槽数量');
+  ensure(math.length, 17, '数学图解挂载槽数量');
   ensure(essays.length, 7, '英语作文配图数量');
-  ensure(cs.length, 12, '408 实验室挂载槽数量');
+  ensure(cs.length, 13, '408 实验室挂载槽数量');
   const questions = new Map([...collections.values()].flatMap(entry => entry.compiled.map(question => [question.id, question])));
   const placed = new Set();
   function sourceAt({ documentId, line }) {
@@ -190,13 +190,13 @@ function collectMetrics(sources, collections, workshop, formulas, figureCount, l
   const legacyChoices = choiceCounts.math + choiceCounts.english;
   ensure(legacy.heads, [32,179,402,436,8], '数英 H1–H5 标题行数');
   ensure([legacy.tableRows, legacy.quoteLines, legacy.textFences, legacy.formulas, legacy.displayFormulas],
-    [823,72,5,4863,150], '数英表格、引用、文本图和公式数量');
+    [823,72,4,6207,388], '数英表格、引用、文本图和公式数量');
   ensure([cs.cFences, cs.textFences, cs.formulas, cs.displayFormulas, csLessonCount, csReviewLessons.size],
-    [19,43,1104,4,78,78], '408 C 代码、ASCII 图、公式、课节及试卷回查覆盖');
+    [19,154,1479,14,78,78], '408 C 代码、ASCII 图、公式、课节及试卷回查覆盖');
   ensure(questionCounts, { math: 154, english: 218, cs: 224 }, '各学科题量');
   ensure(choiceCounts.cs, 185, '408 单选题数量');
   ensure([legacyChoices, fills, passages, bilingual, models, ...paperModels, figureCount, lessons.length - csLessonCount],
-    [196,12,22,101,10,4,4,33,122], '选择、填空、阅读材料、英中段对、范文、配图、课节数量');
+    [196,12,22,101,10,4,4,37,122], '选择、填空、阅读材料、英中段对、范文、配图、课节数量');
   ensure(stats, { '201': [45,195,34], '204': [45,195,30] }, '英模答案键、逐项排错及英中段对数量');
   ensure(scores, [100,100,150,150,100,100,100,150,150], '九套试卷总分');
   return { ...counts, legacy, cs, csLessonCount, questionCounts, choiceCounts, choices: legacyChoices + choiceCounts.cs,
@@ -249,7 +249,7 @@ export function compileContent(input = loadSources(), { checkHashes = true } = {
     reviewIds: [...workshop.words, ...workshop.roots, ...workshop.senses].map(card => card.id),
     sentenceIds: workshop.sentences.map(sentence => sentence.id),
   };
-  const search = compileSearchIndex(sources, model, allLessons, collections, workshop);
+  const search = compileSearchIndex(sources, model, allLessons, collections, workshop, packId);
   return { pack, index, readers, collections, workshop, stats, formulas, search };
 }
 
@@ -264,7 +264,7 @@ function report({ pack, stats, search, collections }) {
   console.log('PASS 408: ' + stats.choiceCounts.cs + ' choices / ' + (stats.questionCounts.cs - stats.choiceCounts.cs) + ' written; '
     + stats.cs.cFences + ' C blocks / ' + stats.cs.textFences + ' ASCII diagrams / '
     + stats.cs.formulas + ' KaTeX formulas (' + stats.cs.displayFormulas + ' display)');
-  console.log('PASS 408 remediation reaches all 78 lessons from timed-paper reviews; 12 registered lab IDs');
+  console.log('PASS 408 remediation reaches all 78 lessons from timed-paper reviews; ' + annotations.csVisuals.length + ' registered lab IDs');
   console.log('PASS nine paper totals ' + stats.paperScores.join('/') + '; ' + stats.lessonCount + ' four-step lessons; ' + stats.figureCount + ' visual mappings');
   console.log('PASS ' + stats.vocab.join('/') + ' core words / roots / secondary senses; ' + stats.sentences + ' sentence annotations');
   console.log('PASS English 201 / 204 keys, option explanations, bilingual paragraphs: '

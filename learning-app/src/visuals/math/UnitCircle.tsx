@@ -1,4 +1,4 @@
-import { LabAxes, LabRange, LabShell, LabSvg, createPlot, useLabMode, useSvgDrag } from './LabShell'
+import { LabAxes, LabRange, LabShell, LabSvg, createPlot, useLabMode, useLabSweep, useSvgDrag } from './LabShell'
 import { piTex, piText, unitCircle } from './math-core'
 import type { MathLabContext } from './registry'
 import { useState } from 'react'
@@ -12,6 +12,7 @@ const initialAngle = (mode: MathLabContext['phase']) => mode === 'review' ? 150 
 export function UnitCircle(context: MathLabContext) {
   const selection = useLabMode(context)
   const [angle, setAngle] = useState(() => initialAngle(context.phase))
+  const demo = useLabSweep({ value: angle, onChange: setAngle, start: 0, end: 360, step: 1, unitsPerSecond: 72 })
   const { sin, cos, tan, radians } = unitCircle(angle)
   const x = plot.x(cos.value)
   const y = plot.y(sin.value)
@@ -30,7 +31,7 @@ export function UnitCircle(context: MathLabContext) {
   const tanText = tan?.text ?? '无定义（余弦为 0）'
   const summary = `${angle}° = ${piText(radians)}；正弦 = ${sin.text}；余弦 = ${cos.text}；正切 ${tanText}。`
 
-  return <LabShell context={context} selection={selection}
+  return <LabShell context={context} selection={selection} demo={demo}
     prompt="圆上的点转进第二象限后，横坐标和纵坐标的正负怎样变？"
     summary={summary}
     formula={[

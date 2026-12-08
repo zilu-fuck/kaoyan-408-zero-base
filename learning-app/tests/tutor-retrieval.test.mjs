@@ -47,21 +47,25 @@ test('the compact search index covers every lecture, formula row, workshop card 
       assert.equal(row.href, `#/workshop/sentences/lecture/${examples.get(row.id)}`);
       examples.delete(row.id);
     } else if (row.kind === 'formula') {
-      const line = Number(row.href.split('/').at(-1).slice(1));
+      const [path, provenance] = row.href.split('?');
+      assert.equal(provenance, 'pack=' + index.packId);
+      const line = Number(path.split('/').at(-1).slice(1));
       if (row.scope === 'cs') {
         assert.equal(row.id, 'cs.ref.row-' + line);
-        assert.match(row.href, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[1-4]\/l\d+$/u);
+        assert.match(path, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[1-4]\/l\d+$/u);
         formulaLines.cs.add(line);
       } else {
         assert.equal(row.id, 'math.formulas.row-' + line);
-        assert.match(row.href, /^#\/lectures\/math\.formulas\/math\.formulas\.s\d+\/l\d+$/u);
+        assert.match(path, /^#\/lectures\/math\.formulas\/math\.formulas\.s\d+\/l\d+$/u);
         formulaLines.math.add(line);
       }
     } else if (row.kind === 'template') {
-      const line = Number(row.href.split('/').at(-1).slice(1));
+      const [path, provenance] = row.href.split('?');
+      assert.equal(provenance, 'pack=' + index.packId);
+      const line = Number(path.split('/').at(-1).slice(1));
       assert.equal(row.id, 'cs.ref.template-' + line);
       assert.equal(row.scope, 'cs');
-      assert.match(row.href, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[5-9]\/l\d+$/u);
+      assert.match(path, /^#\/lectures\/cs\.ref\/cs\.ref\.ref0[5-9]\/l\d+$/u);
       templateLines.add(line);
     } else {
       const bucket = { word: vocabulary, root: roots, sense: senses }[row.kind];
@@ -106,8 +110,8 @@ test('cross-chapter queries rank the relevant lesson first with source-backed ma
     ['relative clause', 'en.grammar.s06', /the note that she wrote/u],
     ['拉格朗日', 'math.calc-up.s08', /在闭区间连续，在开区间可导/u],
     ['拉格朗日乘子法', 'math.calc-down.s03', /\\nabla f=\\lambda\\nabla g/u],
-    ['贝叶斯', 'math.prob.s01', /反推来源/u],
-    ['穿线换序', 'math.calc-down.s04', /固定 \$x\$/u],
+    ['贝叶斯', 'math.prob.s01', /\\frac\{45\}\{143\}/u],
+    ['穿线换序', 'math.calc-down.s04', /固定横坐标 \$x\$/u],
     ['特征值与对角化', 'math.linear.s06', /特征向量/u],
   ]) {
     const matches = retrieveTutorChunks(query, search, context);

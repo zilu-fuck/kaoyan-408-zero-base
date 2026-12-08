@@ -149,10 +149,10 @@ test('408 随身老师跨章检索、微测纠错与记忆本复练', async ({ p
 
   await ask('Cache 组相联');
   await expect(references.getByRole('link').first()).toHaveAttribute('href', '#/lectures/cs.co/cs.co.co07');
-  await expect(latest).toContainText('组相联');
+  await expect(latest).toContainText('组号选要查的那组');
   await ask('TCP 慢开始与拥塞窗口 cwnd');
   await expect(references.getByRole('link').first()).toHaveAttribute('href', tcp);
-  await expect(latest).toContainText('慢开始');
+  await expect(latest).toContainText('把门限画成一道横线');
   expect(requests.filter(path => path === '/data/search-index.json')).toHaveLength(1);
 
   await ask('出一道 TCP 慢开始与拥塞窗口 cwnd 的热身题');

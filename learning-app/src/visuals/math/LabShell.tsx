@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import type { PointerEvent, ReactNode, SVGProps } from 'react'
+import { memo, useEffect, useId, useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent, ReactNode, SVGProps } from 'react'
 import katex from 'katex'
 import { formatHandwrittenTex } from '../../../scripts/content/handwritten-tex.mjs'
+import { useDemoPlayback } from '../useDemoPlayback'
 import { clamp } from './exact'
 import type { MathLabContext } from './registry'
 import './math.css'
@@ -11,7 +12,7 @@ type Point = { x: number; y: number }
 
 export function useLabMode(context: MathLabContext, defaultQuestionId?: string) {
   const commonPreset = defaultQuestionId ?? context.entry.questions[0]?.questionId
-  const [mode, setMode] = useState<Mode>(context.phase)
+  const [mode, setMode] = useState<Mode>(context.entry.questions.length ? context.phase : 'lesson')
   const [questionId, setQuestionId] = useState(context.questionId ?? commonPreset)
   return { mode, questionId, setMode, setQuestionId }
 }
@@ -33,10 +34,16 @@ interface LabShellProps {
   controls: ReactNode
   onReset: () => void
   onPresetChange?: (mode: Mode, questionId?: string) => void
+  demo?: { playing: boolean; onToggle: () => void; label?: string; pause?: () => void }
   children: ReactNode
 }
 
-export function LabShell({ context, selection, prompt, formula, summary, controls, onReset, onPresetChange, children }: LabShellProps) {
+const LabFormula = memo(function LabFormula({ tex }: { tex: string }) {
+  return <div className="lab-formula"
+    dangerouslySetInnerHTML={{ __html: katex.renderToString(formatHandwrittenTex(tex), { trust: false, throwOnError: false }) }} />
+})
+
+export function LabShell({ context, selection, prompt, formula, summary, controls, onReset, onPresetChange, demo, children }: LabShellProps) {
   const { entry, lessonId, source, onReviewPreset } = context
   const { mode, questionId, setMode, setQuestionId } = selection
   const titleId = useId()
@@ -45,19 +52,28 @@ export function LabShell({ context, selection, prompt, formula, summary, control
   const returnTo = lessonId && source ? `#/lectures/lab/${entry.id}${mode === 'review' && questionId ? '/' + questionId : ''}` : ''
   const exerciseHref = questionId && `#/practice/${questionId.slice(0, questionId.lastIndexOf('.'))}/${questionId}${returnTo ? '?return=' + encodeURIComponent(returnTo) : ''}`
   const formulas = typeof formula === 'string' ? [formula] : formula
+  const pause = demo?.pause
+  const pauseOnInteraction = {
+    onPointerDownCapture: pause,
+    onClickCapture: pause,
+    onChangeCapture: pause,
+    onKeyDownCapture: (event: KeyboardEvent) => { if (event.key !== 'Tab') pause?.() },
+  }
 
   useEffect(() => {
     if (mode === 'review' && questionId) onReviewPreset?.(questionId)
   }, [mode, questionId, onReviewPreset])
 
   function select(nextMode: Mode, nextQuestionId = questionId) {
+    pause?.()
     if (nextMode === mode && nextQuestionId === questionId) return
     setMode(nextMode)
     setQuestionId(nextQuestionId)
     onPresetChange?.(nextMode, nextQuestionId)
   }
 
-  return <section className="math-lab" aria-labelledby={titleId} aria-describedby={promptId} data-lab-mode={mode}>
+  return <section className="math-lab" aria-labelledby={titleId} aria-describedby={promptId}
+    data-lab-mode={mode} data-lab-playing={demo?.playing}>
     <header className="math-lab-heading">
       <h3 id={titleId}>{entry.title}</h3>
       <p id={promptId}><strong>先用眼睛看一个问题</strong><br />{prompt}</p>
@@ -65,29 +81,69 @@ export function LabShell({ context, selection, prompt, formula, summary, control
     <div className="lab-toolbar">
       <div className="lab-switch" role="group" aria-label="实验模式">
         <button type="button" aria-pressed={mode === 'lesson'} onClick={() => select('lesson')}>讲义例题</button>
-        <button type="button" aria-pressed={mode === 'review'} onClick={() => select('review')}>原题演练</button>
+        {entry.questions.length > 0 && <button type="button" aria-pressed={mode === 'review'} onClick={() => select('review')}>原题演练</button>}
       </div>
-      <button className="lab-reset" type="button" onClick={onReset}>重置实验</button>
+      <div className="lab-actions">
+        {demo && <button className="lab-demo" type="button" aria-pressed={demo.playing} onClick={demo.onToggle}>
+          {demo.playing ? '⏸ 暂停' : demo.label ?? '▶ 播放演示'}
+        </button>}
+        <button className="lab-reset" type="button" onClick={() => { pause?.(); onReset() }}>重置实验</button>
+      </div>
     </div>
     {mode === 'review' && questionId && (entry.questions.length > 1
       ? <label className="lab-preset-select">原题预设
-        <select value={questionId} onChange={event => select('review', event.currentTarget.value)}>
+        <select value={questionId} onPointerDown={pause} onChange={event => select('review', event.currentTarget.value)}>
           {entry.questions.map(({ questionId: id }) => <option key={id} value={id}>{questionLabel(id)}</option>)}
         </select>
       </label>
       : <p className="lab-preset-label">原题预设 · {questionLabel(questionId)}</p>)}
-    <div className="lab-diagram">{children}</div>
-    <div className="lab-controls">{controls}</div>
+    <div className="lab-diagram" {...pauseOnInteraction}>{children}</div>
+    <div className="lab-controls" {...pauseOnInteraction}>{controls}</div>
     <div className="lab-formulas" aria-label="实时公式">
-      {formulas.map((tex, index) => <div key={index} className="lab-formula"
-        dangerouslySetInnerHTML={{ __html: katex.renderToString(formatHandwrittenTex(tex), { trust: false, throwOnError: false }) }} />)}
+      {formulas.map((tex, index) => <LabFormula key={index} tex={tex} />)}
     </div>
-    <p className="lab-summary" data-lab-summary role="status" aria-atomic="true">{summary}</p>
+    <p className="lab-summary" data-lab-summary role="status" aria-live={demo?.playing ? 'off' : 'polite'} aria-atomic="true">{summary}</p>
     <div className="lab-links">
       {mode === 'review' && questionId && exerciseHref && <a className="text-link" href={exerciseHref}>做原题 · {questionLabel(questionId)}</a>}
       {context.phase === 'review' && !lessonId && lecture && <a className="text-link" href={`#/lectures/lab/${entry.id}`}>回讲义看图</a>}
     </div>
   </section>
+}
+
+interface LabTabsProps<T extends string> {
+  label: string
+  value: T
+  options: readonly { value: T; label: string }[]
+  onChange: (value: T) => void
+  children?: ReactNode
+}
+
+export function LabTabs<T extends string>({ label, value, options, onChange, children }: LabTabsProps<T>) {
+  const id = useId()
+  const selected = options.findIndex(option => option.value === value)
+  const panel = `${id}-panel`
+  return <>
+    <div className="lab-switch lab-tabs" role="tablist" aria-label={label}>
+      {options.map((option, index) => <button key={option.value} id={`${id}-${index}`} type="button" role="tab"
+        aria-selected={index === selected} aria-controls={children === undefined ? undefined : panel}
+        tabIndex={index === selected ? 0 : -1} onClick={() => onChange(option.value)} onKeyDown={event => {
+          let next: number
+          switch (event.key) {
+            case 'ArrowLeft': next = (index + options.length - 1) % options.length; break
+            case 'ArrowRight': next = (index + 1) % options.length; break
+            case 'Home': next = 0; break
+            case 'End': next = options.length - 1; break
+            default: return
+          }
+          event.preventDefault()
+          onChange(options[next].value)
+          document.getElementById(`${id}-${next}`)?.focus()
+        }}>{option.label}</button>)}
+    </div>
+    {children !== undefined && <div className="lab-tab-panel" role="tabpanel" id={panel} aria-labelledby={`${id}-${selected}`}>
+      {children}
+    </div>}
+  </>
 }
 
 interface RangeProps {
@@ -103,6 +159,32 @@ export function snapValue(value: number, min: number, max: number, step: number)
   const digits = Math.max(String(min).split('.')[1]?.length ?? 0, String(step).split('.')[1]?.length ?? 0)
   const snapped = min + Math.round((clamp(value, min, max) - min) / step) * step
   return clamp(Number(snapped.toFixed(digits)), min, max)
+}
+
+export function advanceSweep(value: number, target: number, step: number, unitsPerSecond: number, elapsedMs: number) {
+  const steps = Math.max(1, Math.round(elapsedMs * unitsPerSecond / (1000 * step)))
+  const next = value + Math.sign(target - value) * steps * step
+  return snapValue(next, Math.min(value, target), Math.max(value, target), step)
+}
+
+interface LabSweep {
+  value: number
+  onChange: (value: number) => void
+  start: number
+  end: number
+  step: number
+  unitsPerSecond: number
+}
+
+export function useLabSweep({ value, onChange, start, end, step, unitsPerSecond }: LabSweep) {
+  const intervalMs = Math.max(32, 1000 * step / unitsPerSecond)
+  return useDemoPlayback({
+    intervalMs,
+    reducedMotionIntervalMs: Math.max(240, intervalMs),
+    finished: value === end,
+    onStep: elapsedMs => onChange(advanceSweep(value, end, step, unitsPerSecond, elapsedMs)),
+    onRestart: () => onChange(start),
+  })
 }
 
 export function LabRange({ label, min, max, step, value, onChange }: RangeProps) {

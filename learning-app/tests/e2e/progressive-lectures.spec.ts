@@ -135,6 +135,25 @@ test('旧版裂项存档回到新版题目，重新保存后使用新的原文�
   expect((await getProgress(page)).packId).toBe(oldPack);
 });
 
+test('408 的旧讲义和原稿书签都跳到新版循环队列小节', async ({ page }) => {
+  const { packId, lessons } = await studyIndex();
+  const lesson = lessons.find(entry => entry.id === 'cs.ds.ds02')!;
+  await navigate(page, '#/lectures/cs.ds/cs.ds.ds02/l42');
+  const heading = lecture(page).locator('#l' + lesson.line);
+  await expect(heading).toHaveClass(/source-current-line/);
+
+  await navigate(page, '#/lectures/source/cs.ds?line=42');
+  const rawHeading = page.locator('.raw-doc #l' + lesson.line);
+  await expect(rawHeading).toHaveClass(/source-current-line/);
+  await expect(rawHeading).toContainText('循环队列');
+
+  await navigate(page, '#/lectures/cs.ds.ds02');
+  const sourceLink = lecture(page).locator('.lecture-book-name');
+  await expect(sourceLink).toHaveAttribute('href', '#/lectures/source/cs.ds?line=' + lesson.line + '&pack=' + packId);
+  await sourceLink.click();
+  await expect(rawHeading).toHaveClass(/source-current-line/);
+});
+
 test('浏览器触发 beforematch 时同步展开此前的步骤', async ({ page }) => {
   await navigate(page, functionLesson);
   const lastSolution = groups(page, 'solution').last();

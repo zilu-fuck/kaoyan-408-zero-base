@@ -1,7 +1,8 @@
 import { useId } from 'react'
-import type { ReactNode, SVGProps } from 'react'
+import type { KeyboardEvent, ReactNode, SVGProps } from 'react'
 import katex from 'katex'
 import { formatHandwrittenTex } from '../../../scripts/content/handwritten-tex.mjs'
+import { useDemoPlayback } from '../useDemoPlayback'
 import type { CsLabContext } from './registry'
 
 interface CsLabShellProps {
@@ -21,18 +22,36 @@ export function CsLabShell({ context, prompt, formula, summary, controls, onRese
   const titleId = useId()
   const promptId = useId()
   const formulas = typeof formula === 'string' ? [formula] : formula
+  const { playing, onToggle, pause } = useDemoPlayback({
+    intervalMs: 900,
+    finished: !onStep || Boolean(stepDisabled),
+    onStep: () => onStep?.(),
+    onRestart: onReset,
+  })
+  const pauseOnInteraction = {
+    onClickCapture: pause,
+    onPointerDownCapture: pause,
+    onChangeCapture: pause,
+    onKeyDownCapture: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== 'Tab') pause()
+    },
+  }
 
   return <section className="cs-lab" aria-labelledby={titleId} aria-describedby={promptId}>
     <header className="cs-lab-heading">
       <h3 id={titleId}>{context.entry.title}</h3>
       <p id={promptId}><strong>先用眼睛看一个问题</strong><br />{prompt}</p>
     </header>
-    {controls && <div className="cs-controls">{controls}</div>}
+    {controls && <div className="cs-controls" {...pauseOnInteraction}>{controls}</div>}
     <div className="cs-toolbar">
-      {onStep && <button className="cs-primary" type="button" disabled={stepDisabled} onClick={onStep}>{stepLabel}</button>}
-      <button className="cs-reset" type="button" onClick={onReset}>重置实验</button>
+      {onStep && <>
+        <button className="cs-primary" type="button" disabled={stepDisabled}
+          onClick={() => { pause(); onStep() }}>{stepLabel}</button>
+        <button type="button" aria-pressed={playing} onClick={onToggle}>{playing ? '⏸ 暂停' : '▶ 自动演示'}</button>
+      </>}
+      <button className="cs-reset" type="button" onClick={() => { pause(); onReset() }}>重置实验</button>
     </div>
-    <div className="cs-diagram">{children}</div>
+    <div className="cs-diagram" {...pauseOnInteraction}>{children}</div>
     <div className="cs-formulas" role="group" aria-label="实时公式" data-cs-formulas>
       {formulas.map((tex, index) => <div key={index} className="cs-formula"
         dangerouslySetInnerHTML={{ __html: katex.renderToString(formatHandwrittenTex(tex), { trust: false, throwOnError: false }) }} />)}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { doubleIntegralSlice, doubleIntegralValue } from './analysis-core';
 import type { SliceDirection } from './analysis-core';
 import { fractionTex, fractionText } from './exact';
-import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useSvgDrag } from './LabShell';
+import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useLabSweep, useSvgDrag } from './LabShell';
 import type { MathLabContext } from './registry';
 
 const plot = createPlot(-.1, 1.15, -.1, 1.15, 390, 390, 34);
@@ -35,6 +35,7 @@ export function DoubleIntegralSlices(context: MathLabContext) {
   const high = point(1);
   const mid = point((slice.start.value + slice.end.value) / 2);
   const setPosition = vertical ? setX : setY;
+  const demo = useLabSweep({ value: fixed, onChange: setPosition, start: 0, end: 1, step: .01, unitsPerSecond: .27 });
   const drag = useSvgDrag(position => {
     const value = plot.math(position)[axis];
     setPosition(snapValue(value, 0, 1, .01));
@@ -55,7 +56,7 @@ export function DoubleIntegralSlices(context: MathLabContext) {
   ];
   const summary = `${review ? '数二 Q20' : '讲义区域'}。${vertical ? '竖穿，先 y 后 x' : '横穿，先 x 后 y'}。固定 ${axis} = ${fractionText(slice.fixed)}，从 ${slice.start.text} 穿到 ${slice.end.text}。外层从 0 到 1，两种次序的积分都等于 ${fractionText(area)}。`;
 
-  return <LabShell context={context} selection={selection} prompt="转一下穿线方向，进入和离开区域时各会碰到哪条边？"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="转一下穿线方向，进入和离开区域时各会碰到哪条边？"
     formula={formula} summary={summary} controls={<>
       <div className="lab-actions" role="group" aria-label="穿线方向">
         <button type="button" aria-pressed={vertical} onClick={() => setDirection('vertical')}>竖穿（先 y 后 x）</button>

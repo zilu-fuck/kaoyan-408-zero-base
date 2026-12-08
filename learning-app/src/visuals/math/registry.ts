@@ -15,12 +15,16 @@ import { BayesTree } from './BayesTree'
 import { JointDensity } from './JointDensity'
 import { MethodFlows } from './MethodFlows'
 import { TriangleExtrema } from './TriangleExtrema'
+import { SequenceSeries } from './SequenceSeries'
+import { CurveGeometry } from './CurveGeometry'
+import { ProbChartAnim } from './ProbChartAnim'
 
 export type MathVisualId =
   | 'unit-circle' | 'one-sided-limits' | 'secant-tangent' | 'riemann-area'
   | 'rotation-washer' | 'double-integral-slices' | 'polar-area' | 'lagrange-tangency'
   | 'matrix-row-column' | 'eigenvector' | 'bayes-tree' | 'joint-density'
   | 'method-flows' | 'triangle-extrema'
+  | 'sequence-series' | 'curve-geometry' | 'prob-chart-anim'
 
 export interface SourceAnchor {
   documentId: string
@@ -64,6 +68,9 @@ export const mathLabComponents: Readonly<Record<MathVisualId, ComponentType<Math
   'joint-density': JointDensity,
   'method-flows': MethodFlows,
   'triangle-extrema': TriangleExtrema,
+  'sequence-series': SequenceSeries,
+  'curve-geometry': CurveGeometry,
+  'prob-chart-anim': ProbChartAnim,
 }
 
 export function labHref(visualId: MathVisualId, questionId?: string) {

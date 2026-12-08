@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
 import { secantTangent } from './analysis-core';
 import { fractionTex, fractionText } from './exact';
-import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useSvgDrag } from './LabShell';
+import { createPlot, curvePath, LabAxes, LabRange, LabShell, LabSvg, snapValue, useLabMode, useLabSweep, useSvgDrag } from './LabShell';
 import type { MathLabContext } from './registry';
 
 export function SecantTangent(context: MathLabContext) {
   const selection = useLabMode(context, 'math.diag.q15');
   const [h, setH] = useState(1);
+  const demo = useLabSweep({ value: h, onChange: setH, start: 1, end: 0, step: .05, unitsPerSecond: .4 });
   const clip = useId();
   const review = selection.mode === 'review';
   const data = secantTangent(review ? 3 : 2, h);
@@ -31,7 +32,7 @@ export function SecantTangent(context: MathLabContext) {
     ? `割线斜率 ${fractionText(data.quotient)}，趋向 ${data.tangent.n}。`
     : `差商分母为零，极限切线斜率 ${data.tangent.n}。`}`;
 
-  return <LabShell context={context} selection={selection} prompt="两点越靠越近时，这条直线的斜率会趋向多少？"
+  return <LabShell context={context} selection={selection} demo={demo} prompt="两点越靠越近时，这条直线的斜率会趋向多少？"
     formula={[
       `h=${fractionTex(data.h)},\\quad\\Delta y=${fractionTex(data.deltaY)}`,
       quotient,

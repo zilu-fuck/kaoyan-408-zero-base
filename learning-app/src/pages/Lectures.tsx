@@ -5,7 +5,7 @@ import { usePack } from '../data';
 import { FourStepLesson, ReadingModeControl, SourceHtml } from '../reader';
 import { groupLessonBlocks, standaloneLessonLabel } from '../reader/lesson-groups';
 import type { LessonBlock, LessonStep } from '../reader/lesson-groups';
-import { isLegacyLineVersion, isPilotLecture, remapLessonLine } from '../reader/lesson-lines';
+import { hasLegacyLessonLines, remapLessonLine, remapSourceLine } from '../reader/lesson-lines';
 import { inScope } from '../types';
 import type { ChartData, DocumentLink, LessonLink, PageProps, Scope } from '../types';
 import { mathVisuals, MathVisualSlots } from '../visuals/math/registry';
@@ -31,8 +31,9 @@ function lectureHref(doc: string, lesson?: string, line?: number, packId?: strin
   return `#/lectures/${doc}${lesson ? `/${lesson}` : ''}${line ? `/l${line}${packId ? `?pack=${packId}` : ''}` : ''}`;
 }
 
-function sourceHref(doc: string, line?: number) {
-  return `#/lectures/source/${doc}${line ? `?line=${line}` : ''}`;
+function sourceHref(doc: string, line?: number, packId?: string) {
+  const suffix = packId && hasLegacyLessonLines(doc) ? '&pack=' + packId : '';
+  return `#/lectures/source/${doc}${line ? `?line=${line}${suffix}` : ''}`;
 }
 
 function measurePosition(container: HTMLElement) {
@@ -72,8 +73,7 @@ function revealCount(target: HTMLElement) {
 function storedLessonLine(lesson: Lesson, progress: PageProps['progress']) {
   const mark = progress.lessons[lesson.id];
   const line = mark?.position;
-  if (line === undefined || !isLegacyLineVersion(mark.positionPackId ?? progress.packId)) return line;
-  return remapLessonLine(lesson, line);
+  return line === undefined ? undefined : remapLessonLine(lesson, line, mark.positionPackId ?? progress.packId);
 }
 
 function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: PageProps, lesson: Lesson,
@@ -85,13 +85,12 @@ function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: Pa
   latest.current = progress;
   const moving = useRef(false);
   const printing = useRef(false);
-  const pilot = isPilotLecture(lessonId.slice(0, lessonId.lastIndexOf('.')));
+  const withLegacyLines = hasLegacyLessonLines(lessonId.slice(0, lessonId.lastIndexOf('.')));
 
   useLayoutEffect(() => {
     const content = container.current;
     if (!content) return;
-    const line = jump === undefined ? storedLessonLine(lesson, latest.current)
-      : isLegacyLineVersion(linePack) ? remapLessonLine(lesson, jump) : jump;
+    const line = jump === undefined ? storedLessonLine(lesson, latest.current) : remapLessonLine(lesson, jump, linePack);
     const labTarget = lab ? content.querySelector<HTMLElement>(`[id="lab-${lab}"]`) : null;
     const target = labTarget ?? (line !== undefined && (line !== startingLine || jump !== undefined) ? findLine(content, line) : undefined);
     moving.current = true;
@@ -120,7 +119,7 @@ function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: Pa
       const current = draft.lessons[lessonId] ??= {};
       if (current.position === undefined) {
         current.position = startingLine;
-        if (pilot && draft.packId !== index.packId) current.positionPackId = index.packId;
+        if (withLegacyLines && draft.packId !== index.packId) current.positionPackId = index.packId;
       }
       current.visitedAt = Date.now();
     });
@@ -131,12 +130,12 @@ function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: Pa
       pending = undefined;
       if (line === undefined) return;
       const saved = latest.current.lessons[lessonId];
-      const needsVersion = pilot && (saved?.positionPackId ?? latest.current.packId) !== index.packId;
+      const needsVersion = withLegacyLines && (saved?.positionPackId ?? latest.current.packId) !== index.packId;
       if (line === saved?.position && !needsVersion) return;
       void update(draft => {
         const current = draft.lessons[lessonId] ??= {};
         current.position = line;
-        if (pilot) {
+        if (withLegacyLines) {
           if (draft.packId === index.packId) delete current.positionPackId;
           else current.positionPackId = index.packId;
         }
@@ -178,7 +177,7 @@ function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: Pa
       window.clearTimeout(timer);
       save();
     };
-  }, [container, lessonId, startingLine, update, index.packId, pilot]);
+  }, [container, lessonId, startingLine, update, index.packId, withLegacyLines]);
 }
 
 function LessonMenu({ page, documentId, lessonId, close }: { page: PageProps; documentId: string; lessonId?: string; close: () => void }) {
@@ -246,7 +245,7 @@ function FormulaWall({ data, page }: { data: LecturePack; page: PageProps }) {
       <h2>{lesson.title}</h2>
       {tables.length > 0 ? tables.map(table => <div className="formula-table" key={table.line}>
         <SourceHtml html={table.html} />
-        <a className="text-link" href={sourceHref(data.id, table.line)}>对照原表第 {table.line} 行</a>
+        <a className="text-link" href={sourceHref(data.id, table.line, page.index.packId)}>对照原表第 {table.line} 行</a>
       </div>) : <SourceHtml html={lesson.steps} />}
       <a className="text-link" href={lectureHref(data.id, lesson.id)}>读四步讲义 →</a>
     </section>;
@@ -379,7 +378,11 @@ function LessonContent({ data, lesson, page, line, linePack, lab, questionId, fo
 
   function note(action: 'readAt' | 'masteredAt') {
     void update(draft => {
-      const current = draft.lessons[lesson.id] ??= { position: lesson.line };
+      const current = draft.lessons[lesson.id] ??= {};
+      if (current.position === undefined) {
+        current.position = lesson.line;
+        if (hasLegacyLessonLines(data.id) && draft.packId !== index.packId) current.positionPackId = index.packId;
+      }
       current[action] = Date.now();
       if (action === 'masteredAt') current.readAt ??= current.masteredAt;
     });
@@ -390,7 +393,7 @@ function LessonContent({ data, lesson, page, line, linePack, lab, questionId, fo
   return <div className="lecture-content" ref={content}>
     <header className="lecture-heading page-heading" id={`l${lesson.line}`} data-lesson-line={lesson.line}>
       <div className="cluster">
-        <a className="text-link lecture-book-name" href={sourceHref(data.id, lesson.line)}>{data.title}</a>
+        <a className="text-link lecture-book-name" href={sourceHref(data.id, lesson.line, index.packId)}>{data.title}</a>
         <span className="chip">{topic}</span>
       </div>
       <h1>{lesson.title}</h1>
@@ -418,11 +421,11 @@ function LessonContent({ data, lesson, page, line, linePack, lab, questionId, fo
         <button type="button" aria-pressed={Boolean(mark?.readAt)} onClick={() => note('readAt')}>{mark?.readAt ? '✓ 已读完' : '标为读完'}</button>
         <button type="button" aria-pressed={Boolean(mark?.masteredAt)} onClick={() => note('masteredAt')}>{mark?.masteredAt ? '✓ 已掌握' : '标为已掌握'}</button>
         <button type="button" className="tutor-page-button" onClick={() => openTutor(TUTOR_PROMPTS.explain)}>这节吃力？问老师</button>
-        <a className="text-link" href={sourceHref(data.id, lesson.line)}>回原稿第 {lesson.line} 行</a>
+        <a className="text-link" href={sourceHref(data.id, lesson.line, index.packId)}>回原稿第 {lesson.line} 行</a>
       </div>
       {related.length > 0 && <div className="lesson-exercises"><h2>做一道同类题</h2><ul>{related.map(({ collection, question }) => {
         const comeback = lab ? `#/lectures/lab/${lab}${questionId ? `/${questionId}` : ''}`
-          : lectureHref(data.id, lesson.id, position, isPilotLecture(data.id) ? index.packId : undefined);
+          : lectureHref(data.id, lesson.id, position, hasLegacyLessonLines(data.id) ? index.packId : undefined);
         return <li key={question.id}><a className="text-link" href={`#/practice/${collection.id}/${question.id}?return=${encodeURIComponent(comeback)}`}>
           {collection.title} · {question.label} →
         </a></li>;
@@ -489,7 +492,7 @@ export default function Lectures(page: PageProps) {
         : formulaWall ? <FormulaWall data={pack} page={page} />
         : lesson ? <LessonContent key={lesson.id} data={pack} lesson={lesson} page={page} line={line}
           linePack={linePack} lab={lab?.id} questionId={questionId} focusControl={focusControl} />
-        : <RawReader pack={pack} line={line} />}
+        : <RawReader pack={pack} line={line === undefined ? undefined : remapSourceLine(pack.id, pack.lessons, line, linePack)} />}
     </div>
   </div>;
 }

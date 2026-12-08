@@ -1,6 +1,6 @@
 import validator from '../../generated/progress-validator.mjs'
 import manifest from '../../content/manifest.json' with { type: 'json' }
-import prePilot from '../../content/pilot-legacy-lines.json' with { type: 'json' }
+import legacy from '../../content/pilot-legacy-lines.json' with { type: 'json' }
 import type { Attempt, Collection, Mistake, Progress, StudyIndex } from '../types/index.ts'
 import { addDays, localDay } from './calendar.ts'
 
@@ -32,7 +32,8 @@ function dayExists(day: string) {
 }
 
 export function compatibleFullPack(active: string, stored: string) {
-  return stored === active || (active === manifest.packId && stored === prePilot.fullPackId)
+  return stored === active || (active === manifest.packId &&
+    (stored === legacy.fullPackId || stored === legacy.beforeRewrite.fullPackId))
 }
 
 export function compatibleAttemptPack(
@@ -42,7 +43,9 @@ export function compatibleAttemptPack(
 ) {
   if (compatibleFullPack(index.packId, attempt.packId)) return true
   if (collection.subject === 'cs') return false
-  return attempt.packId === index.previousPackId || (index.packId === manifest.packId && attempt.packId === prePilot.mathEnglishPackId)
+  const { packId } = attempt
+  return packId === index.previousPackId || (index.packId === manifest.packId &&
+    (packId === legacy.mathEnglishPackId || packId === legacy.beforeRewrite.mathEnglishPackId))
 }
 
 export function validateProgress(value: unknown, index: StudyIndex): Progress {

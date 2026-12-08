@@ -26,11 +26,11 @@ function ListDiagram({ frame }: { frame: ReturnType<typeof listInsertionTrace>[n
     <text x="92" y="27" textAnchor="middle" className="cs-label">p = {csHex(pointerNodes.A, 4)}</text>
     <g fill="none" markerEnd={`url(#${arrow})`}>
       <path d="M92 34V60" className="cs-line is-active" />
-      {links.A === 'B' && <path d="M148 96H223" className="cs-line is-active" />}
-      {links.A === 'S' && <path d="M148 101C180 101 169 202 223 202" className="cs-line is-active" />}
+      <path d="M148 96H223" className="cs-line is-active" opacity={links.A === 'B' ? 1 : 0} />
+      <path d="M148 101C180 101 169 202 223 202" className="cs-line is-active" opacity={links.A === 'S' ? 1 : 0} />
       <path d="M336 96H411" className={orphans.length ? 'cs-line is-warn' : 'cs-line'} />
-      {links.S === 'B' && <path d="M280 169V130" className="cs-line is-active" />}
-      {loop && <path d="M336 203C396 203 394 251 334 251H319V236" className="cs-line is-warn" />}
+      <path d="M280 169V130" className="cs-line is-active" opacity={links.S === 'B' ? 1 : 0} />
+      <path d="M336 203C396 203 394 251 334 251H319V236" className="cs-line is-warn" opacity={loop ? 1 : 0} />
     </g>
     {addresses.map(node => {
       const [x, y] = positions[node]
@@ -55,8 +55,10 @@ function VariableDiagram({ frame }: { frame: typeof variables[number] }) {
     <defs><marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 0L8 4L0 8Z" fill="context-stroke" />
     </marker></defs>
-    <path d={xSelected ? 'M188 104Q235 104 271 61' : 'M188 104Q235 104 271 153'}
-      markerEnd={`url(#${arrow})`} className="cs-line is-active" />
+    <g markerEnd={`url(#${arrow})`}>
+      <path d="M188 104Q235 104 271 61" opacity={xSelected ? 1 : 0} className="cs-line is-active" />
+      <path d="M188 104Q235 104 271 153" opacity={xSelected ? 0 : 1} className="cs-line is-active" />
+    </g>
     <rect x="24" y="64" width="164" height="80" rx="10" className="cs-box is-secondary" />
     <text x="106" y="87" textAnchor="middle" className="cs-label">指针变量 p</text>
     <text x="106" y="108" textAnchor="middle" className="cs-small">门牌 {csHex(pointerVariables.p, 4)}</text>

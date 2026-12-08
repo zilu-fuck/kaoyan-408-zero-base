@@ -181,14 +181,14 @@ test('闭三角形 · 驻点在外，三个边界和所有最值点', () => {
   })
 })
 
-test('注册表 · 14 个实验各绑定独立交互组件', async () => {
+test('注册表 · 17 个实验各绑定独立交互组件', async () => {
   const directory = new URL('../src/visuals/math/', import.meta.url)
   const registry = await readFile(new URL('registry.ts', directory), 'utf8')
   const annotations = JSON.parse(await readFile(new URL('../content/annotations/visuals.json', import.meta.url), 'utf8'))
   const matches = [...registry.matchAll(/^  '([a-z-]+)': ([A-Z]\w+),$/gm)]
-  assert.equal(matches.length, 14)
+  assert.equal(matches.length, 17)
   assert.deepEqual(matches.map(([, id]) => id), annotations.math.map(({ id }) => id))
-  assert.equal(new Set(matches.map(([, , name]) => name)).size, 14)
+  assert.equal(new Set(matches.map(([, , name]) => name)).size, 17)
   assert.doesNotMatch(registry, /MathVisualPreview|Partial<Record/)
   for (const [, , name] of matches) {
     assert.ok(registry.includes(`import { ${name} } from './${name}'`))

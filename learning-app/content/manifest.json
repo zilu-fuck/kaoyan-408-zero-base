@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "packId": "3241d64fc228245666f25992170651dbec57daf682db87f94d7e1a251c54098f",
-  "previousPackId": "eb76d5c9a2720e77e96e7996df6b9e0f9f57718bc47e60248ba755eaf96395a3",
+  "packId": "7f5d14d7bd828a86cca1ee19da2e43f0d499dd29c73982357192c6bfffb5ef8c",
+  "previousPackId": "f1e12e9c07954a00a9db36fadcb1fa17b7e431c580d9c1d058b96f7006fa8aa4",
   "documents": [
     {
       "id": "guide.route",
@@ -36,28 +36,28 @@
       "path": "01-数学-讲义与资料/02-高等数学-傻瓜式核心讲义（下：多元微积分与数一专属）.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "c2fada0102ca73887c986d53d5b0e107b817473897f4687408b5c608d36dde53"
+      "sha256": "d8d03a726ca8820f63fe5cd9ef4ba2e9de3f325d21445ad390d6e2b4bf3e8ad8"
     },
     {
       "id": "math.linear",
       "path": "01-数学-讲义与资料/03-线性代数-傻瓜式核心讲义.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "46abb75a506b8f723a3207717ddb906a0e1a7f5676f63daec9887af49c565c70"
+      "sha256": "246923eb8a5ac7ad66e6535bdc001c175bc4f21bfface4fe975aca68345c9abc"
     },
     {
       "id": "math.prob",
       "path": "01-数学-讲义与资料/04-概率论与数理统计-傻瓜式核心讲义（仅数一）.md",
       "role": "lecture",
       "scope": "301",
-      "sha256": "8e373f9d6af6f2e1e296d04b55bbb7e84b2b2e952c8d26eaa234e74b6151a689"
+      "sha256": "6714e06c0f765e3504c08971c7f3e5a3c328812e21b25b2b39f794d78dbf0cbf"
     },
     {
       "id": "math.formulas",
       "path": "01-数学-讲义与资料/05-考研数学终极必背公式急救手册.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "dc67fad489ad95c5ec34e2c514f19897470d02c0f3312b31f2b88f3c1ebc0a6e"
+      "sha256": "e01a0f9d39a96cdbf1c0052c48e6eea52e52ee4ce57ccd2b63c3add33b6fc6f8"
     },
     {
       "id": "math.l0",
@@ -239,42 +239,42 @@
       "path": "07-408-讲义与资料/01-数据结构-傻瓜式核心讲义（线性表树图查找排序）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "16175f9f037e1ad1dce7e9efc26e4befa18bd126e7f42befb8331975bee0f22e"
+      "sha256": "0eef1374c4fb52997122468e590d22a784691af9d2ca53f9801fa045ed1a9e3a"
     },
     {
       "id": "cs.co",
       "path": "07-408-讲义与资料/02-计算机组成原理-傻瓜式核心讲义（数据表示Cache指令流水线）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "8914bff36e2b62e7e33b5eba5d2e35c7f7f99a53396633a22555f950c8208c88"
+      "sha256": "df1c3d78a44e0b9cf296d025a4a3db06e09bc73c811ae8583ee0edec46e92c3e"
     },
     {
       "id": "cs.os",
       "path": "07-408-讲义与资料/03-操作系统-傻瓜式核心讲义（进程PV同步内存分页文件IO）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "dd41de9ab2ddffe0e1a5a1617adbe179918917208dd2fc644c39ecd86314006b"
+      "sha256": "1323cf647f0e816f53e033187b6407b19d90df57a83566f6bccdb9e1b73b60bb"
     },
     {
       "id": "cs.net",
       "path": "07-408-讲义与资料/04-计算机网络-傻瓜式核心讲义（五层体系子网划分TCP路由）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "3b3d242bafeda3d4479811a92d8c5a26041c3804fea5f8aff454bab5800ab892"
+      "sha256": "49d469c71781c04a2d25ef0d347d024a64bb9733db5e4be63b1dd2ef0a72ad65"
     },
     {
       "id": "cs.cross",
       "path": "07-408-讲义与资料/05-408跨学科串联图谱（计组OS计网打通版）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "e2ff2b12bae897887d5ae7edada46672174ccf974f3fad1d2441964f80a8744d"
+      "sha256": "3d7146c0e359544e7b1e749029260326be6e33db60d9b7d8e4217526501110af"
     },
     {
       "id": "cs.ref",
       "path": "07-408-讲义与资料/06-408终极必背公式与高频算法模板手册.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "ec62b56764de878d42304b1dc0a25d31baa2ee284bc5e3e289a9df952096270f"
+      "sha256": "aa0316fdc25f86d88de67f06ca0c2545e7717303b4000d0ed1f378912de0b196"
     },
     {
       "id": "cs.l0",
@@ -544,6 +544,6 @@
       "sha256": "90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2"
     }
   ],
-  "formulaSha256": "415d718b7880186a5016b40974f8167b77033ac908dc7f37845db6c02a076638",
-  "csFormulaSha256": "70cae6435c1c8a897ada5679f0aebb0498bdc87bb0b1f0889c431b63d4baf10e"
+  "formulaSha256": "7f6e081a6c190625d6a12b447746755ab095d51973dd45941d007bb3aff4cc4a",
+  "csFormulaSha256": "729b035dab320c8452dfb5f143519f4c0173581c79564b5670458cb89baff3c5"
 }

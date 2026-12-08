@@ -13,12 +13,13 @@ import { CsCpuSchedulingPv } from './CsCpuSchedulingPv'
 import { CsPageReplacement } from './CsPageReplacement'
 import { CsCidrRouting } from './CsCidrRouting'
 import { CsTcpCongestion } from './CsTcpCongestion'
+import { CsSortingBars } from './CsSortingBars'
 import './cs.css'
 
 export type CsVisualId =
   | 'cs-pointers' | 'cs-twos-complement' | 'cs-circular-queue' | 'cs-tree-mst-traversal'
   | 'cs-hash-probing' | 'cs-ieee754-float' | 'cs-pipeline-hazards' | 'cs-vm-cache-translation'
-  | 'cs-cpu-scheduling-pv' | 'cs-page-replacement' | 'cs-cidr-routing' | 'cs-tcp-congestion'
+  | 'cs-cpu-scheduling-pv' | 'cs-page-replacement' | 'cs-cidr-routing' | 'cs-tcp-congestion' | 'cs-sorting-bars'
 
 export interface CsSourceAnchor { documentId: string; line: number }
 export type PointerScene = 'list' | 'variable'
@@ -54,6 +55,7 @@ export const csLabComponents: Readonly<Record<CsVisualId, ComponentType<CsLabCon
   'cs-page-replacement': CsPageReplacement,
   'cs-cidr-routing': CsCidrRouting,
   'cs-tcp-congestion': CsTcpCongestion,
+  'cs-sorting-bars': CsSortingBars,
 }
 
 export function CsVisualSlots({ lessonId, questionId, documentId, line, visualId, phase, pointerScene, onPointerSceneChange }: {

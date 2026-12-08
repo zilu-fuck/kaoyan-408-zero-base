@@ -51,7 +51,7 @@
       "summary": "先用竖线读出上下边界，再转成横线读左右边界，两次都标出外层起止点。",
       "formula": "讲义 x²≤y≤x；数二 Q20：x²≤y≤√x ⇄ y²≤x≤√y，外层从 0 到 1，积分为 3/10。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-down","line":80,"lessonId":"math.calc-down.s04"},{"documentId":"math.calc-down","line":100,"lessonId":"math.calc-down.s04"}],
+      "lectures": [{"documentId":"math.calc-down","line":381,"lessonId":"math.calc-down.s04"},{"documentId":"math.calc-down","line":411,"lessonId":"math.calc-down.s04"}],
       "questions": [{"questionId":"math.mock.302.q20","source":{"documentId":"math.mock.302","line":161},"review":{"documentId":"math.mock.302.review","line":362}}]
     },
     {
@@ -60,7 +60,7 @@
       "summary": "从原点扫角、沿射线拉半径，再放大扇面的一小块，找出面积元里的额外因子。",
       "formula": "弧长 r dθ，面积元 r dr dθ；Q23 第一象限半径 2，r²·r 积出 2π。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-down","line":116,"lessonId":"math.calc-down.s05"}],
+      "lectures": [{"documentId":"math.calc-down","line":474,"lessonId":"math.calc-down.s05"}],
       "questions": [{"questionId":"math.l1.q23","source":{"documentId":"math.l1","line":186},"review":{"documentId":"math.l1","line":714}}]
     },
     {
@@ -69,7 +69,7 @@
       "summary": "让 xy＝c 的等高线贴近椭圆，找相切处的梯度方向，并把四个候选点都点出来。",
       "formula": "(x,y)＝(√2 cos t,sin t)；x＝±1，y＝±1/√2；同号最大 1/√2，异号最小 −1/√2。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-down","line":55,"lessonId":"math.calc-down.s03"},{"documentId":"math.calc-down","line":71,"lessonId":"math.calc-down.s03"}],
+      "lectures": [{"documentId":"math.calc-down","line":199,"lessonId":"math.calc-down.s03"},{"documentId":"math.calc-down","line":261,"lessonId":"math.calc-down.s03"}],
       "questions": [{"questionId":"math.mock.301.q18","source":{"documentId":"math.mock.301","line":155},"review":{"documentId":"math.mock.301.review","line":317}}]
     },
     {
@@ -78,7 +78,7 @@
       "summary": "点击结果格，分别找到左矩阵的一行和右矩阵的一列，逐项乘再相加。",
       "formula": "Q3：AB＝[[4,6],[1,3]]，BA＝[[2,4],[1,5]]。",
       "scope": "math",
-      "lectures": [{"documentId":"math.linear","line":30,"lessonId":"math.linear.s02"}],
+      "lectures": [{"documentId":"math.linear","line":68,"lessonId":"math.linear.s02"}],
       "questions": [{"questionId":"math.l2.q3","source":{"documentId":"math.l2","line":17},"review":{"documentId":"math.l2","line":157}}]
     },
     {
@@ -87,7 +87,7 @@
       "summary": "把非零向量与矩阵作用后的向量画在一起，观察哪些方向只改变长度。",
       "formula": "A＝[[3,1],[0,1]]；(1,−2) 的倍率为 1，(1,0) 的倍率为 3。Q16 观察连续五次作用。",
       "scope": "math",
-      "lectures": [{"documentId":"math.linear","line":152,"lessonId":"math.linear.s06"}],
+      "lectures": [{"documentId":"math.linear","line":434,"lessonId":"math.linear.s06"}],
       "questions": [{"questionId":"math.l2.q14","source":{"documentId":"math.l2","line":61},"review":{"documentId":"math.l2","line":397}},{"questionId":"math.l2.q16","source":{"documentId":"math.l2","line":69},"review":{"documentId":"math.l2","line":441}}]
     },
     {
@@ -96,7 +96,7 @@
       "summary": "顺着好件、坏件两条枝找出标红的零件，然后把分母改成所有已标红的零件。",
       "formula": "5,000 件 → 90 件坏件标红＋196 件好件标红；P(坏｜标红)＝90/286＝45/143。",
       "scope": "301",
-      "lectures": [{"documentId":"math.prob","line":7,"lessonId":"math.prob.s01"}],
+      "lectures": [{"documentId":"math.prob","line":5,"lessonId":"math.prob.s01"}],
       "questions": [{"questionId":"math.l3.q2","source":{"documentId":"math.l3","line":13},"review":{"documentId":"math.l3","line":120}}]
     },
     {
@@ -105,7 +105,7 @@
       "summary": "用竖条读给定 x 时的纵向范围，再叠上事件区域，观察上边界在哪一处改变。",
       "formula": "0＜y＜x＜1 内密度为 2；fX(x)＝2x，条件均值 x/2；x＋y＜1 的两段概率各 1/4。",
       "scope": "301",
-      "lectures": [{"documentId":"math.prob","line":90,"lessonId":"math.prob.s04"},{"documentId":"math.prob","line":110,"lessonId":"math.prob.s04"}],
+      "lectures": [{"documentId":"math.prob","line":280,"lessonId":"math.prob.s04"},{"documentId":"math.prob","line":332,"lessonId":"math.prob.s04"}],
       "questions": [{"questionId":"math.mock.301.q22","source":{"documentId":"math.mock.301","line":171},"review":{"documentId":"math.mock.301.review","line":411}}]
     },
     {
@@ -114,7 +114,7 @@
       "summary": "识别眼前的条件，每次只选下一步；从终点对回原题完整演算。",
       "formula": "Q1 平方差约分→6；Q14 换元、Q15 分部；数二 Q22 化到 az＝b−3。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-up","line":251,"lessonId":"math.calc-up.s04"},{"documentId":"math.calc-up","line":767,"lessonId":"math.calc-up.s09"},{"documentId":"math.linear","line":67,"lessonId":"math.linear.s03"},{"documentId":"math.linear","line":127,"lessonId":"math.linear.s05"}],
+      "lectures": [{"documentId":"math.calc-up","line":251,"lessonId":"math.calc-up.s04"},{"documentId":"math.calc-up","line":767,"lessonId":"math.calc-up.s09"},{"documentId":"math.linear","line":235,"lessonId":"math.linear.s03"},{"documentId":"math.linear","line":365,"lessonId":"math.linear.s05"}],
       "questions": [{"questionId":"math.l1.q1","source":{"documentId":"math.l1","line":10},"review":{"documentId":"math.l1","line":252}},{"questionId":"math.l1.q14","source":{"documentId":"math.l1","line":114},"review":{"documentId":"math.l1","line":524}},{"questionId":"math.l1.q15","source":{"documentId":"math.l1","line":122},"review":{"documentId":"math.l1","line":545}},{"questionId":"math.mock.302.q22","source":{"documentId":"math.mock.302","line":169},"review":{"documentId":"math.mock.302.review","line":408}}]
     },
     {
@@ -123,8 +123,35 @@
       "summary": "先验内部驻点，再逐条检查三边和顶点，把所有候选点的值放在一起比。",
       "formula": "(1/2,1) 在区域外；(1/4,3/4) 唯一最大为 9/8；(0,0)、(1,0) 最小为 0。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-down","line":55,"lessonId":"math.calc-down.s03"}],
+      "lectures": [{"documentId":"math.calc-down","line":199,"lessonId":"math.calc-down.s03"}],
       "questions": [{"questionId":"math.mock.302.q18","source":{"documentId":"math.mock.302","line":153},"review":{"documentId":"math.mock.302.review","line":315}}]
+    },
+    {
+      "id": "sequence-series",
+      "title": "数列与级数",
+      "summary": "拼等差阶梯，填等比面积，再把两行同幂次的项对齐相减。",
+      "formula": "1＋2＋3＋4＋5＝15；1/2＋1/4＋…＋1/2ⁿ＝1−1/2ⁿ。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.hs","line":550,"lessonId":"math.hs.s06"},{"documentId":"math.calc-down","line":579,"lessonId":"math.calc-down.s06"}],
+      "questions": []
+    },
+    {
+      "id": "curve-geometry",
+      "title": "曲线的对称与切线",
+      "summary": "沿对称轴找指数与对数的对应点，再用切线观察小车的坡度。",
+      "formula": "(t, aᵗ) ↔ (aᵗ, t)；f(x)＝x³−3x，f′(x)＝3x²−3，f″(x)＝6x。",
+      "scope": "math",
+      "lectures": [{"documentId":"math.hs","line":173,"lessonId":"math.hs.s03"},{"documentId":"math.calc-up","line":567,"lessonId":"math.calc-up.s07"}],
+      "questions": []
+    },
+    {
+      "id": "prob-chart-anim",
+      "title": "直方图与正态曲线",
+      "summary": "逐次加入样本看直方图，再改变中心和宽度，观察钟形曲线下的面积。",
+      "formula": "正态分布落在 μ±σ 内的概率约为 68.3%，落在 μ±2σ 内约为 95.4%。",
+      "scope": "301",
+      "lectures": [{"documentId":"math.prob","line":191,"lessonId":"math.prob.s03"},{"documentId":"math.prob","line":543,"lessonId":"math.prob.s06"}],
+      "questions": []
     }
   ],
   "essays": [
