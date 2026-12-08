@@ -14,14 +14,14 @@ const { pack, stats } = content;
 
 test('49 source documents, both pinned aggregate hashes and byte-for-byte tile reconstruction', () => {
   assert.equal(pack.documents.length, 49);
-  assert.equal(pack.packId, 'e8ff271d42da395a4721aac7361aecbb923961ba08c4cc880ed796347638fd5e');
+  assert.equal(pack.packId, '3241d64fc228245666f25992170651dbec57daf682db87f94d7e1a251c54098f');
   const legacy = pack.documents.filter(doc => !doc.id.startsWith('cs.'));
   assert.equal(legacy.length, 32);
-  assert.equal(sourceSetHash(legacy), 'b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218');
+  assert.equal(sourceSetHash(legacy), 'eb76d5c9a2720e77e96e7996df6b9e0f9f57718bc47e60248ba755eaf96395a3');
   assert.equal(sourceSetHash(legacy), content.index.previousPackId);
-  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 857754);
-  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1360120);
-  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 5);
+  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 912587);
+  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1429713);
+  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 7);
   const fragments = new Map(pack.fragments.map(record => [record.id, record]));
   for (const doc of pack.documents) {
     const reconstructed = [];
@@ -40,19 +40,19 @@ test('49 source documents, both pinned aggregate hashes and byte-for-byte tile r
   }
 });
 
-test('legacy heading, table and quote counts; all 5,146 original formulas render in HTML + MathML', () => {
+test('legacy heading, table and quote counts; all 5,967 source formulas render in HTML + MathML', () => {
   assert.deepEqual(stats.legacy.heads, [32, 179, 402, 436, 8]);
-  assert.equal(stats.legacy.tableRows, 815);
+  assert.equal(stats.legacy.tableRows, 823);
   assert.equal(stats.legacy.quoteLines, 72);
   assert.equal(stats.legacy.textFences, 5);
-  assert.equal(stats.legacy.formulas, 4053);
-  assert.equal(stats.legacy.displayFormulas, 3);
+  assert.equal(stats.legacy.formulas, 4863);
+  assert.equal(stats.legacy.displayFormulas, 150);
   assert.equal(stats.cs.cFences, 19);
-  assert.equal(stats.cs.textFences, 41);
-  assert.equal(stats.cs.formulas, 1093);
-  assert.equal(stats.cs.displayFormulas, 3);
-  assert.equal(content.formulas.length, 5146);
-  assert.equal(stats.displayFormulas, 6);
+  assert.equal(stats.cs.textFences, 43);
+  assert.equal(stats.cs.formulas, 1104);
+  assert.equal(stats.cs.displayFormulas, 4);
+  assert.equal(content.formulas.length, 5967);
+  assert.equal(stats.displayFormulas, 154);
   const rawByDocument = new Map(pack.documents.map(doc => [doc.id, doc.raw]));
   for (const formula of content.formulas) {
     const width = formula.display ? 2 : 1;
@@ -157,6 +157,22 @@ test('all exam prompt projections are spoiler-free; 14 math slots and 7 essay vi
   const figures = pack.records.filter(record => record.kind === 'figure');
   assert.equal(figures.length, 33);
   assert.equal(figures.filter(record => record.scope !== 'cs').length, 21);
+  const pilotVisuals = {
+    'math.hs.s04': [['unit-circle', 299]],
+    'math.hs.s10': [['secant-tangent', 937]],
+    'math.calc-up.s02': [['one-sided-limits', 105], ['one-sided-limits', 155]],
+    'math.calc-up.s04': [['method-flows', 251]],
+    'math.calc-up.s09': [['method-flows', 767]],
+    'math.calc-up.s10': [['riemann-area', 860]],
+    'math.calc-up.s11': [['rotation-washer', 969]],
+    'cs.pre.pre04': [['cs-pointers', 280]],
+    'cs.pre.pre08': [['cs-twos-complement', 710]],
+  };
+  for (const [id, placements] of Object.entries(pilotVisuals)) {
+    const doc = content.index.lessons.find(lesson => lesson.id === id).doc;
+    const lesson = content.readers.get(doc).lessons.find(lesson => lesson.id === id);
+    assert.deepEqual(lesson.figures.map(figure => [figure.id, figure.line]), placements, id);
+  }
   assert.equal(content.readers.get('en.writing').lessons.flatMap(lesson => lesson.figures).length, 4);
   assert.ok(content.collections.get('math.mock.302').review.questions[19].visuals.includes('double-integral-slices'));
   assert.match(content.readers.get('guide.route').html, /href="\.\/data\/source\/verify_math_pack\.py"/);

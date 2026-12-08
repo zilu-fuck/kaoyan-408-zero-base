@@ -77,8 +77,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: .82rem .85rem .66rem;
-  font-size: .9rem;
-  line-height: 1.63;
+  font-size: 1rem;
+  line-height: 1.9;
   overflow-wrap: anywhere;
 }
 .tutor-intro, .tutor-progress { color: var(--muted); margin: .15rem 0 .65rem; }
@@ -91,23 +91,20 @@
   background: var(--accent-soft);
   white-space: pre-wrap;
 }
-.tutor-answer { margin: 0 0 .86rem; min-width: 0; }
+.tutor-answer { margin: 0 0 1.15rem; min-width: 0; }
 .tutor-reply h3 { font-size: 1rem; color: var(--accent); }
-.tutor-reply p { margin-block-end: .55em; }
-.tutor-reply :is(p, li):has(.katex-html :is(.mfrac, .op-limits, .large-op)) {
-  line-height: 1.9;
+.tutor-reply p { margin-block: 0 1.05em; }
+:is(.tutor-reply :is(p, li, td, th, h3), .tutor-quiz-option):has(.tutor-math:not(.tutor-math-block) .katex-html :is(.mfrac, .op-limits, .large-op)) {
+  line-height: 2.15;
 }
-.tutor-reply :is(ul, ol) { margin: .38em 0 .64em; padding-inline-start: 1.4em; }
-.tutor-reply li > p { margin-block-end: .27em; }
+.tutor-reply :is(ul, ol) { margin: 0 0 1.05em; padding-inline-start: 1.4em; }
+.tutor-reply li + li { margin-block-start: .55em; }
+.tutor-reply li > :last-child { margin-block-end: 0; }
 .tutor-reply blockquote { margin: .45em 0; padding-inline-start: .65em; border-inline-start: 2px solid var(--line); }
 .tutor-reply pre { max-width: 100%; overflow: auto; padding: .45em .65em; background: var(--paper); border-radius: .4em; }
 .tutor-reply code, .tutor-settings code { font-family: Consolas, monospace; font-size: .91em; }
-.tutor-math { overflow-wrap: normal; }
-.tutor-math > .katex { max-width: 100%; }
-.tutor-math:not(.tutor-math-block) { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
-.tutor-math:not(.tutor-math-block):has(.mfrac, .op-limits, .large-op) { padding-block: .1em; }
-.tutor-math-block { max-width: 100%; overflow-x: auto; }
-.tutor-math .katex-display { margin: .44em 0; padding-block: .3em; }
+.tutor-math:not(.tutor-math-block) { overflow: visible; }
+.tutor-math-block { margin-block: .45em; }
 .tutor-reply-links { display: grid; gap: .35rem; margin-top: .58rem; }
 .tutor-reply-links a {
   display: flex;

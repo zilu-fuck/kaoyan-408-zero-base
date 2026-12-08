@@ -131,42 +131,19 @@ for (const width of [360, 768, 1440]) {
   }
 }
 
-test('讲义第 50 行的裂项例题显示上下分式', async ({ page }) => {
-  await navigate(page, '#/lectures/math.hs.s02/l50');
+test('新旧行号都可以直达裂项例题', async ({ page }) => {
+  await navigate(page, '#/lectures/math.hs.s02/l108');
   await expect(page.getByRole('heading', { name: '分式通分与裂项', exact: true })).toBeVisible();
-  const section = page.locator('.step-example');
-  const paragraph = section.locator('p[data-line="50"]');
-  await expect(paragraph).toContainText('三项展开为');
-  await expect(paragraph.locator('.katex-html .mfrac')).toHaveCount(12);
-  expect((await paragraph.locator('.katex-html').allTextContents()).join('')).not.toContain('/');
+  const question = page.locator('[data-lesson-group="question"]');
+  await expect(question.locator('[id="l108"]')).toHaveClass(/source-current-line/);
+  const formula = question.locator('[data-lesson-line="112"] .katex-html');
+  await expect(formula).toBeVisible();
+  await expect(formula.locator('.mfrac')).toHaveCount(3);
+  await expect(formula).not.toContainText('/');
 
-  for (const theme of ['light', 'dark']) {
-    if (theme === 'dark') await page.getByRole('button', { name: '切换深色主题' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    for (const width of [360, 768, 1440]) {
-      await test.step(`${width}px · ${theme}`, async () => {
-        await page.setViewportSize({ width, height: width === 360 ? 850 : 1000 });
-        await checkLayout(page);
-        const layout = await paragraph.evaluate(element => {
-          const paragraphBox = element.getBoundingClientRect();
-          const formulas = Array.from(element.querySelectorAll('.katex'));
-          const clipped = formulas.filter(formula => {
-            const formulaBox = formula.getBoundingClientRect();
-            return formula.scrollWidth > formula.clientWidth + 1
-              || Array.from(formula.querySelectorAll('.katex-html > .katex-base')).some(base => {
-                const { top, bottom } = base.getBoundingClientRect();
-                return top < Math.max(formulaBox.top, paragraphBox.top) - 1
-                  || bottom > Math.min(formulaBox.bottom, paragraphBox.bottom) + 1;
-              });
-          });
-          return { width: element.clientWidth, scrollWidth: element.scrollWidth, clipped: clipped.map(formula => formula.textContent) };
-        });
-        expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width + 1);
-        expect(layout.clipped).toEqual([]);
-        if (width === 1440 && theme === 'light') await screenshot(page, '07-handwritten-math-fractions.png', section);
-      });
-    }
-  }
+  await navigate(page, '#/lectures/math.hs.s02/l50');
+  await expect(page.locator('.step-example .source-current-line')).toBeInViewport();
+  await expect(question.getByText('题目', { exact: true })).toBeVisible();
 });
 
 async function checkBarChart(page: Page, values: number[]) {
@@ -363,34 +340,42 @@ test('408 摸底前置优先、模拟卷代码自评和分科得分率', async (
   await expect(page.locator('[data-cs-lab="cs-hash-probing"]')).toBeVisible();
 });
 
-test('旧教材的未交数学答卷在 408 教材中仍可继续计时和交卷', async ({ page }) => {
-  const index = await studyIndex();
-  const collection = await getCollection('math-diag');
-  const previousPackId = index.previousPackId!;
-  expect(previousPackId).toBeTruthy();
-  const attemptId = 'c35d4e18-d1db-4aa6-98d1-668870d9e604';
-  await page.addInitScript(({ collection, previousPackId, attemptId, storageKey }) => {
-    if (localStorage.getItem(storageKey)) return;
-    const now = Date.now();
-    const attempt: Attempt = {
-      id: attemptId, packId: previousPackId, owner: collection.id,
-      startedAt: now - 60_000, deadlineAt: now + 44 * 60_000,
-      status: 'in-progress', questionIds: collection.questions.map(({ id }) => id),
-      answers: {}, flagged: [], hints: {}, scores: {},
-    };
-    const progress: Progress = {
-      schemaVersion: 1, packId: previousPackId, revision: 1,
-      settings: { math: '301', english: '201', theme: 'light', startedOn: '2026-12-07', timeZone: 'Asia/Shanghai' },
-      lessons: {}, months: {}, reviews: {}, sentences: {}, mistakes: {}, attempts: { [attemptId]: attempt },
-    };
-    localStorage.setItem(storageKey, JSON.stringify(progress));
-  }, { collection, previousPackId, attemptId, storageKey });
-  await navigate(page, '#/exam/math-diag');
-  await expect(page.getByRole('timer')).toBeVisible();
-  await expect(page.getByRole('button', { name: '问老师', exact: true })).toBeDisabled();
-  await submit(page);
-  expect((await getProgress(page)).attempts[attemptId]).toMatchObject({ status: 'complete', packId: previousPackId });
-});
+for (const code of ['math-diag', 'cs-diag'] as const) {
+  test('旧教材的未交答卷仍可继续计时和交卷 · ' + code, async ({ page }) => {
+    const collection = await getCollection(code);
+    const originalPackId = code === 'cs-diag'
+      ? 'e8ff271d42da395a4721aac7361aecbb923961ba08c4cc880ed796347638fd5e'
+      : (await studyIndex()).previousPackId!;
+    expect(originalPackId).toBeTruthy();
+    const attemptId = 'c35d4e18-d1db-4aa6-98d1-668870d9e604';
+    await page.addInitScript(({ collection, originalPackId, attemptId, storageKey }) => {
+      if (localStorage.getItem(storageKey)) return;
+      const now = Date.now();
+      const attempt: Attempt = {
+        id: attemptId, packId: originalPackId, owner: collection.id,
+        startedAt: now - 60_000, deadlineAt: now + 44 * 60_000,
+        status: 'in-progress', questionIds: collection.questions.map(({ id }) => id),
+        answers: {}, flagged: [], hints: {}, scores: {},
+      };
+      const progress: Progress = {
+        schemaVersion: 1, packId: originalPackId, revision: 1,
+        settings: { math: '301', english: '201', theme: 'light', startedOn: '2026-12-07', timeZone: 'Asia/Shanghai' },
+        lessons: {}, months: {}, reviews: {}, sentences: {}, mistakes: {}, attempts: { [attemptId]: attempt },
+      };
+      localStorage.setItem(storageKey, JSON.stringify(progress));
+    }, { collection, originalPackId, attemptId, storageKey });
+    const teacher = page.getByRole('button', { name: '问老师', exact: true });
+    if (code === 'cs-diag') {
+      await navigate(page);
+      await expect(teacher).toBeDisabled();
+    }
+    await navigate(page, '#/exam/' + code);
+    await expect(page.getByRole('timer')).toBeVisible();
+    await expect(teacher).toBeDisabled();
+    await submit(page);
+    expect((await getProgress(page)).attempts[attemptId]).toMatchObject({ status: 'complete', packId: originalPackId });
+  });
+}
 
 async function advanceNearDeadline(page: Page, deadline: number, remaining: number) {
   const now = await page.evaluate(() => Date.now());

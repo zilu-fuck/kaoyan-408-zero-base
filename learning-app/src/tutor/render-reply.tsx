@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { formatHandwrittenTex } from '../../scripts/content/handwritten-tex.mjs';
+import { observeWideMath } from '../reader/math-layout';
 import { safeTutorHref } from './links';
 import type { TutorLink, TutorReference } from './types';
 
@@ -24,6 +25,7 @@ function Formula({ value, block = false }: { value: string; block?: boolean }) {
         maxExpand: 500,
         maxSize: 24,
       });
+      if (!block) return observeWideMath(element);
     } catch {
       element.textContent = value;
     }

@@ -55,6 +55,7 @@ test('408 C 代码和 ASCII 文本图在窄屏浅色及深色主题中可读', a
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const code = page.locator('pre code.language-c').first();
     await expect(code).toContainText('Node *reverse');
+    await expect(code).toBeVisible();
     await expect(code).toHaveCSS('font-family', /monospace/);
     await expect(code.locator('..')).toHaveCSS('overflow-x', 'auto');
     await checkLayout(page);
@@ -62,7 +63,10 @@ test('408 C 代码和 ASCII 文本图在窄屏浅色及深色主题中可读', a
     if (theme === 'dark') await screenshot(page, '408-c-code-360-dark.png', code.locator('..'));
 
     await navigate(page, '#/lectures/cs.pre/cs.pre.pre01');
-    await expect(page.locator('pre code.language-text').first()).toContainText('CPU寄存器与运算器');
+    await page.getByRole('button', { name: '全文展开', exact: true }).click();
+    const textDiagram = page.locator('pre code.language-text').first();
+    await expect(textDiagram).toContainText('CPU寄存器与运算器');
+    await expect(textDiagram).toBeVisible();
     await checkLayout(page);
   }
 });

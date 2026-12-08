@@ -42,6 +42,7 @@
       "type": "object", "additionalProperties": false,
       "properties": {
         "position": { "type": "number", "minimum": 0 },
+          "positionPackId": { "$ref": "#/$defs/hash" },
         "visitedAt": { "$ref": "#/$defs/nat" },
         "readAt": { "$ref": "#/$defs/nat" },
         "masteredAt": { "$ref": "#/$defs/nat" }

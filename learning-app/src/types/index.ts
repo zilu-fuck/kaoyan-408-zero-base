@@ -132,7 +132,7 @@ export interface Progress {
   packId: string
   revision: number
   settings: Settings
-  lessons: Record<string, { position?: number; visitedAt?: number; readAt?: number; masteredAt?: number }>
+  lessons: Record<string, { position?: number; positionPackId?: string; visitedAt?: number; readAt?: number; masteredAt?: number }>
   labVisits?: Record<string, number>
   months: Record<string, boolean>
   reviews: Record<string, ReviewSchedule>

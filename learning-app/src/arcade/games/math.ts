@@ -114,7 +114,7 @@ export const mathCards: readonly MathCard[] = [
   },
   {
     id: 'U04', level: 2, title: '幂指极限', prompt: '先把幂指式化为一个好处理的乘积，再求原极限。',
-    tex: [tex`\lim_{x\to0^+}x^x`], lecture: up('04', 110),
+    tex: [tex`\lim_{x\to0^+}x^x`], lecture: up('04', 312),
     correctMethod: 'take-log',
     methods: [
       { id: 'take-log', label: '先取对数，让指数乘到对数前', tex: tex`\ln(x^x)=x\ln x` },
@@ -127,7 +127,7 @@ export const mathCards: readonly MathCard[] = [
   },
   {
     id: 'U05', level: 2, title: '找回相消的项', prompt: '找出分子里第一个没有抵消的项，再与分母比较。',
-    tex: [tex`\lim_{x\to0}\frac{e^x-1-\sin x}{x^2}`], lecture: up('05', 135),
+    tex: [tex`\lim_{x\to0}\frac{e^x-1-\sin x}{x^2}`], lecture: up('05', 419),
     correctMethod: 'expand-second-order',
     methods: [
       { id: 'expand-second-order', label: '把指数和正弦都展开到二阶' },

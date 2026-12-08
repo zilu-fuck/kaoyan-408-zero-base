@@ -36,8 +36,8 @@ const mathExpected = {
   Q11: ['U04', 'verify-lhopital', ['1']],
   Q4: ['U02', 'match-values', ['a=3']],
   Q5: ['U06', 'difference-quotient', ["f'(1)=5"]],
-  U04: ['U04', 'take-log', ['e^0=1'], 110],
-  U05: ['U05', 'expand-second-order', ['1/2'], 135],
+  U04: ['U04', 'take-log', ['e^0=1'], 312],
+  U05: ['U05', 'expand-second-order', ['1/2'], 419],
   Q12: ['U09', 'integrate-terms', ['2x^3-2x^2+3x+C']],
   Q13: ['U10', 'antiderivative', ['10']],
   Q14: ['U09', 'substitute-bounds', ['15/4']],
@@ -153,7 +153,7 @@ test('数学 · 全部精确值、换元后真实边界和根式变形经手写�
   assert.match(alternative.reason, /洛必达可以求值.*恒等变形/u);
 });
 
-test('数学 · 24 处讲义和 22 个题目 ID 均解析到原内容，两则例题保留原行号', async () => {
+test('数学 · 24 处讲义和 22 个题目 ID 均解析到原内容，两则例题直达新版题目', async () => {
   const [up, down, common, variants] = await Promise.all([
     readData('lectures/math.calc-up'), readData('lectures/math.calc-down'), readData('prompt/math.l1'), readData('prompt/math.mock.302'),
   ]);
@@ -165,8 +165,13 @@ test('数学 · 24 处讲义和 22 个题目 ID 均解析到原内容，两则�
     assert.equal(card.lecture.id, expectedLesson, card.id);
     assert.equal(card.lecture.line, line, card.id);
     assert.equal(lessons.get(expectedLesson)?.doc, library.id, card.id);
-    assert.ok(library.lessons.some(lesson => lesson.id === expectedLesson), card.id);
-    if (line !== undefined) assert.match(library.html, new RegExp(`(?:id="l|data-line=")${line}"`, 'u'), card.id);
+    const lesson = library.lessons.find(item => item.id === expectedLesson);
+    assert.ok(lesson, card.id);
+    if (line !== undefined) {
+      assert.match(library.html, new RegExp(`(?:id="l|data-line=")${line}"`, 'u'), card.id);
+      const section = lesson.sections.find(block => block.step === 'example' && block.line === line);
+      assert.match(section?.html ?? '', /<strong>题目<\/strong>/u, card.id);
+    }
     const number = card.id.slice(1);
     if (card.id.startsWith('U')) {
       assert.equal(card.questionId, undefined, card.id);

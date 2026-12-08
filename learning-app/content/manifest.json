@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "packId": "e8ff271d42da395a4721aac7361aecbb923961ba08c4cc880ed796347638fd5e",
-  "previousPackId": "b91eb43b91e64057af100411c3f4eec61c9b3f3e7181c226fcd2031e1c41d218",
+  "packId": "3241d64fc228245666f25992170651dbec57daf682db87f94d7e1a251c54098f",
+  "previousPackId": "eb76d5c9a2720e77e96e7996df6b9e0f9f57718bc47e60248ba755eaf96395a3",
   "documents": [
     {
       "id": "guide.route",
@@ -22,14 +22,14 @@
       "path": "01-数学-讲义与资料/00-高中数学补漏急救包（高一到高三衔接）.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "5ee33e0eab0d22412f5804bb14ab3f273b267db3448cdebc8ffc0921bb3b0d45"
+      "sha256": "113e37755685c4322f8333251de151cf40c26f0013b0523fcbc121af5f7a8c93"
     },
     {
       "id": "math.calc-up",
       "path": "01-数学-讲义与资料/01-高等数学-傻瓜式核心讲义（上：极限导数与一元积分）.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "12b7bc2186f98c395f08eddaa889205895146533090bec08aa1cedb0cc5af671"
+      "sha256": "63bc1b610f0f8328e7dbcaf59932035b7760b3a906e18d473ad335044e9c5c06"
     },
     {
       "id": "math.calc-down",
@@ -232,7 +232,7 @@
       "path": "07-408-讲义与资料/00-408前置急救包（C语言指针结构体与二进制补码）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "706894d454d409801cc532b89af3430158616281b7363e6f437c8875577c35b1"
+      "sha256": "4ff3b68c9460ac9c4821e93ccc27c324d96cef7b8dc4bf570051a2836b4377ef"
     },
     {
       "id": "cs.ds",
@@ -544,6 +544,6 @@
       "sha256": "90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2"
     }
   ],
-  "formulaSha256": "745a381176a43864bd71a16b69e390be7c62bde6f22c6b46a8c9d442eaf665c6",
-  "csFormulaSha256": "1134371b654a45d87e9d05e2b9f84826d93787e282708dc0c4299f418fba277e"
+  "formulaSha256": "415d718b7880186a5016b40974f8167b77033ac908dc7f37845db6c02a076638",
+  "csFormulaSha256": "70cae6435c1c8a897ada5679f0aebb0498bdc87bb0b1f0889c431b63d4baf10e"
 }

@@ -433,11 +433,13 @@ function explainLesson(index: StudyIndex, progress: Progress, context: TutorCont
       : '';
   const example = examples[lesson.id];
   const brief = materialExcerpt(active?.brief);
-  const steps = walkThrough(materialParts(active?.steps));
+  const parts = materialParts(active?.steps);
+  const headings = parts.filter(part => /^第\d+步[，、：:]/u.test(part));
+  const steps = walkThrough(headings.length > 1 ? headings : parts);
   const worked = materialParts(active?.example);
   const sample = excerpt(worked.find(part => part.length > 35 && !part.endsWith('如下。')) ?? worked[0] ?? '', 220);
   const reply = [
-    `我们把《**${lesson.title}**》拆开来看。`,
+    `### ${lesson.title}`,
     tailored || (example?.idea ?? (brief || top?.excerpt)),
     !tailored && example ? `**拿个小题试一下**  ${example.question}\n\n**做完再核对**  ${example.answer}` : '',
     !tailored && steps ? `**照着做一遍**\n\n${steps}` : '',

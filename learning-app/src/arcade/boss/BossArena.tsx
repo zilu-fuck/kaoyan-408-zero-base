@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gradeAnswer } from '../../exam/grading';
 import { QuestionView } from '../../exam/QuestionView';
 import { SelfAssessment } from '../../exam/SelfAssessment';
-import { BACKUP_KEY, decodeProgress, STORAGE_KEY } from '../../progress/model';
+import { BACKUP_KEY, compatibleFullPack, decodeProgress, STORAGE_KEY } from '../../progress/model';
 import { SourceHtml } from '../../reader';
 import { useTutor, useTutorPageContext } from '../../tutor/context';
 import type { TutorPageContext } from '../../tutor/types';
@@ -41,7 +41,7 @@ export default function BossArena({ index, progress, update }: PageProps) {
   const starting = useRef(false);
   const run = arcade.bossRun;
   const active = run && !bossFinished(run);
-  const playable = active && run.packId === index.packId;
+  const playable = active && compatibleFullPack(index.packId, run.packId);
   const strike = playable ? run.strikes[run.cursor] : undefined;
   const owner = strike && index.collections.find(item => item.id === strike.owner);
   const link = strike && owner?.questions.find(item => item.id === strike.qid);

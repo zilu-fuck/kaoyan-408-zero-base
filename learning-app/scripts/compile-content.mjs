@@ -190,9 +190,9 @@ function collectMetrics(sources, collections, workshop, formulas, figureCount, l
   const legacyChoices = choiceCounts.math + choiceCounts.english;
   ensure(legacy.heads, [32,179,402,436,8], '数英 H1–H5 标题行数');
   ensure([legacy.tableRows, legacy.quoteLines, legacy.textFences, legacy.formulas, legacy.displayFormulas],
-    [815,72,5,4053,3], '数英表格、引用、文本图和公式数量');
+    [823,72,5,4863,150], '数英表格、引用、文本图和公式数量');
   ensure([cs.cFences, cs.textFences, cs.formulas, cs.displayFormulas, csLessonCount, csReviewLessons.size],
-    [19,41,1093,3,78,78], '408 C 代码、ASCII 图、公式、课节及试卷回查覆盖');
+    [19,43,1104,4,78,78], '408 C 代码、ASCII 图、公式、课节及试卷回查覆盖');
   ensure(questionCounts, { math: 154, english: 218, cs: 224 }, '各学科题量');
   ensure(choiceCounts.cs, 185, '408 单选题数量');
   ensure([legacyChoices, fills, passages, bilingual, models, ...paperModels, figureCount, lessons.length - csLessonCount],
@@ -261,7 +261,9 @@ function report({ pack, stats, search, collections }) {
     + stats.textFences + ' text fences');
   console.log('PASS ' + stats.formulas + ' KaTeX formulas (' + stats.displayFormulas + ' display), HTML + MathML, zero errors');
   console.log('PASS 596 questions (154 math + 218 English + 224 408); ' + stats.choices + ' choice keys; ' + stats.fills + ' equivalent math fills');
-  console.log('PASS 408: 185 choices / 39 written; 19 C blocks / 41 ASCII diagrams / 1,093 KaTeX formulas (3 display)');
+  console.log('PASS 408: ' + stats.choiceCounts.cs + ' choices / ' + (stats.questionCounts.cs - stats.choiceCounts.cs) + ' written; '
+    + stats.cs.cFences + ' C blocks / ' + stats.cs.textFences + ' ASCII diagrams / '
+    + stats.cs.formulas + ' KaTeX formulas (' + stats.cs.displayFormulas + ' display)');
   console.log('PASS 408 remediation reaches all 78 lessons from timed-paper reviews; 12 registered lab IDs');
   console.log('PASS nine paper totals ' + stats.paperScores.join('/') + '; ' + stats.lessonCount + ' four-step lessons; ' + stats.figureCount + ' visual mappings');
   console.log('PASS ' + stats.vocab.join('/') + ' core words / roots / secondary senses; ' + stats.sentences + ' sentence annotations');

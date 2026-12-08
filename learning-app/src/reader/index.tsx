@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
+import { standaloneLessonLabel } from './lesson-groups';
+import type { LessonBlock, LessonGroup } from './lesson-groups';
+import { observeWideMath } from './math-layout';
 
 type SourceHtmlProps = {
   html?: string;
@@ -87,6 +90,11 @@ function prepareHtml(html: string, quote?: string, activeQuestion?: string) {
 /** Render only the source compiler's escaped HTML and KaTeX output. */
 export function SourceHtml({ html = '', className, lang, inline, quote, activeQuestion, onQuestion }: SourceHtmlProps) {
   const rendered = useMemo(() => prepareHtml(html, quote, activeQuestion), [html, quote, activeQuestion]);
+  const root = useRef<HTMLElement | null>(null);
+  const capture = useCallback((element: HTMLElement | null) => { root.current = element; }, []);
+  useLayoutEffect(() => {
+    if (root.current && rendered.includes('class="katex"')) return observeWideMath(root.current);
+  }, [rendered, inline]);
   if (!rendered) return null;
   const Tag = inline ? 'span' : 'div';
   function followQuestion(event: MouseEvent<HTMLElement>) {
@@ -97,7 +105,7 @@ export function SourceHtml({ html = '', className, lang, inline, quote, activeQu
     event.preventDefault();
     onQuestion(id);
   }
-  return <Tag className={['source-html', className].filter(Boolean).join(' ')} lang={lang}
+  return <Tag ref={capture} className={['source-html', className].filter(Boolean).join(' ')} lang={lang}
     onClick={onQuestion ? followQuestion : undefined} dangerouslySetInnerHTML={{ __html: rendered }} />;
 }
 
@@ -166,22 +174,94 @@ export function PassageReader({ passage, translation, location, activeQuestion, 
   </section>;
 }
 
-export const stepLabels = {
-  brief: '一句话先读懂',
-  examWeight: '考试怎么考',
-  steps: '公式与步骤',
-  example: '例题与避坑',
-} as const;
+export function ReadingModeControl({ full, onChange }: { full: boolean; onChange: (full: boolean) => void }) {
+  return <div className="reading-mode no-print" role="group" aria-label="讲义阅读方式">
+    <button type="button" aria-pressed={!full} onClick={() => onChange(false)}>一步步学</button>
+    <button type="button" aria-pressed={full} onClick={() => onChange(true)}>全文展开</button>
+  </div>;
+}
 
-export type LessonStep = keyof typeof stepLabels;
+function examSummary(html: string) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  template.content.querySelectorAll('.katex-html, annotation').forEach(node => node.remove());
+  const text = (template.content.textContent ?? '').replace(/^\s*【[^】]+】/u, '').trim();
+  return text.match(/^.*?[。！？]/u)?.[0] ?? text;
+}
 
-export function FourStepLesson({ intro, sections }: { intro?: ReactNode; sections: Record<LessonStep, ReactNode> }) {
-  const steps = Object.keys(stepLabels) as LessonStep[];
-  return <div className="stack four-steps">
+function groupId(index: number) { return `lesson-group-${index + 1}`; }
+
+function revealLabel(groups: LessonGroup[], index: number) {
+  const group = groups[index];
+  switch (group.kind) {
+    case 'steps': return index === 0 ? '看操作步骤' : `下一步：${group.label}`;
+    case 'question': return '看例题题目';
+    case 'example': return '看例题';
+    case 'solution': {
+      const number = groups.slice(0, index + 1).filter(item => item.kind === 'solution').length;
+      return number === 1 ? '一步步看解答' : `看解答第 ${number} 步：${group.label}`;
+    }
+    case 'pitfalls': return '看避坑红线';
+  }
+}
+
+function LessonReveal({ group, index, title, hidden, nativeFind, children }: {
+  group: LessonGroup; index: number; title?: string; hidden: boolean; nativeFind: boolean; children: ReactNode;
+}) {
+  // React types the hidden attribute as a boolean, so preserve its third HTML state through the ref.
+  const applyHidden = useCallback((element: HTMLDivElement | null) => {
+    if (hidden) element?.setAttribute('hidden', nativeFind ? 'until-found' : '');
+    else element?.removeAttribute('hidden');
+  }, [hidden, nativeFind]);
+  const step = group.kind === 'steps' ? 'steps' : 'example';
+  return <div ref={applyHidden} id={groupId(index)} className={`lesson-reveal step-${step}`} data-lesson-group={group.kind}
+    data-reveal-through={index + 1} tabIndex={-1} aria-label={group.label}>
+    <div className="card step-card">
+      {title && <h2>{title}</h2>}
+      {children}
+    </div>
+  </div>;
+}
+
+export function FourStepLesson({ intro, exam, examHtml, brief, visuals, groups, revealed, full, nativeFind,
+  renderBlock, onAdvance, onExpand }: {
+  intro?: ReactNode; exam: ReactNode; examHtml: string; brief: ReactNode; visuals?: ReactNode;
+  groups: LessonGroup[]; revealed: number; full: boolean; nativeFind: boolean;
+  renderBlock: (block: LessonBlock) => ReactNode; onAdvance: (count: number) => void; onExpand: () => void;
+}) {
+  const summary = useMemo(() => examSummary(examHtml), [examHtml]);
+  const firstExample = groups.findIndex(group => group.kind !== 'steps');
+  const next = groups[revealed];
+  const controls = !full && groups.length > 0 && <div className="lesson-progress no-print">
+    <small role="status">已展开 {revealed} / {groups.length} 步</small>
+    <div className="cluster">
+      {next && <button type="button" className="button-primary" aria-expanded={false} aria-controls={groupId(revealed)}
+        onClick={() => onAdvance(revealed + 1)}>{revealLabel(groups, revealed)} →</button>}
+      {revealed > 0 && <button type="button" aria-expanded={true} aria-controls={groupId(revealed - 1)}
+        onClick={() => onAdvance(revealed - 1)}>收起上一步</button>}
+      {next && <button type="button" onClick={onExpand}>展开本节全部</button>}
+    </div>
+  </div>;
+  return <div className="four-steps">
+    <details className="lesson-exam step-examWeight" open={full}>
+      <summary title="展开考情说明"><strong>考情</strong><span>{summary}</span></summary>
+      <div className="lesson-exam-details">{exam}</div>
+    </details>
     {intro}
-    {steps.map((step, index) => <section className={`card step-card step-${step}`} key={step}>
-      <h2><span className="step-number" aria-hidden="true">{index + 1}</span>{stepLabels[step]}</h2>
-      {sections[step]}
-    </section>)}
+    <section className="card step-card step-brief" id="lesson-brief" tabIndex={-1}>
+      <h2>一句话先读懂</h2>{brief}
+    </section>
+    {revealed === 0 && controls}
+    {visuals}
+    <div className="lesson-sequence">
+      {groups.map((group, index) => {
+        const title = group.kind === 'steps' && index === 0 ? '公式与步骤'
+          : index === firstExample ? '例题与避坑'
+          : group.kind === 'pitfalls' && standaloneLessonLabel(group.blocks[0].html) !== '避坑' ? '避坑' : undefined;
+        return <LessonReveal key={`${group.kind}-${group.blocks[0].line}`} group={group} index={index} title={title}
+          hidden={!full && index >= revealed} nativeFind={nativeFind}>{group.blocks.map(renderBlock)}</LessonReveal>;
+      })}
+    </div>
+    {revealed > 0 && controls}
   </div>;
 }

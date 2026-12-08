@@ -3,6 +3,7 @@ import { findArcadeExam, readArcadeExam } from './arcade/exam-guard';
 import { openArcadeHeaderTutor } from './arcade/session';
 import { usePack } from './data';
 import { useProgress } from './progress';
+import { compatibleFullPack } from './progress/model';
 import { TutorProvider, useTutor } from './tutor/context';
 import { findTimedCollection, timedAttemptForRoute } from './tutor/exam-lock';
 import type { PageProps, StudyIndex } from './types';
@@ -89,7 +90,7 @@ function StudyRoom({ index }: { index: StudyIndex }) {
   const dark = progress.settings.theme === 'dark';
   const paper = pageId === 'exam' ? findTimedCollection(index, segments[0]) : undefined;
   const liveCsPaper = Object.values(progress.attempts).some(attempt => attempt.owner.startsWith('cs.') &&
-    attempt.packId === index.packId && attempt.deadlineAt !== null && attempt.status === 'in-progress');
+    compatibleFullPack(index.packId, attempt.packId) && attempt.deadlineAt !== null && attempt.status === 'in-progress');
   const arcade = pageId === 'arcade';
   const arcadeExam = arcade ? findArcadeExam(index, progress) ?? readArcadeExam(index) : undefined;
   const examLocked = Boolean(arcadeExam) || liveCsPaper ||

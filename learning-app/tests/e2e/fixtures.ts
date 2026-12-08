@@ -87,8 +87,10 @@ export async function checkThemeContrast(page: Page) {
   }
 }
 
-export async function screenshot(page: Page, name: string, locator?: Locator) {
-  const directory = join(process.cwd(), 'generated', 'e2e-screenshots');
+export async function screenshot(page: Page, name: string, locator?: Locator, target: 'generated' | 'artifacts' = 'generated') {
+  const directory = target === 'artifacts'
+    ? join(process.cwd(), 'artifacts')
+    : join(process.cwd(), 'generated', 'e2e-screenshots');
   await mkdir(directory, { recursive: true });
   const options = { path: join(directory, name), animations: 'disabled' as const };
   await page.evaluate(() => document.fonts.ready);

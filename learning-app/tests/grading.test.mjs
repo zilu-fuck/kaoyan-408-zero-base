@@ -12,6 +12,7 @@ import {
 } from '../src/progress/model.ts';
 import { addDays, localDay, updateReview } from '../src/progress/calendar.ts';
 import { createProgressStore } from '../src/progress/index.ts';
+import prePilot from '../content/pilot-legacy-lines.json' with { type: 'json' };
 
 const data = path => JSON.parse(readFileSync(new URL('../public/data/' + path + '.json', import.meta.url), 'utf8'));
 const index = data('index');
@@ -221,6 +222,22 @@ test('the pinned previous pack keeps math and English attempts resumable, while 
   }
   assert.deepEqual(decodeProgress(JSON.stringify(progress), index), progress);
   assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: index.previousPackId }), false);
+});
+
+test('pre-pilot saves keep timed attempts and source-line positions with their original provenance', () => {
+  for (const [packId, owners] of [[prePilot.fullPackId, ['cs.diag', 'math.diag', 'en.diag']],
+    [prePilot.mathEnglishPackId, ['math.diag', 'en.diag']]]) {
+    const progress = emptyProgress(packId, startedAt, 'Asia/Shanghai');
+    progress.lessons['math.hs.s02'] = { position: 50 };
+    progress.lessons['math.calc-up.s01'] = { position: 70, positionPackId: index.packId };
+    for (const owner of owners) {
+      const attempt = { ...up(owner), packId };
+      progress.attempts[attempt.id] = attempt;
+      assert.equal(compatibleAttemptPack(index, collections.get(owner), attempt), true);
+    }
+    assert.deepEqual(decodeProgress(JSON.stringify(progress), index), progress);
+  }
+  assert.equal(compatibleAttemptPack(index, collections.get('cs.diag'), { packId: prePilot.mathEnglishPackId }), false);
 });
 
 function gradedMark(max2, score2, choice = false) {

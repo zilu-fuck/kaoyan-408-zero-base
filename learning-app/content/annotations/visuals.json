@@ -6,7 +6,7 @@
       "summary": "沿圆周移动点，把横坐标投到余弦、纵坐标投到正弦；再看弧度怎样跟着角度走。",
       "formula": "150°＝5π/6，sin＝1/2，cos＝−√3/2；90° 时 tan 无定义。",
       "scope": "math",
-      "lectures": [{"documentId":"math.hs","line":80,"lessonId":"math.hs.s04"}],
+      "lectures": [{"documentId":"math.hs","line":299,"lessonId":"math.hs.s04"}],
       "questions": [{"questionId":"math.l0.q12","source":{"documentId":"math.l0","line":98},"review":{"documentId":"math.l0","line":477}}]
     },
     {
@@ -15,7 +15,7 @@
       "summary": "让两个探针从左右分别靠近断点，分清两侧去向与断点上真正取到的值。",
       "formula": "0：左右→1，实点在 4；1：左→2，右→3；2：左→3，右→＋∞。Q4 取 a＝3。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-up","line":28,"lessonId":"math.calc-up.s02"},{"documentId":"math.calc-up","line":48,"lessonId":"math.calc-up.s02"}],
+      "lectures": [{"documentId":"math.calc-up","line":105,"lessonId":"math.calc-up.s02"},{"documentId":"math.calc-up","line":155,"lessonId":"math.calc-up.s02"}],
       "questions": [{"questionId":"math.l1.q4","source":{"documentId":"math.l1","line":34},"review":{"documentId":"math.l1","line":313}}]
     },
     {
@@ -24,7 +24,7 @@
       "summary": "看曲线上两点的横移、纵移和斜率，逐渐缩短横移直至只剩切线的方向。",
       "formula": "y＝x²：x＝2 时差商 4＋h→4；Q15 在 x＝3 时 6＋h→6。h＝0 时差商分母为零。",
       "scope": "math",
-      "lectures": [{"documentId":"math.hs","line":260,"lessonId":"math.hs.s10"}],
+      "lectures": [{"documentId":"math.hs","line":937,"lessonId":"math.hs.s10"}],
       "questions": [{"questionId":"math.diag.q15","source":{"documentId":"math.diag","line":69},"review":{"documentId":"math.diag","line":360}}]
     },
     {
@@ -33,7 +33,7 @@
       "summary": "把区间切成等宽条，换用左端点或右端点作高度，再区分轴上与轴下的面积。",
       "formula": "[1,3] 上 2x＋1：左和 10−4/n、右和 10＋4/n。Q16 的积分为 3/2，几何面积为 5/2。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-up","line":240,"lessonId":"math.calc-up.s10"}],
+      "lectures": [{"documentId":"math.calc-up","line":860,"lessonId":"math.calc-up.s10"}],
       "questions": [{"questionId":"math.l1.q13","source":{"documentId":"math.l1","line":106},"review":{"documentId":"math.l1","line":503}},{"questionId":"math.l1.q16","source":{"documentId":"math.l1","line":130},"review":{"documentId":"math.l1","line":566}}]
     },
     {
@@ -42,7 +42,7 @@
       "summary": "把两条曲线之间的竖条绕 x 轴旋转，比较内外半径并读出圆环截面积。",
       "formula": "r外＝2x，r内＝x²；x＝1 时截面积 3π；面积 4/3，旋转体体积 64π/15。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-up","line":265,"lessonId":"math.calc-up.s11"}],
+      "lectures": [{"documentId":"math.calc-up","line":969,"lessonId":"math.calc-up.s11"}],
       "questions": [{"questionId":"math.mock.301.q17","source":{"documentId":"math.mock.301","line":151},"review":{"documentId":"math.mock.301.review","line":295}}]
     },
     {
@@ -114,7 +114,7 @@
       "summary": "识别眼前的条件，每次只选下一步；从终点对回原题完整演算。",
       "formula": "Q1 平方差约分→6；Q14 换元、Q15 分部；数二 Q22 化到 az＝b−3。",
       "scope": "math",
-      "lectures": [{"documentId":"math.calc-up","line":90,"lessonId":"math.calc-up.s04"},{"documentId":"math.calc-up","line":215,"lessonId":"math.calc-up.s09"},{"documentId":"math.linear","line":67,"lessonId":"math.linear.s03"},{"documentId":"math.linear","line":127,"lessonId":"math.linear.s05"}],
+      "lectures": [{"documentId":"math.calc-up","line":251,"lessonId":"math.calc-up.s04"},{"documentId":"math.calc-up","line":767,"lessonId":"math.calc-up.s09"},{"documentId":"math.linear","line":67,"lessonId":"math.linear.s03"},{"documentId":"math.linear","line":127,"lessonId":"math.linear.s05"}],
       "questions": [{"questionId":"math.l1.q1","source":{"documentId":"math.l1","line":10},"review":{"documentId":"math.l1","line":252}},{"questionId":"math.l1.q14","source":{"documentId":"math.l1","line":114},"review":{"documentId":"math.l1","line":524}},{"questionId":"math.l1.q15","source":{"documentId":"math.l1","line":122},"review":{"documentId":"math.l1","line":545}},{"questionId":"math.mock.302.q22","source":{"documentId":"math.mock.302","line":169},"review":{"documentId":"math.mock.302.review","line":408}}]
     },
     {

@@ -21,6 +21,7 @@ export type CsVisualId =
   | 'cs-cpu-scheduling-pv' | 'cs-page-replacement' | 'cs-cidr-routing' | 'cs-tcp-congestion'
 
 export interface CsSourceAnchor { documentId: string; line: number }
+export type PointerScene = 'list' | 'variable'
 export interface CsVisualEntry {
   id: CsVisualId
   title: string
@@ -34,6 +35,8 @@ export interface CsLabContext {
   lessonId?: string
   questionId?: string
   source?: CsSourceAnchor
+  pointerScene?: PointerScene
+  onPointerSceneChange?: (scene: PointerScene) => void
 }
 
 export const csVisuals: readonly CsVisualEntry[] = annotations.cs as CsVisualEntry[]
@@ -53,8 +56,9 @@ export const csLabComponents: Readonly<Record<CsVisualId, ComponentType<CsLabCon
   'cs-tcp-congestion': CsTcpCongestion,
 }
 
-export function CsVisualSlots({ lessonId, questionId, documentId, line, visualId, phase }: {
+export function CsVisualSlots({ lessonId, questionId, documentId, line, visualId, phase, pointerScene, onPointerSceneChange }: {
   lessonId?: string; questionId?: string; documentId?: string; line?: number; visualId?: string; phase?: CsLabContext['phase']
+  pointerScene?: PointerScene; onPointerSceneChange?: CsLabContext['onPointerSceneChange']
 }) {
   const mode = phase ?? (questionId ? 'review' : 'lesson')
   const matches = csVisuals.flatMap(entry => {
@@ -72,6 +76,6 @@ export function CsVisualSlots({ lessonId, questionId, documentId, line, visualId
     const Lab = csLabComponents[entry.id]
     return createElement('div', { key: `${entry.id}:${lessonId ?? questionId ?? ''}`,
       id: 'lab-' + entry.id, className: 'cs-lab-slot', tabIndex: -1, 'data-cs-lab': entry.id },
-      createElement(Lab, { entry, phase: mode, lessonId, questionId, source }))
+      createElement(Lab, { entry, phase: mode, lessonId, questionId, source, pointerScene, onPointerSceneChange }))
   }))
 }

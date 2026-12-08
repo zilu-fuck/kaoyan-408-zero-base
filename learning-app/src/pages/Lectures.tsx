@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode, RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { usePack } from '../data';
-import { FourStepLesson, SourceHtml } from '../reader';
-import type { LessonStep } from '../reader';
+import { FourStepLesson, ReadingModeControl, SourceHtml } from '../reader';
+import { groupLessonBlocks, standaloneLessonLabel } from '../reader/lesson-groups';
+import type { LessonBlock, LessonStep } from '../reader/lesson-groups';
+import { isLegacyLineVersion, isPilotLecture, remapLessonLine } from '../reader/lesson-lines';
 import { inScope } from '../types';
 import type { ChartData, DocumentLink, LessonLink, PageProps, Scope } from '../types';
-import { labHref, mathVisuals, MathVisualSlots } from '../visuals/math/registry';
-import type { MathVisualId } from '../visuals/math/registry';
+import { mathVisuals, MathVisualSlots } from '../visuals/math/registry';
 import { EssayFigure } from '../visuals/essays';
-import { CsVisualSlots } from '../visuals/cs/registry';
+import { csVisuals, CsVisualSlots } from '../visuals/cs/registry';
+import type { PointerScene } from '../visuals/cs/registry';
 import { useTutor, useTutorPageContext } from '../tutor/context';
 import { TUTOR_PROMPTS } from '../tutor/types';
 import type { TutorPageContext } from '../tutor/types';
 
-type LessonBlock = { line: number; html: string; step: LessonStep | 'extra' };
 type LectureFigure = { id: string; chart?: ChartData; line: number; isMath?: boolean; isCs?: boolean };
 type Lesson = Pick<LessonLink, 'id' | 'title' | 'line' | 'scope'> & Record<LessonStep, string> & {
   extra?: string;
@@ -23,9 +25,10 @@ type Lesson = Pick<LessonLink, 'id' | 'title' | 'line' | 'scope'> & Record<Lesso
 type LecturePack = { id: string; title: string; html: string; lessons: Lesson[] };
 
 const scopeLabels: Partial<Record<Scope, string>> = { '301': '数一', '302': '数二', '201': '英一', '204': '英二' };
+const sharedScopes = { math: '数一／数二', english: '英一／英二', cs: '408', all: '通用' } as const;
 
-function lectureHref(doc: string, lesson?: string, line?: number) {
-  return `#/lectures/${doc}${lesson ? `/${lesson}` : ''}${line ? `/l${line}` : ''}`;
+function lectureHref(doc: string, lesson?: string, line?: number, packId?: string) {
+  return `#/lectures/${doc}${lesson ? `/${lesson}` : ''}${line ? `/l${line}${packId ? `?pack=${packId}` : ''}` : ''}`;
 }
 
 function sourceHref(doc: string, line?: number) {
@@ -33,77 +36,149 @@ function sourceHref(doc: string, line?: number) {
 }
 
 function measurePosition(container: HTMLElement) {
-  const points = [...container.querySelectorAll<HTMLElement>('[data-lesson-line]')];
-  const visible = points.findLast(point => point.getBoundingClientRect().top <= 140);
-  return Number((visible ?? points[0])?.dataset.lessonLine) || undefined;
+  const visible = [...container.querySelectorAll<HTMLElement>('[data-lesson-line]')].filter(point =>
+    !point.closest('[hidden], details:not([open])') && point.getClientRects().length > 0);
+  const current = visible.findLast(point => point.getBoundingClientRect().top <= 140);
+  return Number((current ?? visible[0])?.dataset.lessonLine) || undefined;
 }
 
-function scrollToLine(container: HTMLElement, line: number, flash: boolean) {
+function findLine(container: HTMLElement, line: number) {
   const exact = container.querySelector<HTMLElement>(`[id="l${line}"]`);
-  const blocks = [...container.querySelectorAll<HTMLElement>('[data-lesson-line], [data-line], [id^="l"]')];
-  const previous = blocks.findLast(block => {
-    const number = Number(block.dataset.lessonLine || block.dataset.line || block.id.slice(1));
-    return Number.isFinite(number) && number <= line;
-  });
-  const target = exact ?? previous;
-  if (!target) return;
-  target.scrollIntoView({ block: 'start' });
+  if (exact) return exact;
+  const blocks = container.querySelectorAll<HTMLElement>('[data-lesson-line], [data-line]');
+  let previous: HTMLElement | undefined;
+  let closest = 0;
+  for (const block of blocks) {
+    const number = Number(block.dataset.lessonLine ?? block.dataset.line);
+    if (number > closest && number <= line) {
+      previous = block;
+      closest = number;
+    }
+  }
+  return previous;
+}
+
+function scrollToTarget(target: HTMLElement, flash = false) {
+  target.scrollIntoView({ block: 'start', behavior: 'instant' });
   if (!flash) return;
   target.classList.add('source-current-line');
   return () => target.classList.remove('source-current-line');
 }
 
-function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: PageProps, lesson?: Lesson, jump?: number) {
-  const { update, progress } = page;
-  const lessonId = lesson?.id;
-  const startingLine = lesson?.line;
-  const latest = useRef(progress.lessons);
-  latest.current = progress.lessons;
-  const visit = useRef('');
+function revealCount(target: HTMLElement) {
+  return Number(target.closest<HTMLElement>('[data-reveal-through]')?.dataset.revealThrough ?? 0);
+}
+
+function storedLessonLine(lesson: Lesson, progress: PageProps['progress']) {
+  const mark = progress.lessons[lesson.id];
+  const line = mark?.position;
+  if (line === undefined || !isLegacyLineVersion(mark.positionPackId ?? progress.packId)) return line;
+  return remapLessonLine(lesson, line);
+}
+
+function useLessonPosition(container: RefObject<HTMLDivElement | null>, page: PageProps, lesson: Lesson,
+  jump: number | undefined, linePack: string | undefined, lab: string | undefined, questionId: string | undefined,
+  revealThrough: (count: number) => void) {
+  const { update, progress, index } = page;
+  const { id: lessonId, line: startingLine } = lesson;
+  const latest = useRef(progress);
+  latest.current = progress;
+  const moving = useRef(false);
+  const printing = useRef(false);
+  const pilot = isPilotLecture(lessonId.slice(0, lessonId.lastIndexOf('.')));
+
+  useLayoutEffect(() => {
+    const content = container.current;
+    if (!content) return;
+    const line = jump === undefined ? storedLessonLine(lesson, latest.current)
+      : isLegacyLineVersion(linePack) ? remapLessonLine(lesson, jump) : jump;
+    const labTarget = lab ? content.querySelector<HTMLElement>(`[id="lab-${lab}"]`) : null;
+    const target = labTarget ?? (line !== undefined && (line !== startingLine || jump !== undefined) ? findLine(content, line) : undefined);
+    moving.current = true;
+    if (target) {
+      revealThrough(revealCount(target));
+      const details = target.closest('details');
+      if (details) details.open = true;
+    }
+    let unmark: (() => void) | undefined;
+    const frame = requestAnimationFrame(() => {
+      moving.current = false;
+      if (target) {
+        if (labTarget) labTarget.focus({ preventScroll: true });
+        unmark = scrollToTarget(target, !labTarget && jump !== undefined);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    });
+    return () => { cancelAnimationFrame(frame); unmark?.(); };
+  }, [container, lesson, startingLine, jump, linePack, lab, questionId, revealThrough]);
 
   useEffect(() => {
     const content = container.current;
     if (!content) return;
-    const position = lessonId ? latest.current[lessonId]?.position : undefined;
-    const target = jump ?? position;
-    if (target && target !== startingLine) return scrollToLine(content, target, jump !== undefined);
-    if (jump && target) return scrollToLine(content, target, true);
-    window.scrollTo({ top: 0 });
-  }, [container, lessonId, startingLine, jump]);
-
-  useEffect(() => {
-    const content = container.current;
-    if (!content || !lessonId || !startingLine) return;
-    if (visit.current !== lessonId) {
-      visit.current = lessonId;
-      void update(draft => {
-        const current = draft.lessons[lessonId] ??= { position: startingLine };
-        current.visitedAt = Date.now();
-      });
-    }
+    void update(draft => {
+      const current = draft.lessons[lessonId] ??= {};
+      if (current.position === undefined) {
+        current.position = startingLine;
+        if (pilot && draft.packId !== index.packId) current.positionPackId = index.packId;
+      }
+      current.visitedAt = Date.now();
+    });
     let timer: number | undefined;
     let pending: number | undefined;
     const save = () => {
       const line = pending;
       pending = undefined;
-      if (line === undefined || line === latest.current[lessonId]?.position) return;
+      if (line === undefined) return;
+      const saved = latest.current.lessons[lessonId];
+      const needsVersion = pilot && (saved?.positionPackId ?? latest.current.packId) !== index.packId;
+      if (line === saved?.position && !needsVersion) return;
       void update(draft => {
         const current = draft.lessons[lessonId] ??= {};
         current.position = line;
+        if (pilot) {
+          if (draft.packId === index.packId) delete current.positionPackId;
+          else current.positionPackId = index.packId;
+        }
       });
     };
     const read = () => {
+      if (moving.current || printing.current) return;
       pending = measurePosition(content);
       window.clearTimeout(timer);
       timer = window.setTimeout(save, 350);
     };
+    let printState: { top: number; left: number; details: HTMLDetailsElement[] } | undefined;
+    let afterPrintFrame = 0;
+    const beforePrint = () => {
+      if (printState) return;
+      const details = [...content.querySelectorAll<HTMLDetailsElement>('details:not([open])')];
+      printState = { top: window.scrollY, left: window.scrollX, details };
+      printing.current = true;
+      window.clearTimeout(timer);
+      save();
+      details.forEach(detail => { detail.open = true; });
+    };
+    const afterPrint = () => {
+      if (!printState) return;
+      const { details, left, top } = printState;
+      printState = undefined;
+      details.forEach(detail => { detail.open = false; });
+      window.scrollTo({ left, top, behavior: 'instant' });
+      afterPrintFrame = requestAnimationFrame(() => { printing.current = false; });
+    };
+    window.addEventListener('beforeprint', beforePrint);
+    window.addEventListener('afterprint', afterPrint);
     window.addEventListener('scroll', read, { passive: true });
     return () => {
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
       window.removeEventListener('scroll', read);
+      cancelAnimationFrame(afterPrintFrame);
       window.clearTimeout(timer);
       save();
     };
-  }, [container, lessonId, startingLine, update]);
+  }, [container, lessonId, startingLine, update, index.packId, pilot]);
 }
 
 function LessonMenu({ page, documentId, lessonId, close }: { page: PageProps; documentId: string; lessonId?: string; close: () => void }) {
@@ -183,11 +258,22 @@ function FormulaWall({ data, page }: { data: LecturePack; page: PageProps }) {
   </div>;
 }
 
-function LessonContent({ data, lesson, page, line, lab, questionId }: {
-  data: LecturePack; lesson: Lesson; page: PageProps; line?: number; lab?: MathVisualId; questionId?: string;
+function LessonContent({ data, lesson, page, line, linePack, lab, questionId, focusControl }: {
+  data: LecturePack; lesson: Lesson; page: PageProps; line?: number; linePack?: string; lab?: string; questionId?: string;
+  focusControl: ReactNode;
 }) {
   const content = useRef<HTMLDivElement>(null);
-  useLessonPosition(content, page, lesson, line);
+  const nativeFind = useMemo(() => {
+    const element = document.createElement('div');
+    element.setAttribute('hidden', 'until-found');
+    return element.hidden === 'until-found';
+  }, []);
+  const reference = data.id === 'cs.ref' || data.id === 'math.formulas';
+  const [full, setFull] = useState(!nativeFind || reference);
+  const [revealed, setRevealed] = useState(0);
+  const [pointerScene, setPointerScene] = useState<PointerScene>('list');
+  const revealThrough = useCallback((count: number) => setRevealed(current => Math.max(current, count)), []);
+  useLessonPosition(content, page, lesson, line, linePack, lab, questionId, revealThrough);
   const { progress, update, index } = page;
   const { openTutor } = useTutor();
   const tutorPage = useMemo<TutorPageContext>(() => ({
@@ -202,27 +288,40 @@ function LessonContent({ data, lesson, page, line, lab, questionId }: {
     const now = Date.now();
     void update(draft => { (draft.labVisits ??= {})[id] ??= now; });
   }, [update]);
-  useEffect(() => {
-    if (!lab) return;
-    const id = requestAnimationFrame(() => {
-      const target = document.getElementById(`lab-${lab}`);
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: 'start' });
-    });
-    return () => cancelAnimationFrame(id);
-  }, [lab, questionId, lesson.id]);
+  useLayoutEffect(() => {
+    const node = content.current;
+    if (!node) return;
+    const beforeMatch = (event: Event) => {
+      if (!(event.target instanceof HTMLElement)) return;
+      const count = revealCount(event.target);
+      if (count) flushSync(() => revealThrough(count));
+    };
+    const find = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') flushSync(() => setFull(true));
+    };
+    node.addEventListener('beforematch', beforeMatch, true);
+    if (!nativeFind) window.addEventListener('keydown', find);
+    return () => {
+      node.removeEventListener('beforematch', beforeMatch, true);
+      if (!nativeFind) window.removeEventListener('keydown', find);
+    };
+  }, [nativeFind, revealThrough]);
   const mark = progress.lessons[lesson.id];
-  const sections = lesson.sections ?? [];
+  const sections = useMemo(() => lesson.sections ?? [], [lesson.sections]);
+  const groups = useMemo(() => groupLessonBlocks(sections.length ? sections : [
+    { step: 'steps', line: lesson.line, html: lesson.steps },
+    { step: 'example', line: lesson.line, html: lesson.example },
+  ]), [lesson, sections]);
   const related = index.collections.filter(collection => !collection.code && inScope(collection.scope, progress.settings)).flatMap(collection =>
     collection.questions.filter(question => inScope(question.scope, progress.settings) && question.remediate.includes(lesson.id))
       .map(question => ({ collection, question })),
   ).slice(0, 3);
   const next = index.lessons.filter(entry => entry.doc === data.id && entry.line > lesson.line && inScope(entry.scope, progress.settings))[0];
-  const topic = scopeLabels[lesson.scope];
-  // Keep a single mounted lab per lesson, using the closer of the original
-  // section heading and its worked example when both are annotated.
+  const topic = scopeLabels[lesson.scope] ?? sharedScopes[lesson.scope as keyof typeof sharedScopes];
+  // A lab can have two source references. Keep one interactive copy, with its most specific reference.
   const figures = [...new Map(lesson.figures?.map(figure => [figure.id, figure])).values()];
-  const mounts = figures.map(figure => {
+  const earlyFigures = figures.filter(figure => figure.isCs || figure.isMath);
+  const mounts = figures.filter(figure => !figure.isCs && !figure.isMath).map(figure => {
     const block = figure.line <= lesson.line
       ? sections.findLast(section => section.step === 'steps')
       : sections.findLast(section => section.line <= figure.line);
@@ -231,21 +330,51 @@ function LessonContent({ data, lesson, page, line, lab, questionId }: {
 
   function figureAt({ figure }: { figure: LectureFigure }) {
     const preset = figure.id === lab ? questionId : undefined;
+    const pointerIntro = lesson.id === 'cs.pre.pre04' && figure.id === 'cs-pointers';
     if (figure.isCs) return <CsVisualSlots key={figure.id} visualId={figure.id} lessonId={lesson.id}
-      documentId={data.id} line={figure.line} />;
+      documentId={data.id} line={figure.line} questionId={preset}
+      pointerScene={pointerIntro ? pointerScene : undefined} onPointerSceneChange={pointerIntro ? setPointerScene : undefined} />;
     if (figure.isMath) return <MathVisualSlots key={figure.id} visualId={figure.id} lessonId={lesson.id}
       documentId={data.id} line={figure.line} phase={preset ? 'review' : 'lesson'} questionId={preset}
       onReviewPreset={recordLabPreset} />;
     return <EssayFigure key={figure.id} id={figure.id} chart={figure.chart} inline />;
   }
 
+  function sourceBlock(section: LessonBlock) {
+    const heading = standaloneLessonLabel(section.html);
+    return <div className={heading ? 'lesson-block lesson-block-heading' : 'lesson-block'}
+      data-lesson-line={section.line} key={`${section.step}-${section.line}`}>
+      <SourceHtml html={section.html} />
+      {mounts.filter(item => item.line === section.line).map(figureAt)}
+    </div>;
+  }
+
   function block(step: LessonBlock['step'], html = '') {
     const blocks = sections.filter(section => section.step === step);
     if (!blocks.length) return <SourceHtml html={html} />;
-    return blocks.map((section, i) => <div className="lesson-block" data-lesson-line={section.line} key={`${section.line}-${i}`}>
-      <SourceHtml html={section.html} />
-      {mounts.filter(item => item.line === section.line).map(figureAt)}
-    </div>);
+    return blocks.map(sourceBlock);
+  }
+
+  function focusSection(id: string) {
+    const target = content.current?.querySelector<HTMLElement>(`[id="${id}"]`);
+    target?.focus({ preventScroll: true });
+    if (target) scrollToTarget(target);
+  }
+
+  function advance(count: number) {
+    flushSync(() => setRevealed(count));
+    focusSection(count ? `lesson-group-${count}` : 'lesson-brief');
+  }
+
+  function expand() {
+    flushSync(() => setFull(true));
+    focusSection(`lesson-group-${revealed + 1}`);
+  }
+
+  function changeMode(showFull: boolean) {
+    if (showFull === full) return;
+    flushSync(() => setFull(showFull));
+    if (!showFull && revealed > 0) focusSection(`lesson-group-${revealed}`);
   }
 
   function note(action: 'readAt' | 'masteredAt') {
@@ -256,32 +385,44 @@ function LessonContent({ data, lesson, page, line, lab, questionId }: {
     });
   }
 
-  return <div className="lecture-content" ref={content} key={lesson.id}>
-    <header className="lecture-heading page-heading" data-lesson-line={lesson.line}>
+  const firstExample = groups.findIndex(group => group.kind !== 'steps');
+  const position = storedLessonLine(lesson, progress);
+  return <div className="lecture-content" ref={content}>
+    <header className="lecture-heading page-heading" id={`l${lesson.line}`} data-lesson-line={lesson.line}>
       <div className="cluster">
         <a className="text-link lecture-book-name" href={sourceHref(data.id, lesson.line)}>{data.title}</a>
-        {topic && <span className="chip">{topic}</span>}
+        <span className="chip">{topic}</span>
       </div>
-      <div className="section-bar lecture-title-actions">
-        <h1>{lesson.title}</h1>
-        <button type="button" className="tutor-page-button no-print" onClick={() => openTutor(TUTOR_PROMPTS.explain)}>
-          这节吃力？问老师
-        </button>
+      <h1>{lesson.title}</h1>
+      <div className="lecture-title-actions no-print">
+        {!reference && <ReadingModeControl full={full} onChange={changeMode} />}
+        {focusControl}
       </div>
+      {full && !reference && <nav aria-label="本节直达" className="lesson-quick-links no-print">
+        {groups[0]?.kind === 'steps' && <button type="button" onClick={() => focusSection('lesson-group-1')}>公式与步骤</button>}
+        {firstExample >= 0 && <button type="button" onClick={() => focusSection(`lesson-group-${firstExample + 1}`)}>例题</button>}
+      </nav>}
     </header>
-    <FourStepLesson intro={block('extra', lesson.extra)} sections={{
-      brief: block('brief', lesson.brief), examWeight: block('examWeight', lesson.examWeight),
-      steps: block('steps', lesson.steps), example: block('example', lesson.example),
-    }} />
+    <FourStepLesson intro={block('extra', lesson.extra)} exam={block('examWeight', lesson.examWeight)} examHtml={lesson.examWeight}
+      brief={block('brief', lesson.brief)} groups={groups} revealed={revealed} full={full} nativeFind={nativeFind}
+      renderBlock={sourceBlock} onAdvance={advance} onExpand={expand} visuals={earlyFigures.length > 0 && <div className="lesson-visuals">
+        {lesson.id === 'cs.pre.pre04' && <button type="button" className="no-print" aria-controls="lab-cs-pointers" onClick={() => {
+          flushSync(() => setPointerScene('variable'));
+          focusSection('lab-cs-pointers');
+        }}>看变量与地址</button>}
+        {earlyFigures.map(figure => figureAt({ figure }))}
+      </div>} />
     {mounts.filter(item => item.line === undefined).map(figureAt)}
-    <footer className="card lesson-actions stack">
+    <footer className="card lesson-actions stack no-print">
       <div className="cluster">
         <button type="button" aria-pressed={Boolean(mark?.readAt)} onClick={() => note('readAt')}>{mark?.readAt ? '✓ 已读完' : '标为读完'}</button>
         <button type="button" aria-pressed={Boolean(mark?.masteredAt)} onClick={() => note('masteredAt')}>{mark?.masteredAt ? '✓ 已掌握' : '标为已掌握'}</button>
+        <button type="button" className="tutor-page-button" onClick={() => openTutor(TUTOR_PROMPTS.explain)}>这节吃力？问老师</button>
         <a className="text-link" href={sourceHref(data.id, lesson.line)}>回原稿第 {lesson.line} 行</a>
       </div>
       {related.length > 0 && <div className="lesson-exercises"><h2>做一道同类题</h2><ul>{related.map(({ collection, question }) => {
-        const comeback = lab ? labHref(lab, questionId) : lectureHref(data.id, lesson.id, mark?.position);
+        const comeback = lab ? `#/lectures/lab/${lab}${questionId ? `/${questionId}` : ''}`
+          : lectureHref(data.id, lesson.id, position, isPilotLecture(data.id) ? index.packId : undefined);
         return <li key={question.id}><a className="text-link" href={`#/practice/${collection.id}/${question.id}?return=${encodeURIComponent(comeback)}`}>
           {collection.title} · {question.label} →
         </a></li>;
@@ -294,7 +435,8 @@ function LessonContent({ data, lesson, page, line, lab, questionId }: {
 function RawReader({ pack, line }: { pack: LecturePack; line?: number }) {
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (line && content.current) return scrollToLine(content.current, line, true);
+    const target = line && content.current ? findLine(content.current, line) : undefined;
+    if (target) return scrollToTarget(target, true);
     window.scrollTo({ top: 0 });
   }, [line, pack.id]);
   return <div ref={content} className="card raw-doc"><SourceHtml html={pack.html} /></div>;
@@ -306,7 +448,7 @@ export default function Lectures(page: PageProps) {
   const [focusReading, setFocusReading] = useState(false);
   const [mode, first, second, third] = segments;
   const source = mode === 'source';
-  const lab = mode === 'lab' ? mathVisuals.find(visual => visual.id === first) : undefined;
+  const lab = mode === 'lab' ? [...mathVisuals, ...csVisuals].find(visual => visual.id === first) : undefined;
   const labLesson = lab?.lectures[0]?.lessonId;
   const questionId = lab?.questions.find(question => question.questionId === second)?.questionId;
   const requested = index.lessons.find(lesson => lesson.id === (labLesson ?? mode));
@@ -322,6 +464,13 @@ export default function Lectures(page: PageProps) {
   const lesson = !source && !formulaWall ? chosen ?? pack?.lessons.find(lesson => inScope(lesson.scope, progress.settings)) ?? pack?.lessons[0] : undefined;
   const lineArg = [third, second, first].find(value => value && /^l?\d+$/iu.test(value));
   const line = lineArg ? Number(lineArg.replace(/^l/iu, '')) : undefined;
+  const queryPack = new URLSearchParams(window.location.hash.split('?')[1]).get('pack');
+  const linePack = queryPack && /^[0-9a-f]{64}$/u.test(queryPack) ? queryPack : undefined;
+  const focusControl = <div className="lecture-focus-control no-print">
+    <button type="button" aria-expanded={!focusReading} aria-controls="lecture-outline" onClick={() => setFocusReading(value => !value)}>
+      专注阅读（{focusReading ? '展开目录' : '收起目录'}）
+    </button>
+  </div>;
 
   return <div className={'lecture-layout' + (focusReading ? ' lecture-focused' : '')}>
     <aside className="sidebar lecture-sidebar">
@@ -333,16 +482,13 @@ export default function Lectures(page: PageProps) {
       </div>
     </aside>
     <div className="lecture-main">
-      <div className="lecture-focus-control no-print">
-        <button type="button" aria-expanded={!focusReading} aria-controls="lecture-outline" onClick={() => setFocusReading(value => !value)}>
-          专注阅读（{focusReading ? '展开目录' : '收起目录'}）
-        </button>
-      </div>
+      {!lesson && focusControl}
       {!doc ? <section className="empty-state"><h1>找不到这份讲义</h1><a href="#/lectures">返回讲义馆</a></section>
         : error ? <div className="empty-state" role="alert"><p>{error}</p><button type="button" onClick={retry}>重试</button></div>
         : !pack ? <p role="status">正在打开讲义…</p>
         : formulaWall ? <FormulaWall data={pack} page={page} />
-        : lesson ? <LessonContent data={pack} lesson={lesson} page={page} line={line} lab={lab?.id} questionId={questionId} />
+        : lesson ? <LessonContent key={lesson.id} data={pack} lesson={lesson} page={page} line={line}
+          linePack={linePack} lab={lab?.id} questionId={questionId} focusControl={focusControl} />
         : <RawReader pack={pack} line={line} />}
     </div>
   </div>;

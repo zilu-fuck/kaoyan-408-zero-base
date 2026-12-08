@@ -1,4 +1,4 @@
-import { tutorIndexTerms } from '../../src/tutor/retrieval.ts';
+import { formulaKeys, tutorIndexTerms } from '../../src/tutor/retrieval.ts';
 import { searchTextBlocks, searchTextOf, textOf } from './markdown.mjs';
 
 const mathOrText = /\$(?:\\.|[^$\\])+\$|[^$]+|\$/gu;
@@ -37,9 +37,13 @@ function sectionExcerpt(blocks, max, terms) {
   const sentences = blocks.flatMap(units).filter(Boolean);
   const ranked = sentences.map((sentence, index) => {
     const lower = sentence.toLowerCase();
+    const formulas = formulaKeys(sentence);
+    const equation = formulas.length === 1 && sentence.startsWith('$') && sentence.endsWith('$') && formulas[0].includes('=');
+    const topicFormula = terms.some(term => /^[a-z][a-z0-9]{3,}$/u.test(term) && formulas.some(formula => formula.includes(term)));
+    // Rewritten lessons place equations on their own lines, away from the sentence that names the method.
     const score = (index === 0 ? 4 : 0)
       + terms.filter(term => lower.includes(term)).length * 2
-      + Number(sentence.includes('$'));
+      + Number(formulas.length > 0) + Number(equation) * 4 + Number(topicFormula) * 6;
     return { sentence, index, score };
   }).sort((a, b) => b.score - a.score || a.index - b.index);
   const selected = [];
@@ -78,7 +82,7 @@ export function compileSearchIndex(sources, model, lessons, collections, worksho
     });
   }
 
-  const sections = [['brief', 96], ['examWeight', 105], ['steps', 460], ['example', 190]];
+  const sections = [['brief', 96], ['examWeight', 105], ['steps', 560], ['example', 235]];
   for (const lesson of lessons) {
     const source = sources.get(lesson.doc);
     const record = model.records.get(lesson.id);

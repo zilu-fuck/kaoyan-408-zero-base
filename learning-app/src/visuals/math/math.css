@@ -100,8 +100,7 @@
   border-radius: .34rem;
   padding: .4rem .65rem;
 }
-.lab-formula { padding: .24rem .15rem; overflow-x: auto; overflow-y: hidden; }
-.lab-formula .katex { white-space: nowrap; }
+.lab-formula { padding-inline: .15rem; }
 .lab-summary { margin: 0; color: var(--lab-ink); overflow-wrap: anywhere; }
 .lab-links:empty { display: none; }
 .lab-links a { display: inline-flex; align-items: center; }

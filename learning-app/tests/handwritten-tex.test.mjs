@@ -133,13 +133,13 @@ const annotation = /<annotation encoding="application\/x-tex">([^<]*)<\/annotati
 const displayWrapper = /^<div class="math-scroll"[^>]*>([\s\S]*)<\/div>$/u;
 const sourceAnnotation = html => html.match(annotation)?.[1].replaceAll('&#39;', '&#x27;').replaceAll('\r\n', '\n');
 
-test('compiled corpus renders 5,146 formulas and replaces every mathematical slash', t => {
+test('compiled corpus renders 5,967 formulas and replaces every mathematical slash', t => {
   const pack = JSON.parse(readFileSync(new URL('../generated/pack.json', import.meta.url), 'utf8'));
   const documents = new Map(pack.documents.map(document => [document.id, document.raw]));
   const fragments = new Map(pack.fragments.map(fragment => [fragment.id, fragment]));
   const formulas = pack.records.filter(record => record.kind === 'formula');
-  assert.equal(formulas.length, 5146);
-  assert.equal(formulas.filter(formula => formula.scope === 'cs').length, 1093);
+  assert.equal(formulas.length, 5967);
+  assert.equal(formulas.filter(formula => formula.scope === 'cs').length, 1104);
   const legacy = { upgraded: 0, changedFormulas: 0 };
   const cs = { upgraded: 0, changedFormulas: 0 };
 
@@ -171,7 +171,7 @@ test('compiled corpus renders 5,146 formulas and replaces every mathematical sla
     }
   }
 
-  assert.deepEqual(legacy, { upgraded: 857, changedFormulas: 580 });
-  t.diagnostic('5146/5146 KaTeX formulas, 0 render errors, 0 remaining mathematical slashes. '
+  assert.deepEqual(legacy, { upgraded: 806, changedFormulas: 573 });
+  t.diagnostic('5967/5967 KaTeX formulas, 0 render errors, 0 remaining mathematical slashes. '
     + (legacy.upgraded + cs.upgraded) + ' slash fractions in ' + (legacy.changedFormulas + cs.changedFormulas) + ' formulas became stacked fractions.');
 });

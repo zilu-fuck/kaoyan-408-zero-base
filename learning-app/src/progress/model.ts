@@ -1,4 +1,6 @@
 import validator from '../../generated/progress-validator.mjs'
+import manifest from '../../content/manifest.json' with { type: 'json' }
+import prePilot from '../../content/pilot-legacy-lines.json' with { type: 'json' }
 import type { Attempt, Collection, Mistake, Progress, StudyIndex } from '../types/index.ts'
 import { addDays, localDay } from './calendar.ts'
 
@@ -29,12 +31,18 @@ function dayExists(day: string) {
   return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().startsWith(day)
 }
 
+export function compatibleFullPack(active: string, stored: string) {
+  return stored === active || (active === manifest.packId && stored === prePilot.fullPackId)
+}
+
 export function compatibleAttemptPack(
   index: Pick<StudyIndex, 'packId' | 'previousPackId'>,
   collection: Pick<Collection, 'subject'>,
   attempt: Pick<Attempt, 'packId'>,
 ) {
-  return attempt.packId === index.packId || (collection.subject !== 'cs' && attempt.packId === index.previousPackId)
+  if (compatibleFullPack(index.packId, attempt.packId)) return true
+  if (collection.subject === 'cs') return false
+  return attempt.packId === index.previousPackId || (index.packId === manifest.packId && attempt.packId === prePilot.mathEnglishPackId)
 }
 
 export function validateProgress(value: unknown, index: StudyIndex): Progress {
@@ -51,7 +59,7 @@ export function validateProgress(value: unknown, index: StudyIndex): Progress {
 
   for (const [id, attempt] of Object.entries(progress.attempts)) {
     const collection = collections.get(attempt.owner)
-    const belongsToPack = collection ? compatibleAttemptPack(index, collection, attempt) : attempt.packId === index.packId
+    const belongsToPack = collection ? compatibleAttemptPack(index, collection, attempt) : compatibleFullPack(index.packId, attempt.packId)
     const timed = attempt.deadlineAt !== null
     ensure(id === attempt.id, '答卷编号不一致')
     ensure(!belongsToPack || collection, '答卷引用了未知试卷或关卡')

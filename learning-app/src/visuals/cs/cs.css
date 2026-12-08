@@ -118,7 +118,7 @@
   background: var(--paper);
 }
 .cs-formulas:empty { display: none; }
-.cs-formula { padding: .19rem .1rem; overflow-x: auto; overflow-y: hidden; }
+.cs-formula { padding-inline: .1rem; }
 .cs-formula .katex { white-space: normal; }
 .cs-summary { min-height: 1.6em; margin: 0; overflow-wrap: anywhere; }
 

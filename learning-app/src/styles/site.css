@@ -207,27 +207,26 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.3rem; }
 .month-panel .month-check { padding-block-start: .65rem; }
 .month-details { padding-block-end: .35rem; }
 .lecture-focus-control { display: none; }
-.lecture-title-actions { align-items: center; }
-.lecture-title-actions h1 { margin: 0; }
-
 @media (width > 44rem) {
   .lecture-layout.lecture-focused { grid-template-columns: minmax(0, 1fr); }
   .lecture-focused .lecture-sidebar { display: none; }
   .lecture-focus-control { display: flex; justify-content: flex-end; margin-block-end: .4rem; }
   .lecture-focus-control button { color: var(--muted); font-size: .88rem; }
-  .lecture-focused .lecture-focus-control { max-width: 49rem; margin-inline: auto; }
+  .lecture-focused .lecture-main > .lecture-focus-control { max-width: 44rem; margin-inline: auto; }
 }
 
-.source-html { line-height: 1.75; min-width: 0; overflow-wrap: anywhere; }
+.source-html { line-height: 1.9; min-width: 0; overflow-wrap: anywhere; }
 .source-html[lang='en'], .reading-english { font-family: Georgia, 'Times New Roman', serif; }
+.source-html p { margin-block: 0 1.05em; }
 .source-html > :first-child { margin-block-start: 0; }
 .source-html > :last-child { margin-block-end: 0; }
 .source-html :is(h1, h2, h3, h4, h5, [data-line]) { scroll-margin-top: 1rem; }
 .source-html h1 { font-size: 1.7rem; }
 .source-html h2 { margin-block-start: 1.55rem; }
 .source-html :is(h3, h4, h5) { margin-block-start: 1rem; }
-.source-html :is(ul, ol) { padding-inline-start: 1.3em; }
-.source-html li + li { margin-block-start: .2em; }
+.source-html :is(ul, ol) { margin-block: 0 1.05em; padding-inline-start: 1.3em; }
+.source-html li + li { margin-block-start: .55em; }
+.source-html li > :is(ul, ol) { margin-block: .35em 0; }
 .source-html pre {
   margin-block: .8rem;
   max-width: 100%;
@@ -252,6 +251,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.3rem; }
   margin-block: .8rem;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid var(--line);
   border-radius: .55rem;
 }
@@ -260,7 +260,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.3rem; }
   font-size: .9rem;
   border-collapse: collapse;
   overflow-wrap: normal;
-  line-height: 1.55;
+  line-height: 1.75;
 }
 .source-html :is(td, th), .table-scroll :is(td, th) {
   text-align: left;
@@ -272,30 +272,39 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.3rem; }
 .source-html th, .table-scroll th { background: var(--accent-soft); color: var(--ink); }
 .source-html tbody tr:last-child td, .table-scroll tbody tr:last-child td { border-bottom: 0; }
 .source-html tbody tr:nth-child(even) { background: color-mix(in srgb, var(--paper) 65%, transparent); }
-.source-html .katex-display {
-  padding-block: .3rem;
-  margin-block: .55em;
+.katex:not(.katex-display .katex) { overflow: visible; overflow-wrap: normal; }
+.source-html:has(> .katex .katex-html :is(.mfrac, .op-limits, .large-op)),
+.source-html :is(p, li, td, th):has(.katex:not(.katex-display .katex) .katex-html :is(.mfrac, .op-limits, .large-op)) {
+  line-height: 2.15;
+}
+
+/* One scroll surface around display math. Keep a wide expression's left edge
+   reachable and preserve the centered layout for expressions that fit. */
+:is(.math-scroll, .tutor-math-block, .arcade-math-tex, .lab-formula, .cs-formula),
+.katex-display:not(:is(.math-scroll, .tutor-math-block, .arcade-math-tex, .lab-formula, .cs-formula) .katex-display) {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  max-width: 100%;
+  padding-block: .45em .55em;
+  scrollbar-width: thin;
 }
-.source-html .katex { overflow-wrap: normal; }
-.source-html :is(p, li, td, th):has(.katex-html :is(.mfrac, .op-limits, .large-op)) {
-  line-height: 1.95;
+.katex-display { margin-block: 0; }
+:is(.math-scroll, .tutor-math-block, .arcade-math-tex, .lab-formula, .cs-formula) .katex-display {
+  overflow: visible;
+  padding-block-end: .45em;
 }
-.source-html .katex:not(.katex-display .katex):has(.mfrac, .op-limits, .large-op) {
-  display: inline-block;
-  max-inline-size: 100%;
-  padding-block: .1em;
-  overflow-x: auto;
-  vertical-align: middle;
+.katex-display > .katex {
+  inline-size: max-content;
+  min-inline-size: 100%;
 }
+.math-scroll { margin-block: .45em; }
 .source-html .curriculum-label { color: var(--accent); font-weight: 650; }
 .source-current-line { background: var(--accent-soft); outline: .2rem solid var(--accent-soft); }
 
 .reading-passage { max-width: 76ch; }
 .reading-passage h2 { font-family: var(--serif); }
-.reading-passage .source-html { line-height: 1.74; }
 .reading-passage .reading-paragraph {
   display: grid;
   grid-template-columns: 2.4em minmax(0, 1fr);
@@ -341,4 +350,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.3rem; }
   .page-shell { width: 100%; padding: 0; }
   .card { box-shadow: none; }
   .source-html img, .source-html table, figure { break-inside: avoid; }
+  :is(.math-scroll, .katex-display, .tutor-math-block, .arcade-math-tex, .lab-formula, .cs-formula) {
+    overflow: visible !important;
+    break-inside: avoid;
+  }
+  .katex-display > .katex { inline-size: auto; white-space: normal; }
 }

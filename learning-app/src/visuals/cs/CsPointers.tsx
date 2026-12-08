@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { CsChoice, CsLabShell, CsSvg } from './CsLabShell'
 import { csHex, listInsertionTrace, pointerNodes, pointerVariables, pointerVariableTrace } from './cs-core'
 import type { ListOrder } from './cs-core'
-import type { CsLabContext } from './registry'
+import type { CsLabContext, PointerScene } from './registry'
 
 const modes = [
   { value: 'list', label: '链表插入' },
@@ -70,9 +70,12 @@ function VariableDiagram({ frame }: { frame: typeof variables[number] }) {
 }
 
 export function CsPointers(context: CsLabContext) {
-  const [mode, setMode] = useState<'list' | 'variable'>('list')
+  const [localMode, setMode] = useState<PointerScene>('list')
+  const mode = context.pointerScene ?? localMode
   const [order, setOrder] = useState<ListOrder>('connect-first')
-  const [step, setStep] = useState(0)
+  const [position, setPosition] = useState({ mode, step: 0 })
+  const step = position.mode === mode ? position.step : 0
+  const setStep = (value: number) => setPosition({ mode, step: value })
   const list = listInsertionTrace(order)[step]
   const variable = variables[step]
   const variableOperations = ['初始 p = &x', '执行 *p = 19', '执行 p = &y']
@@ -87,9 +90,13 @@ export function CsPointers(context: CsLabContext) {
 
   return <CsLabShell context={context}
     prompt={mode === 'list' ? '把 S 插到 A 后面时，先动哪根指针才留得住 B 和 C？' : '通过 *p 改了 x 的值，&x 会跟着变吗？'}
-    formula={formula} summary={summary} onStep={() => setStep(value => Math.min(2, value + 1))} stepDisabled={step === 2}
+    formula={formula} summary={summary} onStep={() => setStep(Math.min(2, step + 1))} stepDisabled={step === 2}
     onReset={() => setStep(0)} controls={<>
-      <CsChoice label="指针场景" value={mode} options={modes} onChange={value => { setMode(value); setStep(0) }} />
+      <CsChoice label="指针场景" value={mode} options={modes} onChange={value => {
+        if (context.onPointerSceneChange) context.onPointerSceneChange(value)
+        else setMode(value)
+        setPosition({ mode: value, step: 0 })
+      }} />
       {mode === 'list' && <CsChoice label="链表插入顺序" value={order} options={orders}
         onChange={value => { setOrder(value); setStep(0) }} />}
     </>}>

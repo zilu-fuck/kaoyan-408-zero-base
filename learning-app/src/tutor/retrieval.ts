@@ -26,10 +26,11 @@ const concepts: { terms: readonly string[]; lessons: readonly string[] }[] = [
   { terms: ['二倍角', '倍角', '诱导公式', '三角变形', '三角恒等式', '三角函数', '三角', '和差化积', '和角', '辅助角', 'double angle', 'sin2x', 'cos2x', '奇变偶不变', '正余弦互换'], lessons: ['math.hs.s04'] },
   { terms: ['反三角函数', '反正弦', '反余弦', '反正切', 'arcsin', 'arccos', 'arctan'], lessons: ['math.hs.s05'] },
   { terms: ['等差数列', '等比数列', '错位相减', '数列求和'], lessons: ['math.hs.s06'] },
+  { terms: ['左右极限', '左极限', '右极限', '单侧极限', '间断点', 'one-sided limit'], lessons: ['math.calc-up.s02'] },
   { terms: ['洛必达', '罗必达', "l'hopital", '未定式', '等价无穷小', '极限'], lessons: ['math.calc-up.s04'] },
   { terms: ['泰勒', '麦克劳林', 'taylor', '相消', '等价无穷小'], lessons: ['math.calc-up.s05'] },
   { terms: ['求导', '链式法则', '复合求导', 'derivative'], lessons: ['math.calc-up.s06'] },
-  { terms: ['拉格朗日', '拉格朗日定理', '拉格朗日中值定理', '中值定理', 'mean value theorem', '罗尔定理', '柯西中值定理'], lessons: ['math.calc-up.s08'] },
+  { terms: ['拉格朗日', '拉格朗日定理', '拉格朗日中值定理', '中值定理', 'mean value theorem', '罗尔定理', '柯西中值定理', '闭区间连续', '开区间可导'], lessons: ['math.calc-up.s08'] },
   { terms: ['不定积分', '积分换元', '分部积分', '凑微分', '反向求导', 'integration by parts'], lessons: ['math.calc-up.s09'] },
   { terms: ['定积分', '上下限', '牛顿莱布尼茨', '区间再现', 'definite integral'], lessons: ['math.calc-up.s10'] },
   { terms: ['拉格朗日乘子', '约束极值', '条件极值', 'lagrange multipliers'], lessons: ['math.calc-down.s03'] },
@@ -138,7 +139,7 @@ function formulaKey(text: string) {
     .replace(/[\\{}()\s$*]/gu, '');
 }
 
-function formulaKeys(text: string) {
+export function formulaKeys(text: string) {
   return [...text.matchAll(/\$((?:\\.|[^$\\])+)\$/gu)].map(match => formulaKey(match[1]));
 }
 

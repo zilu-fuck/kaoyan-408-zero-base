@@ -98,12 +98,13 @@ test('no timed paper data are indexed, and every practice excerpt comes only fro
 
 test('cross-chapter queries rank the relevant lesson first with source-backed math and grammar excerpts', () => {
   for (const [query, id, evidence] of [
-    ['二倍角公式', 'math.hs.s04', /\\sin2x=2\\sin x\\cos x/u],
-    ['诱导公式', 'math.hs.s04', /奇变偶不变/u],
-    ['裂项', 'math.hs.s02', /1\/k-1\/\(k\+1\)/u],
+    ['二倍角公式', 'math.hs.s04', /\\sin\(2x\)=2\\sin x\\cos x/u],
+    ['诱导公式', 'math.hs.s04', /倍数是奇数还是偶数，再按象限检查符号/u],
+    ['裂项', 'math.hs.s02', /\\dfrac\{1\}\{k\}-\\dfrac\{1\}\{k\+1\}/u],
+    ['左右极限是怎么回事', 'math.calc-up.s02', /两支箭头指向的高度/u],
     ['定语从句怎么切', 'en.grammar.s06', /先行词.*定语从句/u],
     ['relative clause', 'en.grammar.s06', /the note that she wrote/u],
-    ['拉格朗日', 'math.calc-up.s08', /闭区间连续、开区间可导/u],
+    ['拉格朗日', 'math.calc-up.s08', /在闭区间连续，在开区间可导/u],
     ['拉格朗日乘子法', 'math.calc-down.s03', /\\nabla f=\\lambda\\nabla g/u],
     ['贝叶斯', 'math.prob.s01', /反推来源/u],
     ['穿线换序', 'math.calc-down.s04', /固定 \$x\$/u],
