@@ -188,7 +188,7 @@ test('status reports deterministic Codex or offline defaults without probing log
     assert.equal(status.status, 200);
     assert.equal(status.headers['cache-control'], 'no-store');
     assert.deepEqual(status.json, { ok: true, codexAvailable: Boolean(command), codexCommandHint: command,
-      defaultMode: command ? 'codex' : 'offline', modes: ['codex', 'openai-compatible', 'offline'] });
+      defaultMode: 'offline', modes: ['codex', 'openai-compatible', 'offline'] });
   }
 });
 

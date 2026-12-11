@@ -538,7 +538,7 @@ export function createTutorHandler(options = {}) {
       }
       if (path === statusPath) {
         const command = detectCodex()
-        send(200, { ok: true, codexAvailable: Boolean(command), codexCommandHint: command, defaultMode: command ? 'codex' : 'offline', modes })
+        send(200, { ok: true, codexAvailable: Boolean(command), codexCommandHint: command, defaultMode: 'offline', modes })
         return
       }
       const body = await readRequest(request)

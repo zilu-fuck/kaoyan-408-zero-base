@@ -82,18 +82,8 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
 
   useEffect(() => {
     if (!clock || !attempt || afterFreeze || !getContent) return
-    const id = attempt.id
-    const expireAt = attempt.deadlineAt!
-    let requested = false
     function tick() {
-      const next = clock!()
-      setRemaining(next)
-      if (next > 0 || requested) return
-      requested = true
-      void update((draft) => {
-        const latest = draft.attempts[id]
-        if (latest) draft.attempts[id] = freezeAttempt(latest, expireAt)
-      })
+      setRemaining(clock!())
     }
     tick()
     const interval = window.setInterval(tick, 250)

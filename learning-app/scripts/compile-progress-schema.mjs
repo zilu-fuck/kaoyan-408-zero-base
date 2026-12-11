@@ -15,4 +15,6 @@ if (moduleSource.includes('require(')) throw new Error('The generated validator 
 const declarations = [...imports].map(([path, name]) => 'import ' + name + ' from ' + JSON.stringify(path + '.js') + ';').join('\n')
 await mkdir(target, { recursive: true })
 await writeFile(new URL('progress-validator.mjs', target), '// Generated from progress.schema.json by Ajv.\n' + declarations + '\n' + moduleSource)
+await writeFile(new URL('progress-validator.d.mts', target),
+  "import type { ValidateFunction } from 'ajv'\nimport type { Progress } from '../src/types/index.js'\ndeclare const validate: ValidateFunction<Progress>\nexport { validate }\nexport default validate\n")
 console.log('存档 Schema Draft 2020-12：预编译完成')

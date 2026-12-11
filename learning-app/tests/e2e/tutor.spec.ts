@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer, type ServerResponse } from 'node:http';
 import type { Page } from '@playwright/test';
 import { checkLayout, expect, navigate, screenshot, test } from './fixtures';
-import { questionCard, startOpenPaper, submit } from './exam-helpers';
+import { getProgress, questionCard, startOpenPaper, submit } from './exam-helpers';
 
 const tutorStorage = 'kaoyan-tutor-v1';
 const limitLesson = '#/lectures/math.calc-up.s02';
@@ -189,7 +189,34 @@ for (const width of [360, 768, 1440]) {
   }
 }
 
-test('Codex 按实际探测默认启用，模型可选，停止后不写入迟到的回答', async ({ page }) => {
+for (const paper of ['math-diag', 'en-diag']) {
+  test(`离开考场仍跨标签页锁定老师并按时交卷 · ${paper}`, async ({ page, context }) => {
+    const time = new Date('2026-12-07T01:00:00Z');
+    const study = await context.newPage();
+    await page.clock.install({ time });
+    await study.clock.install({ time });
+    await navigate(study);
+    await askTeacher(study).click();
+    await expect(drawer(study)).toBeVisible();
+    await navigate(page, '#/exam/' + paper);
+    await startOpenPaper(page);
+    const attempt = Object.values((await getProgress(page)).attempts)[0];
+    await expect(drawer(study)).toHaveCount(0);
+    await expect(askTeacher(study)).toBeDisabled();
+    await page.getByRole('link', { name: '讲义馆', exact: true }).click();
+    await expect(askTeacher(page)).toBeDisabled();
+    await page.close();
+    const now = await study.evaluate(() => Date.now());
+    await study.clock.fastForward(attempt.deadlineAt! - now + 1000);
+    await expect.poll(async () => (await getProgress(study)).attempts[attempt.id].submittedAt).toBe(attempt.deadlineAt);
+    await expect(askTeacher(study)).toBeEnabled();
+    const result = (await getProgress(study)).attempts[attempt.id];
+    expect(result.status).toBe('complete');
+    expect(result.scores[attempt.questionIds[0]]).toMatchObject({ status: 'blank', score2: 0 });
+  });
+}
+
+test('探测到 Codex 也默认离线，主动切换后可选模型并停止回答', async ({ page }) => {
   const pendingResponse: { release?: () => void } = {};
   const delayed = new Promise<void>(resolve => { pendingResponse.release = resolve; });
   await page.route('**/api/tutor/status', route => route.fulfill({ json: { ok: true, codexAvailable: true,
@@ -201,9 +228,16 @@ test('Codex 按实际探测默认启用，模型可选，停止后不写入迟�
   try {
     await navigate(page);
     await askTeacher(page).click();
-    await expect(drawer(page).getByText('本机 Codex', { exact: true })).toBeVisible();
+    await expect(drawer(page).getByText('离线伴学', { exact: true })).toBeVisible();
+    let offlineRequests = 0;
+    page.on('request', request => { if (request.url().endsWith('/api/tutor/chat')) offlineRequests++; });
+    await drawer(page).getByRole('button', { name: '帮我梳理错题与薄弱点' }).click();
+    await expect(latestReply(page)).toContainText('错题本还是空的');
+    expect(offlineRequests).toBe(0);
+    await drawer(page).getByRole('button', { name: '清空', exact: true }).click();
     const settings = drawer(page).getByRole('button', { name: '设置', exact: true });
     await settings.click();
+    await drawer(page).getByRole('radio', { name: /本机 Codex/ }).check();
     await expect(drawer(page).getByText('已找到本机 Codex')).toBeVisible();
     await drawer(page).getByRole('button', { name: '选用 gpt-6.2-sol' }).click();
     await drawer(page).getByLabel('思考速度').selectOption('high');

@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { compileContent } from '../scripts/compile-content.mjs';
 import { assertCsExamPrompt } from '../scripts/content/cs-questions.mjs';
 import { sourceModel } from '../scripts/content/markdown.mjs';
-import { appRoot, hash, loadSources, manifest, sourceSetHash } from '../scripts/content/source.mjs';
+import { appRoot, hash, loadSources, manifest, readDocuments, sourceSetHash } from '../scripts/content/source.mjs';
 
 const original = loadSources();
 const content = compileContent(original);
@@ -14,14 +14,14 @@ const { pack, stats } = content;
 
 test('49 source documents, both pinned aggregate hashes and byte-for-byte tile reconstruction', () => {
   assert.equal(pack.documents.length, 49);
-  assert.equal(pack.packId, '7f5d14d7bd828a86cca1ee19da2e43f0d499dd29c73982357192c6bfffb5ef8c');
+  assert.equal(pack.packId, 'e64a3fb6aa0245e8d638e19a0b13a792d21a09c806e895471c5808145225f5cc');
   const legacy = pack.documents.filter(doc => !doc.id.startsWith('cs.'));
   assert.equal(legacy.length, 32);
-  assert.equal(sourceSetHash(legacy), 'f1e12e9c07954a00a9db36fadcb1fa17b7e431c580d9c1d058b96f7006fa8aa4');
+  assert.equal(sourceSetHash(legacy), '8f646a7df96cf6df28179c18b19375febbfb3910c189ea9152a772dc3aca7aac');
   assert.equal(sourceSetHash(legacy), content.index.previousPackId);
-  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 987109);
-  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1643672);
-  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 12);
+  assert.equal(legacy.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 980712);
+  assert.equal(pack.documents.reduce((bytes, doc) => bytes + Buffer.byteLength(doc.raw), 0), 1633271);
+  assert.equal(pack.documents.filter(doc => doc.raw.includes('\r\n')).length, 0);
   const fragments = new Map(pack.fragments.map(record => [record.id, record]));
   for (const doc of pack.documents) {
     const reconstructed = [];
@@ -38,6 +38,15 @@ test('49 source documents, both pinned aggregate hashes and byte-for-byte tile r
     assert.equal(hash(bytes), doc.sha256);
     assert.deepEqual(bytes, original.get(doc.id), doc.path);
   }
+});
+
+test('CRLF checkouts reconstruct canonical LF bytes without relaxing content integrity', () => {
+  const windows = new Map([...original].map(([id, bytes]) => [id,
+    Buffer.from(bytes.toString('utf8').replace(/\r?\n/g, '\r\n'))]));
+  assert.deepEqual(readDocuments(windows), readDocuments(original));
+  const doc = manifest.documents[0];
+  windows.set(doc.id, Buffer.concat([windows.get(doc.id), Buffer.from('changed')]));
+  assert.throws(() => readDocuments(windows), /SHA-256 不符/);
 });
 
 test('heading, table and quote counts; all 7,686 source formulas render in HTML + MathML', () => {
@@ -359,6 +368,6 @@ test('verification manifest independently pins all three original Python files',
   assert.deepEqual(manifest.validators.map(item => item.sha256), [
     'c330f279f6fd2946ccef5d72f0603f7dfa6d9f6ebeae8358f06d5ea1382f3c41',
     'a23f47ebc3c1e5ce7a3bb714a7c77d3ea6e2a59b514d71b133190f588415b8c3',
-    '90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2',
+    'd8051b882057a70d9a2ebede80479e7d1f8fb2e14e46e55d1fd274f2eb081e58',
   ]);
 });

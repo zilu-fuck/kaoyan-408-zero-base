@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { loadPack } from '../data';
 import { compatibleAttemptPack } from '../progress/model';
 import type { Progress, PromptPack, ReviewPack, StudyIndex } from '../types';
+import { readActiveTimedExam } from './exam-lock';
 import { safeTutorHref } from './links';
 import { deleteLearnerMemory, importLearnerMemory, mergeLearnerMemory, readLearnerMemory, summarizeLearnerMemory,
   syncLearnerMemory, upsertLearnerMemory, validateMemoryTarget } from './memory';
@@ -43,7 +44,7 @@ export interface TutorMessage {
   obstacle?: string;
 }
 type TutorQuizPlan = { topic?: LearnerMemoryTarget; easierThan?: TutorQuizCard; harderThan?: TutorQuizCard };
-interface TutorStatus { codexAvailable: boolean; codexCommandHint: string | null; defaultMode: 'codex' | 'offline' }
+interface TutorStatus { codexAvailable: boolean; codexCommandHint: string | null }
 interface TutorSession { settings: TutorSettings; messages: TutorMessage[]; memory: LearnerMemoryNote[] }
 interface TutorControls {
   context: TutorContext;
@@ -329,7 +330,6 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
         return {
           codexAvailable: result.codexAvailable,
           codexCommandHint: typeof result.codexCommandHint === 'string' ? result.codexCommandHint : null,
-          defaultMode: result.codexAvailable && result.defaultMode === 'codex' ? 'codex' : 'offline',
         } satisfies TutorStatus;
       }).catch(() => null).then(result => {
         setStatus(result);
@@ -340,8 +340,8 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     void pending.finally(() => { if (statusRequest.current === pending) statusRequest.current = null; });
     return pending;
   }, []);
-  const mode = settings.mode ?? status?.defaultMode ?? 'offline';
-  const shouldDetect = visible && !examLocked && (settings.mode === undefined || settings.mode === 'codex');
+  const mode = settings.mode ?? 'offline';
+  const shouldDetect = visible && !examLocked && settings.mode === 'codex';
   useEffect(() => { if (shouldDetect) void detectStatus(); }, [shouldDetect, detectStatus]);
 
   const stopPending = useCallback(() => {
@@ -370,7 +370,7 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
 
   async function answer(text: string, currentContext: TutorContext, plan: TutorQuizPlan = {}) {
     const value = text.trim();
-    if (examLocked || currentContext.examLocked || request.current || !value) return;
+    if (examLocked || currentContext.examLocked || readActiveTimedExam(index) || request.current || !value) return;
     const controller = new AbortController();
     const { signal } = controller;
     request.current = controller;
@@ -387,13 +387,12 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     let rawDraft = '';
     let frame: number | undefined;
     try {
-      const [tutorStatus, detail, retrieved] = await Promise.all([
-        settings.mode ? status : status ?? detectStatus(),
+      const [detail, retrieved] = await Promise.all([
         fillQuestion(currentContext, index, progress),
         retrieve(content, currentContext, index, requestedTopic, signal),
       ]);
       signal.throwIfAborted();
-      const mode = settings.mode ?? tutorStatus?.defaultMode ?? 'offline';
+      if (readActiveTimedExam(index)) return;
       const enriched: TutorContext = { ...detail, retrieved, learnerMemory: summarizeLearnerMemory(memory),
         examSummary: detail.examAttemptId ? summarizeTutorExam(index, progress, detail.examAttemptId) : undefined };
       const topic = memoryTopic(content, index, enriched, memory, requestedTopic);
@@ -457,7 +456,7 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
   }
 
   function openTutor(presetPrompt?: string, extraContext?: TutorPageContext) {
-    if (examLocked) return;
+    if (examLocked || readActiveTimedExam(index)) return;
     setVisible(true);
     setSelection(extraContext ? { route, value: extraContext } : undefined);
     if (presetPrompt) {

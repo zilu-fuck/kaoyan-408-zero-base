@@ -52,11 +52,13 @@ export function readDocuments(input, checkHashes = true) {
     const bytes = typeof value === 'string' ? Buffer.from(value, 'utf8') : value;
     let raw;
     try {
-      raw = decoder.decode(bytes);
+      // Markdown is hashed and compiled as UTF-8 with LF line endings.
+      // Only CRLF is canonicalized; all other bytes still affect integrity.
+      raw = decoder.decode(bytes).replace(/\r\n/g, '\n');
     } catch (error) {
       throw new Error(`${item.path}：原稿并非有效的 UTF-8`, { cause: error });
     }
-    const sha256 = hash(bytes);
+    const sha256 = hash(raw);
     if (checkHashes && sha256 !== item.sha256) throw new Error(`${item.path}：SHA-256 不符 ${sha256}`);
     return { ...item, raw, sha256 };
   });

@@ -1,0 +1,3 @@
+# These files participate in the study pack's SHA-256 checks.
+*.md text eol=lf
+/scripts/*.py text eol=lf

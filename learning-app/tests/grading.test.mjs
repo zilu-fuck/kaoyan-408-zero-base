@@ -12,6 +12,8 @@ import {
 } from '../src/progress/model.ts';
 import { addDays, localDay, updateReview } from '../src/progress/calendar.ts';
 import { createProgressStore } from '../src/progress/index.ts';
+import { timedAttemptForRoute } from '../src/tutor/exam-lock.ts';
+import manifest from '../content/manifest.json' with { type: 'json' };
 import prePilot from '../content/pilot-legacy-lines.json' with { type: 'json' };
 
 const data = path => JSON.parse(readFileSync(new URL('../public/data/' + path + '.json', import.meta.url), 'utf8'));
@@ -449,6 +451,29 @@ test('progress exports and restores complete grade snapshots, drafts, mistakes, 
   legacy.attempts[unknown.id] = unknown;
   assert.equal(decodeProgress(JSON.stringify(legacy), index).attempts[unknown.id].answers['legacy.question'], '原存档的历史答案');
   assert.deepEqual(progress, previous);
+});
+
+test('pre-LF save round-trips a live 408 draft and graded English without changing their provenance', () => {
+  const { progress, completedId, ongoingId } = savedExample();
+  const fullId = manifest.beforeCanonicalLf.fullPackId;
+  const mathEnglishId = manifest.beforeCanonicalLf.mathEnglishPackId;
+  progress.packId = fullId;
+  progress.attempts[completedId].packId = mathEnglishId;
+  progress.attempts[ongoingId].packId = mathEnglishId;
+  const cs = collections.get('cs.diag');
+  const draft = up(cs.id);
+  draft.packId = fullId;
+  draft.answers[draft.questionIds[0]] = 'B';
+  progress.attempts[draft.id] = draft;
+  const restored = decodeProgress(JSON.stringify(progress), index);
+  assert.deepEqual(restored, progress);
+  assert.deepEqual(timedAttemptForRoute(restored, cs, index.packId, undefined, index.previousPackId), draft);
+  assert.ok(compatibleAttemptPack(index, collections.get('en.diag'), restored.attempts[completedId]));
+  assert.ok(compatibleAttemptPack(index, collections.get('math.mock.302'), restored.attempts[ongoingId]));
+  assert.equal(compatibleAttemptPack(index, cs, { ...draft, packId: mathEnglishId }), false);
+  assert.equal(compatibleAttemptPack({ ...index, packId: 'f'.repeat(64) }, cs, draft), false);
+  progress.attempts[draft.id].questionIds.reverse();
+  assert.throws(() => decodeProgress(JSON.stringify(progress), index), /试卷题目或顺序/);
 });
 
 test('progress validation rejects corrupt JSON, versions, missing references, scores and deadlines without changing previous state', () => {

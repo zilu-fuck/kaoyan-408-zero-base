@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "packId": "7f5d14d7bd828a86cca1ee19da2e43f0d499dd29c73982357192c6bfffb5ef8c",
-  "previousPackId": "f1e12e9c07954a00a9db36fadcb1fa17b7e431c580d9c1d058b96f7006fa8aa4",
+  "packId": "e64a3fb6aa0245e8d638e19a0b13a792d21a09c806e895471c5808145225f5cc",
+  "previousPackId": "8f646a7df96cf6df28179c18b19375febbfb3910c189ea9152a772dc3aca7aac",
   "documents": [
     {
       "id": "guide.route",
@@ -22,14 +22,14 @@
       "path": "01-数学-讲义与资料/00-高中数学补漏急救包（高一到高三衔接）.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "113e37755685c4322f8333251de151cf40c26f0013b0523fcbc121af5f7a8c93"
+      "sha256": "18574d4fb4d5a473eb1673c0199b7b4a6af7261fe1659a2e54fbe431d7765022"
     },
     {
       "id": "math.calc-up",
       "path": "01-数学-讲义与资料/01-高等数学-傻瓜式核心讲义（上：极限导数与一元积分）.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "63bc1b610f0f8328e7dbcaf59932035b7760b3a906e18d473ad335044e9c5c06"
+      "sha256": "a360ee4f729781daac1e29ea0b1df6489f187c219625d3abff6b44744e368cba"
     },
     {
       "id": "math.calc-down",
@@ -43,14 +43,14 @@
       "path": "01-数学-讲义与资料/03-线性代数-傻瓜式核心讲义.md",
       "role": "lecture",
       "scope": "math",
-      "sha256": "246923eb8a5ac7ad66e6535bdc001c175bc4f21bfface4fe975aca68345c9abc"
+      "sha256": "dc4daa4d3f7ada4934297279a1b426d4508093090011f1f3ca6877c05733d529"
     },
     {
       "id": "math.prob",
       "path": "01-数学-讲义与资料/04-概率论与数理统计-傻瓜式核心讲义（仅数一）.md",
       "role": "lecture",
       "scope": "301",
-      "sha256": "6714e06c0f765e3504c08971c7f3e5a3c328812e21b25b2b39f794d78dbf0cbf"
+      "sha256": "f42878b31993cf8cecf5005f8a37d8eab49587faf15af23377bd723b5b8a5f89"
     },
     {
       "id": "math.formulas",
@@ -64,14 +64,14 @@
       "path": "02-数学-分级习题与逐行详解/01-第0关-高中衔接热身题（30题+逐行详解）.md",
       "role": "level",
       "scope": "math",
-      "sha256": "d49d9fd2065d5a064f3268de39f4af1082a76994e1315c8be21c689095937a7d"
+      "sha256": "f5aadc4084015913319839b5de7fb2d539b39e3794b479513d2d13dd4f92a10e"
     },
     {
       "id": "math.l1",
       "path": "02-数学-分级习题与逐行详解/02-第1关-高等数学保姆级母题（30题+逐行详解）.md",
       "role": "level",
       "scope": "math",
-      "sha256": "c7924cff8dbe03b65781a4b32d8985346a4cf6eddf9ab6993ab54bce4fbec32f"
+      "sha256": "6f2ef2d6e10a9b74fa3cd510530f1994dda50c0dd6dff05efd96c552c25e27a5"
     },
     {
       "id": "math.l2",
@@ -92,7 +92,7 @@
       "path": "03-数学-成套试卷与保姆级解析/01-入学摸底诊断卷（高一水准自测卷+评分诊断+详解）.md",
       "role": "paper",
       "scope": "math",
-      "sha256": "8f685ec14ecbdcc97a2a7eb71125e394d4027b3b1bd1f38f1e4d4ade5980ffd9"
+      "sha256": "c817ce07bffd41e0f24e128c4e13e3343b829900db1ff450dfa3956a5d8ff0e2"
     },
     {
       "id": "math.mock.301.review",
@@ -120,7 +120,7 @@
       "path": "03-数学-成套试卷与保姆级解析/03-考研数学二-全真风格模拟卷（150分完整卷）.md",
       "role": "paper",
       "scope": "302",
-      "sha256": "f9d12b8e877f738f23d32544f148d6cf255c75447678c19475c68e65ba918267"
+      "sha256": "395c92bd537221f249fd78b8423778cbaa0d009abad65f37d5777736a66d1e34"
     },
     {
       "id": "en.grammar",
@@ -232,21 +232,21 @@
       "path": "07-408-讲义与资料/00-408前置急救包（C语言指针结构体与二进制补码）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "4ff3b68c9460ac9c4821e93ccc27c324d96cef7b8dc4bf570051a2836b4377ef"
+      "sha256": "2a9b4ba376af43db2cdcc2ad4ec8f4024545e69837321c3d59bc24c994d19542"
     },
     {
       "id": "cs.ds",
       "path": "07-408-讲义与资料/01-数据结构-傻瓜式核心讲义（线性表树图查找排序）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "0eef1374c4fb52997122468e590d22a784691af9d2ca53f9801fa045ed1a9e3a"
+      "sha256": "095901dc1d3a0da9c5265ec37d0478e07594a1bbb4c258b926b14290a0ee34f0"
     },
     {
       "id": "cs.co",
       "path": "07-408-讲义与资料/02-计算机组成原理-傻瓜式核心讲义（数据表示Cache指令流水线）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "df1c3d78a44e0b9cf296d025a4a3db06e09bc73c811ae8583ee0edec46e92c3e"
+      "sha256": "bbf4d554096d2450bd92500afa4ecaceba61617831ba8875b9ef23de04825a71"
     },
     {
       "id": "cs.os",
@@ -260,7 +260,7 @@
       "path": "07-408-讲义与资料/04-计算机网络-傻瓜式核心讲义（五层体系子网划分TCP路由）.md",
       "role": "lecture",
       "scope": "cs",
-      "sha256": "49d469c71781c04a2d25ef0d347d024a64bb9733db5e4be63b1dd2ef0a72ad65"
+      "sha256": "bf8d4799500e9becdd3cad29898dcb59f99abef9e4fe57674f1c2e41199bdeb7"
     },
     {
       "id": "cs.cross",
@@ -541,9 +541,14 @@
     },
     {
       "path": "scripts/verify_408_pack.py",
-      "sha256": "90319da84d455e321dec5e6d1a194ae2f8c320b997fe275754d11378c8ca81d2"
+      "sha256": "d8051b882057a70d9a2ebede80479e7d1f8fb2e14e46e55d1fd274f2eb081e58"
     }
   ],
-  "formulaSha256": "7f6e081a6c190625d6a12b447746755ab095d51973dd45941d007bb3aff4cc4a",
-  "csFormulaSha256": "729b035dab320c8452dfb5f143519f4c0173581c79564b5670458cb89baff3c5"
+  "formulaSha256": "ef4af2aea6ae7935a3af05322987b7b64af3e5cad501f9ffb49001f2110a5645",
+  "csFormulaSha256": "729b035dab320c8452dfb5f143519f4c0173581c79564b5670458cb89baff3c5",
+  "beforeCanonicalLf": {
+    "fullPackId": "7f5d14d7bd828a86cca1ee19da2e43f0d499dd29c73982357192c6bfffb5ef8c",
+    "mathEnglishPackId": "f1e12e9c07954a00a9db36fadcb1fa17b7e431c580d9c1d058b96f7006fa8aa4",
+    "toFullPackId": "e64a3fb6aa0245e8d638e19a0b13a792d21a09c806e895471c5808145225f5cc"
+  }
 }

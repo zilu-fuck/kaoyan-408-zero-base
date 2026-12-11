@@ -1,11 +1,10 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { findArcadeExam, readArcadeExam } from './arcade/exam-guard';
 import { openArcadeHeaderTutor } from './arcade/session';
 import { usePack } from './data';
 import { useProgress } from './progress';
-import { compatibleFullPack } from './progress/model';
+import { useTimedExamExpiry } from './exam/useTimedExamExpiry';
 import { TutorProvider, useTutor } from './tutor/context';
-import { findTimedCollection, timedAttemptForRoute } from './tutor/exam-lock';
+import { activeTimedExams, readActiveTimedExam } from './tutor/exam-lock';
 import type { PageProps, StudyIndex } from './types';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -64,7 +63,7 @@ function AskTeacherButton({ arcade, index }: { arcade: boolean; index: StudyInde
   async function ask() {
     if (arcade) {
       const route = window.location.hash;
-      if (!await openArcadeHeaderTutor(route) || route !== window.location.hash || readArcadeExam(index)) return;
+      if (!await openArcadeHeaderTutor(route) || route !== window.location.hash || readActiveTimedExam(index)) return;
     }
     openTutor();
   }
@@ -88,13 +87,11 @@ function StudyRoom({ index }: { index: StudyIndex }) {
   const rawLine = new URLSearchParams(query).get('line');
   if (pageId === 'lectures' && rawLine && /^l?\d+$/iu.test(rawLine)) segments.push(rawLine);
   const dark = progress.settings.theme === 'dark';
-  const paper = pageId === 'exam' ? findTimedCollection(index, segments[0]) : undefined;
-  const liveCsPaper = Object.values(progress.attempts).some(attempt => attempt.owner.startsWith('cs.') &&
-    compatibleFullPack(index.packId, attempt.packId) && attempt.deadlineAt !== null && attempt.status === 'in-progress');
   const arcade = pageId === 'arcade';
-  const arcadeExam = arcade ? findArcadeExam(index, progress) ?? readArcadeExam(index) : undefined;
-  const examLocked = Boolean(arcadeExam) || liveCsPaper ||
-    Boolean(paper && timedAttemptForRoute(progress, paper, index.packId, segments[1], index.previousPackId)?.status === 'in-progress');
+  const activeExam = activeTimedExams(index, progress)[0] ?? readActiveTimedExam(index);
+  const arcadeExam = arcade ? activeExam : undefined;
+  const examLocked = Boolean(activeExam);
+  useTimedExamExpiry(index, progress, update);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';

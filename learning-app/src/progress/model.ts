@@ -32,8 +32,9 @@ function dayExists(day: string) {
 }
 
 export function compatibleFullPack(active: string, stored: string) {
-  return stored === active || (active === manifest.packId &&
-    (stored === legacy.fullPackId || stored === legacy.beforeRewrite.fullPackId))
+  return stored === active ||
+    (active === manifest.beforeCanonicalLf.toFullPackId && stored === manifest.beforeCanonicalLf.fullPackId) ||
+    (active === manifest.packId && (stored === legacy.fullPackId || stored === legacy.beforeRewrite.fullPackId))
 }
 
 export function compatibleAttemptPack(
@@ -44,8 +45,9 @@ export function compatibleAttemptPack(
   if (compatibleFullPack(index.packId, attempt.packId)) return true
   if (collection.subject === 'cs') return false
   const { packId } = attempt
-  return packId === index.previousPackId || (index.packId === manifest.packId &&
-    (packId === legacy.mathEnglishPackId || packId === legacy.beforeRewrite.mathEnglishPackId))
+  return packId === index.previousPackId ||
+    (index.packId === manifest.beforeCanonicalLf.toFullPackId && packId === manifest.beforeCanonicalLf.mathEnglishPackId) ||
+    (index.packId === manifest.packId && (packId === legacy.mathEnglishPackId || packId === legacy.beforeRewrite.mathEnglishPackId))
 }
 
 export function validateProgress(value: unknown, index: StudyIndex): Progress {

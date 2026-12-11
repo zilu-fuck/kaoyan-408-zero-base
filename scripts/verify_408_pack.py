@@ -2,7 +2,7 @@
 
 Run with Python 3.7+: python scripts/verify_408_pack.py
 The numerical models use the standard library. Formula checks use Node.js and
-KaTeX (the local installation or KATEX_MODULE). MSVC checks each C11 block
+KaTeX (the local installation or KATEX_MODULE). The platform C11 compiler checks each block
 separately and runs both published exam algorithms against independent oracles.
 """
 
@@ -645,8 +645,14 @@ for (const [file, line, displayMode, expression] of items) {
 
 
 def c_compiler():
-    """Use a configured developer prompt, or import the installed MSVC x64 toolchain."""
+    """Use MSVC on Windows and a native C11 compiler elsewhere."""
     env = os.environ.copy()
+    if os.name != "nt":
+        name = env.get("CC", "cc")
+        binary = shutil.which(name)
+        if not binary:
+            raise PackError("未找到 C11 编译器 {}，请安装 GCC/Clang 或通过 CC 指定编译器".format(name))
+        return "native", binary, env
     cl = shutil.which("cl")
     if cl and env.get("INCLUDE") and env.get("LIB"):
         return "MSVC", cl, env
@@ -675,21 +681,30 @@ def c_compiler():
 
 
 def compile_block(block, directory, compiler, harness=None):
-    _, binary, env = compiler
+    backend, binary, env = compiler
     candidate = Path(directory) / "markdown.c"
     source = '#line {} "markdown"\n{}\n'.format(block.line + 1, block.source)
     if harness:
         source += '#line 1 "exercise_driver"\n' + harness
     candidate.write_bytes(source.encode("utf-8"))
-    flags = ["/Fe:exercise.exe"] if harness else ["/Zs"]
-    proc = subprocess.run([binary, "/nologo", "/std:c11", "/TC", "/utf-8", "/we4013", *flags, candidate.name],
+    if backend == "MSVC":
+        flags = ["/Fe:exercise.exe"] if harness else ["/Zs"]
+        command = [binary, "/nologo", "/std:c11", "/TC", "/utf-8", "/we4013", *flags, candidate.name]
+    else:
+        flags = ["-o", "exercise.exe"] if harness else ["-fsyntax-only"]
+        command = [binary, "-std=c11", "-Werror=implicit-function-declaration", *flags, candidate.name]
+    proc = subprocess.run(command,
                           cwd=directory, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if proc.returncode:
         try:
             diagnostic = proc.stdout.decode("utf-8")
         except UnicodeDecodeError:
             diagnostic = proc.stdout.decode(locale.getpreferredencoding(False), "replace")
-        fail(block.path, block.line, "MSVC C11: " + diagnostic.strip())
+        fail(block.path, block.line, compiler_label(compiler) + ": " + diagnostic.strip())
+
+
+def compiler_label(compiler):
+    return "MSVC C11" if compiler[0] == "MSVC" else Path(compiler[1]).name + " C11"
 
 
 def check_c(blocks, compiler=None):
@@ -697,7 +712,7 @@ def check_c(blocks, compiler=None):
     with tempfile.TemporaryDirectory(prefix="verify408_") as directory:
         for block in blocks:
             compile_block(block, directory, compiler)
-    return "MSVC C11"
+    return compiler_label(compiler)
 
 
 SPAN_DRIVER = r"""
