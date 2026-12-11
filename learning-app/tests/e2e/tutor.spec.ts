@@ -415,6 +415,10 @@ test('流式回复分片可见，quiz-json 保持隐藏，停止会断开上游�
     });
     await navigate(page);
     await askTeacher(page).click();
+    const settings = drawer(page).getByRole('button', { name: '设置', exact: true });
+    await settings.click();
+    await drawer(page).getByRole('checkbox', { name: /随提问发送学习记录/ }).check();
+    await settings.click();
     const request = page.waitForRequest(request => request.url().endsWith('/api/tutor/chat'));
     await sendQuestion(page, '出一道二倍角的热身题');
     expect((await request).postDataJSON()).toMatchObject({ stream: true, context: {

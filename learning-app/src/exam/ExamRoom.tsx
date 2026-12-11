@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { usePack } from '../data'
 import { SourceHtml } from '../reader'
-import { compatibleAttemptPack, recordMistake } from '../progress'
+import { compatibleAttemptPack } from '../progress'
 import { findTimedCollection, timedAttemptForRoute, timedAttempts } from '../tutor/exam-lock'
 import type { Attempt, Collection, PageProps, PromptPack, ReviewPack } from '../types'
-import { canEdit, freezeAttempt, makeClock, newAttempt, submitAttempt } from './grading'
+import { canEdit, freezeAttempt, makeClock, newAttempt } from './grading'
 import { QuestionView } from './QuestionView'
 import './workroom.css'
 
@@ -46,7 +46,6 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
   const { collection, index, progress, update, segments } = props
   const [confirm, setConfirm] = useState(false)
   const [remaining, setRemaining] = useState(0)
-  const [reportError, setReportError] = useState<string | null>(null)
   const [showReading, setShowReading] = useState(true)
   const [starting, setStarting] = useState(false)
   const confirmation = useRef<HTMLElement>(null)
@@ -59,6 +58,8 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
   const prompt = usePack<PromptPack>(getContent ? 'prompt/' + collection.id : undefined)
   const afterFreeze = Boolean(attempt && (attempt.status !== 'in-progress' || attempt.frozenAt !== undefined))
   const review = usePack<ReviewPack>(afterFreeze && getContent ? 'review/' + collection.id : undefined)
+  const reportError = review.data && attempt?.status === 'in-progress' && attempt.questionIds.some(
+    id => !review.data?.questions.some(question => question.id === id)) ? '评分资料不完整，答卷已保存。' : null
   const clock = useMemo(() => attempt?.deadlineAt ? makeClock(attempt.deadlineAt) : null, [attempt?.deadlineAt, attempt?.id])
 
   useEffect(() => {
@@ -96,28 +97,7 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
       window.removeEventListener('pageshow', tick)
       window.removeEventListener('focus', tick)
     }
-  }, [afterFreeze, attempt?.id, clock, getContent, update])
-
-  useEffect(() => {
-    if (!review.data || !attempt || attempt.status !== 'in-progress' || attempt.frozenAt === undefined || !getContent) return
-    const id = attempt.id
-    const at = Date.now()
-    const questions = review.data.questions
-    if (attempt.questionIds.some((qid) => !questions.some((entry) => entry.id === qid))) {
-      setReportError('评分资料不完整，答卷已保存。')
-      return
-    }
-    void update((draft) => {
-      const latest = draft.attempts[id]
-      if (!latest || latest.status !== 'in-progress' || latest.frozenAt === undefined) return
-      const scored = submitAttempt(latest, questions, at)
-      draft.attempts[id] = scored
-      for (const qid of scored.questionIds) {
-        const mark = scored.scores[qid]
-        recordMistake(draft, scored, qid, at, { note: mark.status === 'blank' ? '本题未作答' : '' })
-      }
-    })
-  }, [attempt?.id, attempt?.status, attempt?.frozenAt, getContent, review.data, update])
+  }, [afterFreeze, attempt?.id, clock, getContent])
 
   async function start() {
     if (!prompt.data || starting) return
@@ -176,7 +156,7 @@ function PaperRoom(props: PageProps & { collection: Collection }) {
         : <section className="card" role="status">
           <h2>已交卷，作答已锁定</h2>
           {review.error || reportError
-            ? <><p>{review.error || reportError}</p><button type="button" onClick={() => { setReportError(null); review.retry() }}>重新读取评分资料</button></>
+            ? <><p>{review.error || reportError}</p><button type="button" onClick={review.retry}>重新读取评分资料</button></>
             : <p>正在核算分数…</p>}
         </section>}
     </div>

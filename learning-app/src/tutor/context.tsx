@@ -42,6 +42,8 @@ export interface TutorMessage {
   route?: string;
   topic?: LearnerMemoryTarget;
   obstacle?: string;
+  // Runtime-only scope; Symbol values are omitted from the persisted session.
+  onlineThread?: symbol;
 }
 type TutorQuizPlan = { topic?: LearnerMemoryTarget; easierThan?: TutorQuizCard; harderThan?: TutorQuizCard };
 interface TutorStatus { codexAvailable: boolean; codexCommandHint: string | null }
@@ -56,6 +58,8 @@ interface TutorControls {
   clearChat: () => void;
   settings: TutorSettings;
   changeSettings: (change: Partial<TutorSettings>) => void;
+  shareStudyContext: boolean;
+  changeStudySharing: (share: boolean) => void;
   mode: TutorMode;
   messages: TutorMessage[];
   draft: string;
@@ -75,7 +79,7 @@ interface TutorControls {
   rememberReply: (message: TutorMessage, status: LearnerMemoryStatus) => string;
   rememberQuiz: (quiz: TutorQuizCard, status: LearnerMemoryStatus, topic?: LearnerMemoryTarget) => void;
   quizMemory: (note: LearnerMemoryNote) => void;
-  nextQuiz: (quiz: TutorQuizCard, direction: 'easier' | 'harder', topic?: LearnerMemoryTarget) => void;
+  nextQuiz: (quiz: TutorQuizCard, direction: 'easier' | 'harder', message: TutorMessage) => void;
 }
 
 const defaultSettings: TutorSettings = { reasoningEffort: 'low', codexModel: '', baseUrl: '', apiKey: '', apiModel: '' };
@@ -169,11 +173,14 @@ async function fillQuestion(context: TutorContext, index: StudyIndex, progress: 
   } };
 }
 
-function remoteContext(context: TutorContext) {
+function remoteContext(context: TutorContext, shareStudyContext: boolean) {
   const clip = (value?: string, limit = 1300) => value ? materialText(value).slice(0, limit) : undefined;
-  const { activeLesson: lesson, activeQuestion: question, retrievedLesson: _retrieved, memoryFocus: _focus, ...base } = context;
+  const { activeLesson: lesson, activeQuestion: question, retrievedLesson: _retrieved, memoryFocus: _focus,
+    weakSummary, learnerMemory, examSummary, examAttemptId, ...base } = context;
   return {
     ...base,
+    ...(shareStudyContext ? { weakSummary, learnerMemory, examSummary, examAttemptId } : {}),
+    ...(!shareStudyContext && examAttemptId && base.route.startsWith('#/exam/') ? { route: base.route.split('/').slice(0, 3).join('/') } : {}),
     activeLesson: lesson && {
       ...lesson,
       brief: clip(lesson.brief), steps: clip(lesson.steps, 2000), examWeight: clip(lesson.examWeight, 400),
@@ -183,10 +190,10 @@ function remoteContext(context: TutorContext) {
       ...question,
       prompt: clip(question.prompt), passage: clip(question.passage, 1800),
       options: question.options?.slice(0, 8).map(option => ({ key: option.key, text: clip(option.html, 250) })),
-      userAnswer: question.userAnswer?.slice(0, 1300), answer: clip(question.answer),
+      userAnswer: shareStudyContext ? question.userAnswer?.slice(0, 1300) : undefined, answer: clip(question.answer),
       steps: question.steps?.slice(0, 5).map(step => clip(step, 650)), hint: clip(question.hint, 500),
       work: clip(question.work), review: clip(question.review, 2200),
-      reason: clip(question.reason, 500), pitfall: clip(question.pitfall, 500), loss: question.loss?.slice(0, 500),
+      reason: clip(question.reason, 500), pitfall: clip(question.pitfall, 500), loss: shareStudyContext ? question.loss?.slice(0, 500) : undefined,
     },
   };
 }
@@ -286,6 +293,8 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
   const [session] = useState(readSession);
   const [messages, setMessages] = useState(session.messages);
   const [settings, setSettings] = useState(session.settings);
+  const [onlineThread, setOnlineThread] = useState(() => Symbol());
+  const [shareStudyContext, setShareStudyContext] = useState(false);
   const [memory, setMemory] = useState(session.memory);
   const [storageError, setStorageError] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -368,6 +377,22 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     } catch { setStorageError(true); }
   }, [settings, messages, memory]);
 
+  function resetOnlineThread() {
+    stopPending();
+    setOnlineThread(Symbol());
+  }
+
+  function changeSettings(change: Partial<TutorSettings>) {
+    if (['mode', 'baseUrl', 'apiKey', 'apiModel', 'codexModel'].some(key => {
+      const field = key as keyof TutorSettings;
+      return change[field] !== undefined && change[field] !== settings[field];
+    })) {
+      resetOnlineThread();
+      setShareStudyContext(false);
+    }
+    setSettings(current => ({ ...current, ...change }));
+  }
+
   async function answer(text: string, currentContext: TutorContext, plan: TutorQuizPlan = {}) {
     const value = text.trim();
     if (examLocked || currentContext.examLocked || readActiveTimedExam(index) || request.current || !value) return;
@@ -378,11 +403,15 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     setFeedback('');
     const content = value.slice(0, tutorInputLimit);
     const id = crypto.randomUUID();
-    setMessages(current => [...current, { id, role: 'user' as const, content }].slice(-messageLimit));
+    const thread = mode === 'offline' ? undefined : onlineThread;
+    const canUseStudyContext = mode === 'offline' || shareStudyContext;
+    const tutorMemory = canUseStudyContext ? memory : [];
+    const history = messages.filter(message => message.onlineThread === thread);
+    setMessages(current => [...current, { id, role: 'user' as const, content, onlineThread: thread }].slice(-messageLimit));
 
     const quizRequested = Boolean(plan.topic || plan.easierThan || plan.harderThan || isTutorQuizRequest(content));
     const resumeTopic = content === TUTOR_PROMPTS.warmup || /^(?:考考我|再来一题)[。！!]?$/u.test(content);
-    const priorTopic = resumeTopic ? messages.findLast(message => message.route === currentContext.route && message.topic)?.topic : undefined;
+    const priorTopic = resumeTopic ? history.findLast(message => message.route === currentContext.route && message.topic)?.topic : undefined;
     const requestedTopic = plan.topic ?? priorTopic;
     let rawDraft = '';
     let frame: number | undefined;
@@ -393,9 +422,9 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
       ]);
       signal.throwIfAborted();
       if (readActiveTimedExam(index)) return;
-      const enriched: TutorContext = { ...detail, retrieved, learnerMemory: summarizeLearnerMemory(memory),
+      const enriched: TutorContext = { ...detail, retrieved, learnerMemory: summarizeLearnerMemory(tutorMemory),
         examSummary: detail.examAttemptId ? summarizeTutorExam(index, progress, detail.examAttemptId) : undefined };
-      const topic = memoryTopic(content, index, enriched, memory, requestedTopic);
+      const topic = memoryTopic(content, index, enriched, tutorMemory, requestedTopic);
       enriched.memoryFocus = topic;
       const quizOptions = { ...plan, topic: requestedTopic, question: content, retrieved };
       let reply: TutorReply;
@@ -411,8 +440,8 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
         const response = await fetch('/api/tutor/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
-          body: JSON.stringify({ mode, stream: true, text: remoteText.slice(0, tutorInputLimit), context: remoteContext(enriched), ...connection,
-            history: messages.slice(-6).map(message => ({ role: message.role, content: message.content.slice(0, 1000) })) }),
+          body: JSON.stringify({ mode, stream: true, text: remoteText.slice(0, tutorInputLimit), context: remoteContext(enriched, shareStudyContext), ...connection,
+            history: history.slice(-6).map(message => ({ role: message.role, content: message.content.slice(0, 1000) })) }),
           signal,
         }).catch(error => {
           if (signal.aborted) throw error;
@@ -434,11 +463,11 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
           parsed.quiz.prompt === previousQuiz.prompt || parsed.quiz.difficulty !== (plan.easierThan ? 'warmup' : 'standard')
         );
         const quiz = repeats ? undefined : parsed.quiz;
-        const localQuiz = !quiz && quizRequested ? buildOfflineQuiz(enriched, index, memory, quizOptions) : undefined;
+        const localQuiz = !quiz && quizRequested ? buildOfflineQuiz(enriched, index, tutorMemory, quizOptions) : undefined;
         reply = { reply: repeats ? '接着用一道同类题练这一步。' : parsed.reply, quiz: quiz ?? localQuiz, links: savedLinks(result.links) };
       }
       if (!signal.aborted) setMessages(current => [...current, {
-        id: id + '-reply', role: 'assistant' as const, content: reply.reply.slice(0, replyLimit), links: reply.links,
+        id: id + '-reply', role: 'assistant' as const, onlineThread: thread, content: reply.reply.slice(0, replyLimit), links: reply.links,
         references: savedReferences(retrieved), quiz: reply.quiz, route: currentContext.route, topic: topic ?? (reply.quiz && quizTarget(reply.quiz)),
         obstacle: (detail.activeQuestion?.loss || (pagePrompts.includes(content) ? '' : content)).slice(0, 260),
       }].slice(-messageLimit));
@@ -482,7 +511,8 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     askTutor: text => answer(text, context),
     stopTutor: () => { stopPending(); setFeedback('已停止生成。'); },
     clearChat: () => { stopPending(); setMessages([]); setFeedback(''); },
-    settings, changeSettings: change => setSettings(current => ({ ...current, ...change })),
+    settings, changeSettings, shareStudyContext,
+    changeStudySharing: share => { resetOnlineThread(); setShareStudyContext(share); },
     mode, messages, draft, stage, busy, feedback, storageError, status, checkingStatus, detectStatus,
     memory,
     saveMemory: note => saveMemory({ ...note, source: 'manual' }),
@@ -506,9 +536,19 @@ export function TutorProvider({ children, index, progress, route, pageTitle, exa
     },
     rememberQuiz: (quiz, status, topic) => saveMemory({ ...quizTarget(quiz, topic), status, source: 'auto',
       note: status === 'struggling' ? `在这道微测卡住 · ${quiz.prompt}` : undefined }),
-    quizMemory: note => { void answer(`请按「${note.topic}」出一道热身题`, context, { topic: note }); },
-    nextQuiz: (quiz, direction, topic) => {
-      const target = quizTarget(quiz, topic);
+    quizMemory: note => {
+      if (mode !== 'offline' && !shareStudyContext) {
+        setFeedback('记忆本内容默认只留在本机。请先在设置中允许附带学习记录，或切回离线伴学。');
+        return;
+      }
+      void answer(`请按「${note.topic}」出一道热身题`, context, { topic: note });
+    },
+    nextQuiz: (quiz, direction, message) => {
+      if (mode !== 'offline' && message.onlineThread !== onlineThread) {
+        setFeedback('这张微测卡不属于当前联网对话。可以直接问一道新题，或切回离线伴学继续练。');
+        return;
+      }
+      const target = quizTarget(quiz, message.topic);
       const text = direction === 'easier' ? '再降难度出一道更简单的' : '再来一道进阶热身';
       void answer(text, context, { topic: target, ...(direction === 'easier' ? { easierThan: quiz } : { harderThan: quiz }) });
     },

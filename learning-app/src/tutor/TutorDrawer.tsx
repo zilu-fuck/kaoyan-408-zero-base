@@ -10,7 +10,7 @@ import './tutor.css';
 const connectionOptions = [
   { id: 'codex', label: '本机 Codex', title: '本机 Codex CLI', detail: '复用已登录的官方 Codex 账号，免填 Key。' },
   { id: 'openai-compatible', label: '自定义 API', title: '自定义 API', detail: '连接支持 OpenAI 格式的模型服务。' },
-  { id: 'offline', label: '离线伴学', title: '离线伴学', detail: '断网也能用，依据本地 32 份教材。' },
+  { id: 'offline', label: '离线伴学', title: '离线伴学', detail: '断网也能用，依据本地 49 份教材。' },
 ] as const;
 const modeNames = Object.fromEntries(connectionOptions.map(option => [option.id, option.label])) as Record<TutorMode, string>;
 
@@ -22,7 +22,7 @@ function TutorIcon() {
 }
 
 function ConnectionSettings() {
-  const { mode, settings, changeSettings, status, checkingStatus, detectStatus, feedback, storageError } = useTutor();
+  const { mode, settings, changeSettings, status, checkingStatus, detectStatus, feedback, storageError, shareStudyContext, changeStudySharing } = useTutor();
   return <section className="tutor-settings" id="tutor-settings" aria-label="连接设置">
     <fieldset className="tutor-connections">
       <legend>选择老师的连接方式</legend>
@@ -71,7 +71,13 @@ function ConnectionSettings() {
       <p className="muted">Key 仅存于本机浏览器设置，提问时随请求发给你填写的 API 服务。</p>
     </div>}
 
-    {mode !== 'offline' && <p className="muted">提问会附上相关教材、记忆本中的薄弱点和最近几轮对话。</p>}
+    {mode !== 'offline' && <>
+      <p className="muted">联网提问会附上相关教材和当前联网对话。切换连接或刷新会开启新的联网对话，旧消息仍可在本机查看。若想引用旧消息，可手动复制到新问题。</p>
+      <label className="tutor-connection">
+        <input type="checkbox" checked={shareStudyContext} onChange={event => changeStudySharing(event.target.checked)} />
+        <span><strong>随提问发送学习记录</strong><small>包括记忆本、当前作答、错题和模考摘要。切换连接或刷新后恢复为关闭。</small></span>
+      </label>
+    </>}
     {feedback && <p className="tutor-feedback" role="status">{feedback}</p>}
     {storageError && <p className="tutor-feedback" role="status">浏览器暂时无法保存老师设置和对话。</p>}
   </section>;
@@ -84,7 +90,7 @@ function TutorAnswer({ message }: { message: TutorMessage }) {
     <TutorReplyView reply={message.content} links={message.links} references={message.references} onFollow={closeTutor} />
     {message.quiz && <QuizCard quiz={message.quiz} busy={busy} onFollow={closeTutor}
       onRemember={(quiz, status) => rememberQuiz(quiz, status, message.topic)}
-      onNext={(quiz, direction) => nextQuiz(quiz, direction, message.topic)} />}
+      onNext={(quiz, direction) => nextQuiz(quiz, direction, message)} />}
     <div className="tutor-answer-feedback">
       <button type="button" onClick={() => setMessageFeedback(rememberReply(message, 'mastered'))}>听懂了</button>
       <button type="button" onClick={() => setMessageFeedback(rememberReply(message, 'struggling'))}>仍吃力，记进记忆本</button>

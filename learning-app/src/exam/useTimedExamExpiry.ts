@@ -23,7 +23,9 @@ export function useTimedExamExpiry(index: StudyIndex, progress: Progress, update
       if (stopped || busy) return;
       window.clearTimeout(timer);
       const now = Date.now();
-      const due = exams.filter(({ attempt }) => attempt.deadlineAt! <= now);
+      // A manual submission already has an immutable freeze time. Grade it
+      // as soon as possible, even if the exam view has been closed.
+      const due = exams.filter(({ attempt }) => attempt.frozenAt !== undefined || attempt.deadlineAt! <= now);
       if (!due.length) {
         timer = window.setTimeout(tick, Math.max(0, Math.min(...exams.map(({ attempt }) => attempt.deadlineAt!)) - now));
         return;

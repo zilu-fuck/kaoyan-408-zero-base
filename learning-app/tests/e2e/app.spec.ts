@@ -420,7 +420,7 @@ test('180 分钟整卷，离开考场和刷新后仍按原截止时间交卷', a
   await navigate(page);
   await expect(page.getByRole('heading', { name: '学习驾驶舱', exact: true })).toBeVisible();
   await page.clock.fastForward(61_000);
-  expect((await getProgress(page)).attempts[original.id].status).toBe('in-progress');
+  await expect.poll(async () => (await getProgress(page)).attempts[original.id].submittedAt).toBe(original.deadlineAt);
   await page.evaluate(url => history.replaceState(null, '', url), attemptUrl);
   await expect(page.locator('.exam-live')).toHaveCount(0);
   await page.reload();
